@@ -1,7 +1,7 @@
 // Oyunu canlandıran katman: müzik ve ortam sesleri, sorgu konuşmalarının seslendirilmesi,
 // karakterin kendi kendine konuşması ve aynı yerdeki iki dedektifin sohbeti.
 import { settings, unlock, setAmbience, startMusic, stopMusic, say, hush, busy, sting } from './audio.js';
-import { SELF, DUO, pick } from './lines.js';
+import { SELF, SELF_CASE, DUO, pick } from './lines.js';
 import { spoken } from './voicekey.js';
 
 const KI = window.KI;
@@ -45,7 +45,9 @@ function selfTalk(kind, force) {
   const now = performance.now();
   if (!force && now - lastSelf < 4000) return;
   if (busy() && !force) return;
-  const line = pick(SELF[ch][kind], lastLine); if (!line) return;
+  const cid = KI.st().S && KI.st().S.cs && KI.st().S.cs.id;
+  const own = SELF_CASE[cid] && SELF_CASE[cid][ch] && SELF_CASE[cid][ch][kind];
+  const line = pick(own || SELF[ch][kind], lastLine); if (!line) return;
   lastSelf = now; lastLine = line;
   say([[ch, line]], (w, t) => subtitle(w, t, true));
 }
@@ -138,8 +140,8 @@ function duo(s, now) {
   if (slot === lastDuoSlot) return;
   lastDuoSlot = slot;
   const c = s.S.cs;
-  const key = c.place === 'house' ? 'house' : c.place === 'station' ? 'station' : c.place === 'square' ? 'square' : 'map';
-  const set = DUO[key]; if (!set) return;
+  const own = DUO[c.id] || {};
+  const set = (c.place && own[c.place]) || DUO.map; if (!set) return;
   const conv = set[slot % set.length];
   const lines = conv.map(([w, t]) => [w === 'a' ? 'asli' : 'kemal', t]);
   say(lines, (w, t) => subtitle(w, t, false));

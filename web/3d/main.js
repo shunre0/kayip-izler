@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { buildHome, buildRosaHouse } from './scenes.js';
 import { buildTown, buildStation, buildSquare, buildWell } from './scenes2.js';
+import { buildLondon, buildCollinsHouse, buildOffice, buildGuild, buildPharmacy, buildYard } from './scenes3.js';
 import { initMenu, menuOpen, openMenu } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
 import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
@@ -50,6 +51,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
   body.w3d.mobil #w3dHelp{display:none}
   body.w3dtalk #app>.wrap, body.w3dpanel #app>.wrap{display:block!important}
   body.w3dtalk #app>.wrap{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:60vh;overflow:auto;padding:36px 16px 16px;background:linear-gradient(rgba(5,2,3,0),rgba(5,2,3,.92) 44px);max-width:none;margin:0}
+  body.w3dpanel #app .stage{display:none}
   body.w3dtalk .talk{display:block!important}
   body.w3dtalk .talk .face{display:none!important}
   body.w3dtalk .talk .col{max-width:860px;margin:0 auto}
@@ -112,14 +114,22 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
 
   /* ---------------- hangi sahne? ---------------- */
   // sahne: home | town | house | station | square | well. ui: null | 'talk' | 'panel'
-  const PLACE_SCENE = { house: 'house', station: 'station', square: 'square', well: 'well', lab: 'station' };
+  // her vakanın kendi haritası (sokak) ve mekanları
+  const CASE3D = {
+    rojas: { town: buildTown, scenes: { house: buildRosaHouse, station: buildStation, square: buildSquare, well: buildWell },
+      place: { house: 'house', station: 'station', square: 'square', well: 'well', lab: 'station' } },
+    crippen: { town: buildLondon, scenes: { house: buildCollinsHouse, office: buildOffice, guild: buildGuild, pharmacy: buildPharmacy, yard: buildYard },
+      place: { house: 'house', office: 'office', guild: 'guild', pharmacy: 'pharmacy', yard: 'yard', lab: 'yard' } }
+  };
+  let caseNow = null;
   function wantedMode(st) {
     if (st.view !== 'game' || !st.S || !st.S.cs) return null;
     const c = st.S.cs;
     if (st.loc === 'home') return 'home';
-    if (c.id !== 'rojas' || c.scene === 'solved' || c.scene === 'failed') return null;
+    const def = CASE3D[c.id];
+    if (!def || c.scene === 'solved' || c.scene === 'failed') return null;
     if (c.scene === 'accuse') return 'town';
-    if (c.place) return PLACE_SCENE[c.place] || null;
+    if (c.place) return def.place[c.place] || null;
     return 'town';
   }
   function uiMode(st) {
@@ -141,11 +151,10 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     renderer.shadowMap.enabled = opts.shadows;
     opts.P = KI.P;
     if (m === 'home') world = buildHome(scene, Object.assign(opts, { ch: homeLook(st.ch), chId: st.ch }));
-    else if (m === 'house') world = buildRosaHouse(scene, opts);
-    else if (m === 'town') world = buildTown(scene, opts);
-    else if (m === 'station') world = buildStation(scene, opts);
-    else if (m === 'square') world = buildSquare(scene, opts);
-    else world = buildWell(scene, opts);
+    else {
+      const def = CASE3D[st.S.cs.id] || CASE3D.rojas;
+      world = m === 'town' ? def.town(scene, opts) : def.scenes[m](scene, opts);
+    }
     lantern.intensity = (m !== 'home' && world.dark) ? 2.2 : 0;
   }
 
@@ -165,7 +174,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     talkTarget = null; // sadece sorgu sırasında, o sahnedeki kişiye bakılır
     if (!m) { mode = null; talkTarget = null; exitLock(); lifeSync(null); return; }
     resize();
-    const key = m + '|' + st.ch + '|' + skyBucket(st.hour);
+    const key = m + '|' + (m === 'home' ? '' : st.S.cs.id) + '|' + st.ch + '|' + skyBucket(st.hour);
     const entering = m !== mode;
     if (key !== sceneKey) { build(m, st); sceneKey = key; }
     mode = m;
@@ -194,6 +203,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
       if (c.place) lastPlace = c.place;
       else if (m === 'town' && !entering) lastPlace = null;
       refreshItems(st);
+      if (world.update) world.update(st);
       // konuşulan kişiye dön
       talkTarget = ui === 'talk' && world.npcs ? world.npcs[c.talk] : null;
     }
@@ -252,12 +262,13 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
       if (it.kind === 'hs') {
         const h = pl && (pl.hs || []).find(x => x.id === it.id);
         it.enabled = !!h && (!h.need || has(h.need));
+        if (!h && it.kind === 'hs') it.enabled = false;
         it.revealed = !h || !h.hidden || !!c.seen['rv_' + h.id];
         it.done = !!c.seen[it.id];
       } else if (it.kind === 'place') {
         const P2 = KI.PLACES[it.id];
         it.locked = !!(P2 && P2.need && !has(P2.need));
-        it.enabled = !(it.id === 'well' && it.locked);   // gizli kuyu, bilinene kadar sıradan bir bahçe kapısı
+        it.enabled = !(P2 && P2.secret && it.locked);   // gizli yer (kuyu gibi), bilinene kadar sıradan görünür
       } else if (it.kind === 'talk') {
         it.enabled = !!(pl && (pl.talk || []).includes(it.id));
       }
@@ -318,9 +329,10 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
       return;
     }
     if (it.kind === 'talk') { click(`[data-talk="${it.id}"]`); return; }
+    if (it.kind === 'tp') { place(it.to); creak(); hideMsg(); return; }
     if (it.kind === 'goHome') { click('#goHome'); return; }
     if (it.kind === 'acc') {
-      if (!click('#goAcc')) toast3d('Komiser seni dinlemeye hazır değil. Daha fazla ipucu gerekiyor.');
+      if (!click('#goAcc')) toast3d((KI.CD && KI.CD.chief || 'Komiser') + ' seni dinlemeye hazır değil. Daha fazla ipucu gerekiyor.');
     }
   }
 

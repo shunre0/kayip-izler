@@ -308,6 +308,11 @@ export function person(b, x, z, ry, look, o = {}) {
   const mouth = b.box(0.065, 0.014, 0.02, 0, 0.145, 0.12, M('#6a2a28'), { parent: head, cast: false });
   if (look.mous) b.box(0.1, 0.022, 0.025, 0, 0.168, 0.125, hair, { parent: head, cast: false });
   if (look.bruise) b.sphere(0.03, 0.07, 0.22, 0.1, M('#6a4a6a'), { parent: head, cast: false, sx: 1, sy: 0.7, sz: 0.4 });
+  if (look.glasses) {
+    const gm = M('#1a1a1a', { metalness: 0.6, roughness: 0.3 });
+    [-0.045, 0.045].forEach(ex => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.005, 6, 16), gm); r.position.set(ex, 0.235, 0.14); head.add(r); });
+    b.box(0.03, 0.005, 0.005, 0, 0.24, 0.14, gm, { parent: head, cast: false });
+  }
   if (look.hat) { b.cyl(0.24, 0.24, 0.02, 0, 0.34, 0, M(look.hat), { parent: head }); b.cyl(0.13, 0.14, 0.13, 0, 0.41, 0, M(look.hat), { parent: head }); }
   g.userData.head = head; g.userData.mouth = mouth; g.userData.baseRy = ry || 0;
   b.add(g);

@@ -132,6 +132,8 @@ body.mobil.ingame .fab{display:flex}
 <div class="fab"><button id="fabNb">Defter</button><button id="fabMenu">Menü</button></div>
 <div id="toast" aria-live="polite"></div>
 
+<script src="cases/rojas.js"></script>
+<script src="cases/crippen.js"></script>
 <script>
 {
 /* ================= yardımcılar ================= */
@@ -176,11 +178,12 @@ function face(p,ex='n'){
 /* ================= VAKALAR ================= */
 const CASES=[
  {id:'rojas',t:'Kapı Çerçevesindeki İz',d:'e',lv:'Kolay',yr:'1892 · Arjantin',sum:'İki çocuk öldürülmüş, anneleri bir komşuyu suçluyor. Komiser itiraf için sıkıştırıyor. Ama herkes bir şey saklıyor.'},
- {id:'crippen',t:'Bodrumdaki Sessizlik',d:'e',lv:'Kolay',yr:'1910 · Londra',sum:'Bir şarkıcı ortadan kayboluyor. Kocası "Amerika\'ya gitti" diyor.',soon:1},
+ {id:'crippen',t:'Bodrumdaki Sessizlik',d:'e',lv:'Kolay',yr:'1910 · Londra',sum:'Bir şarkıcı ortadan kayboluyor. Kocası "Amerika\'ya gitti" diyor.'},
  {id:'lafarge',t:'Tatlı Bir Zehir',d:'m',lv:'Orta',yr:'1840 · Fransa',sum:'Genç bir kocanın ölümü, bir pasta ve yeni bir kimya testi.',soon:1},
  {id:'smith',t:'Üçüncü Küvet',d:'m',lv:'Orta',yr:'1915 · İngiltere',sum:'Üç kadın, üç şehir, aynı kaza. Gerçekten kaza mı?',soon:1},
- {id:'h1',t:'Kayıtsız Adam',d:'h',lv:'Zor',yr:'Gizli',sum:'Adli bilimin sınırlarını zorlayan bir vaka.',soon:1},
- {id:'h2',t:'Soğuk İz',d:'h',lv:'Zor',yr:'Gizli',sum:'Yıllar sonra çözülen bir sır.',soon:1},
+ {id:'h1',t:'Kayıtsız Adam',d:'h',lv:'Zor',yr:'1935 · İskoçya',sum:'Bir derede kimliği belirsiz kalıntılar. Saygın bir doktor, karısının onu terk ettiğini söylüyor.',soon:1},
+ {id:'h2',t:'Soğuk İz',d:'h',lv:'Zor',yr:'1924 · İngiltere',sum:'Kanlı bir bavul, kayıp bir kadın ve polisi kendi hikayesine inandıran bir adam.',soon:1},
+ {id:'h3',t:'Zehirli Mektuplar',d:'h',lv:'Zor',yr:'1892 · Londra',sum:'Genç kadınlar zehirleniyor. Katil, masum insanları suçlayan mektuplar yazıyor.',soon:1},
 ];
 const FINAL={id:'final',t:'Kanatlı Yılan',d:'f',lv:'Final',yr:'???',sum:'Bütün iplerin birleştiği yer.'};
 
@@ -210,139 +213,11 @@ const HOME={
  door:(ch,h)=>{const [a,b]=sky(h),n=isNight(h);return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><clipPath id="dc"><rect x="520" y="90" width="560" height="760"/></clipPath></defs><rect width="1600" height="900" fill="${ch.wall}"/><g clip-path="url(#dc)"><rect x="520" y="90" width="560" height="760" fill="url(#ds)"/><path d="M520 620 L600 520 L700 560 L760 470 L880 540 L960 480 L1080 540 V850 H520Z" fill="${n?'#0c0a12':'#4a4450'}"/><rect x="560" y="560" width="140" height="160" fill="${n?'#140e14':'#5a4e56'}"/><rect x="900" y="540" width="160" height="200" fill="${n?'#140e14':'#5a4e56'}"/>${n?'<rect x="600" y="600" width="30" height="40" fill="#ffd58a"/><rect x="960" y="590" width="30" height="40" fill="#ffd58a"/>':''}<rect x="520" y="760" width="560" height="90" fill="#2a2620"/><line x1="800" y1="760" x2="800" y2="850" stroke="#5a5444" stroke-width="6" stroke-dasharray="20 20"/>${rain(30)}</g><rect x="500" y="70" width="600" height="800" fill="none" stroke="#2a1a12" stroke-width="40"/><path d="M1080 90 L1360 40 V900 L1080 850Z" fill="#2a1a12"/><circle cx="1320" cy="480" r="12" fill="#c9a060"/><rect y="860" width="1600" height="40" fill="${ch.floor}"/>${shade(h)}</svg>`}
 };
 
-/* --- Vaka 1: Kapı Çerçevesindeki İz (Francisca Rojas vakasından uyarlama) --- */
-const P={
- rosa:{id:'rosa',name:'Rosa Medina',role:'Çocukların annesi, 27',skin:'#d9a982',hair:'#1c120e',cloth:'#3a2a3a',female:1,wrap:1,bg:'#4a2a2a',tear:1},
- tomas:{id:'tomas',name:'Tomás Varela',role:'Komşu, tutuklu',skin:'#c99472',hair:'#22160f',cloth:'#4a4038',mous:1,bruise:1,bg:'#2a2a3a',collar:'#9a8f80'},
- ramon:{id:'ramon',name:'Ramón Ortiz',role:'Estancia işçisi',skin:'#b98262',hair:'#120c08',cloth:'#5a3a22',hat:'#2a1c12',bg:'#3a2a1a',collar:'#c9b48a'},
- ines:{id:'ines',name:'Doña Inés',role:'Yaşlı komşu',skin:'#e0b896',hair:'#cfc8c0',cloth:'#1a1a1a',female:1,shawl:'#2a2030',wrinkle:1,bg:'#2a2436'},
- ruiz:{id:'ruiz',name:'Komiser Ruiz',role:'Kasaba polis şefi',skin:'#c48a64',hair:'#3a2a1e',cloth:'#1e2a3a',mous:1,bg:'#1a2230',collar:'#c9a060'}
-};
-const CL={
- iz:{t:'Kanlı başparmak izi',x:'Yatak odası kapısının çerçevesinde, göğüs hizasında, kurumuş kandan bir başparmak izi. Kimse fark etmemiş; komiser kanı "boğuşma izi" diye geçmiş.'},
- kapi:{t:'Sürgülü kapı',x:'Ön kapı zorlanmamış. Menteşe sağlam, kilit kırık değil. Komiserin tutanağına göre kapı bulunduğunda içeriden sürgülüymüş.'},
- eksik:{t:'Eksik mutfak bıçağı',x:'Duvardaki bıçak askısında bir boşluk var. Evin en büyük bıçağı yok.'},
- mektup:{t:'Ramón\'un mektubu',x:'Rosa\'nın çekmecesinde, mendile sarılı: "Rosa, seni seviyorum. Ama iki çocukla seni alamam. Onlar olmasa yarın evlenirdik. — R."'},
- yara:{t:'Doktor raporu',x:'Rosa\'nın boğazındaki kesik yüzeysel ve düzgün. Tek bir çizgi, hiç tereddüt izi yok. Doktor notu: "Bir saldırgandan çok, kişinin kendi eliyle yapabileceği türden."'},
- alibi:{t:'Tomás\'ın tanıkları',x:'Pablo, Luis ve Andrés ayrı ayrı ifade verdi: Tomás o gece saat dokuzdan gece yarısına kadar Pablo\'nun evinde kart oynadı, hiç çıkmadı.'},
- ines:{t:'Inés\'in duyduğu kavga',x:'İki gün önce Tomás, Rosa\'nın kapısında bağırmış: "Pişman olacaksın!" Inés kendi kulaklarıyla duymuş.'},
- tehdit:{t:'Tomás\'ın itirafı',x:'Tomás, Rosa\'yı tehdit ettiğini kabul etti: "Sinirle söyledim. Ama bir çocuğa el kaldırmam."'},
- ramonalibi:{t:'Estancia nöbet defteri',x:'Ramón Ortiz o gece 20.00 ile 06.00 arası hayvanların başında nöbetteymiş. Kâhya bütün gece yanındaymış.'},
- iliski:{t:'Ramón\'un itirafı',x:'Ramón, Rosa\'yla gizlice görüştüğünü ve "çocuklar olmasa evlenirdim" dediğini kabul etti.'},
- iftira:{t:'Ramón\'un yalanı',x:'Ramón, Tomás\'ı o gece Rosa\'nın evinin yakınında gördüğünü söyledi. Oysa kendisi bütün gece estancia\'daydı. Kendini korumak için iftira attı.'},
- gormedi:{t:'Inés aslında görmedi',x:'Inés gördüğü adamın yüzünü görmedi. Ay yoktu, yağmur yağıyordu. "Tomás\'tı" demesi bir tahmin.'},
- zincir:{t:'Kuyu zinciri',x:'Inés: Çığlıklar kesildikten sonra evin arkasındaki kuyunun zinciri şıngırdadı. Hemen ardından Rosa bağırarak ön kapıdan sokağa koştu.'},
- bicak:{t:'Kuyudaki bıçak',x:'Evin arkasındaki kuyunun dibinden kanlı, büyük bir mutfak bıçağı çıktı. Askıdaki boşluğa tam uyuyor.'},
- eslesme:{t:'Parmak izi eşleşmesi',x:'Kapı çerçevesindeki kanlı iz, Tomás\'a da Ramón\'a da uymuyor. Rosa Medina\'nın sağ başparmağıyla birebir eşleşiyor.'},
- amblem:{t:'Mühürlü zarf',x:'Rosa\'nın eşyaları arasında açılmamış bir zarf. Mühründe kanatlı bir yılan var. İçinde para ve tek satır: "Söz verdiğimiz gibi." Kimden geldiği belli değil.'}
-};
-const PLACES={
- house:{t:'Rosa\'nın evi',d:'Olay yeri. Kapı, mutfak ve yatak odası.',art:'house',hs:[
-   {id:'h0',x:22,y:66,l:'Çocukların yatağı',txt:'Küçük, dağınık bir yatak. Kan lekeleri, devrilmiş bir oyuncak at. Boğuşma izi yok denecek kadar az. Çocuklar uyurken yakalanmış.'},
-   {id:'h2',x:88,y:51,l:'Ön kapının sürgüsü',c:'kapi',txt:'Kapıda hiçbir zorlama izi yok. Rosa "kapıyı kırdı" demişti.'},
-   {id:'h4',x:43,y:62,l:'Çekmece',c:'mektup',lock:'anahtar',lockTxt:'Çekmece kilitli. Anahtarı evde bir yerde olmalı.',txt:'Küçük pirinç anahtar kilide tam oturuyor. Çekmecenin dibinde, mendile sarılı bir mektup.'},
-   {id:'h3',x:52,y:31,l:'Bıçak askısı',c:'eksik',hidden:1,txt:'Askıdaki bıçaklar büyükten küçüğe dizili. En büyüğünün yeri boş.'},
-   {id:'h5',x:12,y:57,l:'Rosa\'nın yastığı',hidden:1,flag:'anahtar',txt:'Yastık kılıfının içine sıkıştırılmış küçük bir pirinç anahtar. Neden saklamış?'},
-   {id:'h1',x:74,y:38,l:'Kapı çerçevesi',c:'iz',hidden:1,day:1,dark:'Kapı çerçevesinde bir şey var gibi ama fenerin ışığı yetmiyor. Gün ışığında tekrar bakmalısın.',txt:'Gün ışığında yatak odası kapısının çerçevesine eğiliyorsun. Göğüs hizasında kurumuş kandan bir leke... hayır, bir iz. Başparmak izi.'}
- ]},
- station:{t:'Karakol',d:'Tutanaklar, raporlar ve sorgu odası.',art:'station',hs:[
-   {id:'s1',x:40,y:55,l:'Doktor raporu',c:'yara',txt:'Kasaba doktorunun Rosa için yazdığı rapor masada duruyor.'},
-   {id:'s2',x:56,y:55,l:'Komiserin çekmecesindeki tutanak',c:'alibi',need:'k2',txt:'Komiserin okumaya bile gerek görmediği bir tutanak, çekmecenin dibinde. Üç imza var.'}
- ],talk:['tomas','rosa','ramon','ruiz']},
- square:{t:'Meydan',d:'Doña Inés\'in evi ve estancia bürosu.',art:'square',hs:[
-   {id:'q1',x:87,y:60,l:'Estancia bürosu',c:'ramonalibi',open:[8,18],txt:'Estancia kâhyası nöbet defterini açıyor.'}
- ],talk:['ines']},
- well:{t:'Arka bahçedeki kuyu',d:'Evin arkasında, sokaktan görünmüyor.',art:'well',need:'zincir',hs:[
-   {id:'w1',x:50,y:60,l:'Kuyunun dibi',c:'bicak',txt:'Kovayı kancayla değiştirip defalarca indiriyorsun. Sonunda kanca bir şeye takılıyor. Kanlı, büyük bir mutfak bıçağı.'}
- ]},
- lab:{t:'Parmak izi masası',d:'Yanınızda getirdiğiniz yeni yöntem: izleri karşılaştırmak.',art:'lab',need:'iz',lab:1}
-};
-const TALK={
- rosa:{intro:'Gözleri kızarmış, boynunda sargı var. "Müfettiş... Tomás\'ı tuttunuz, değil mi? Lütfen onu asın."',ex:'s',q:[
-   {id:'r1',q:'O gece ne oldu?',a:'"Çocukları yatırmıştım. Tomás kapıyı kırıp içeri daldı, elinde bıçak vardı. Önce yavrularıma... sonra bana saldırdı. Boğazımı kesti ve kaçtı. Bayılmışım."',ex:'s'},
-   {id:'r2',q:'Tomás neden böyle bir şey yapsın?',a:'"Benimle evlenmek istedi, reddettim. \'Pişman olacaksın\' dedi! Bütün sokak duydu."',ex:'a'},
-   {id:'r3',q:'Hayatınızda başka biri var mı?',a:'"Hayır! Ben dul bir kadınım, kimsem yok. Bunun ne ilgisi var?" Gözlerini kaçırıyor.',ex:'w',lie:1},
-   {id:'r5',q:'Bıçağa ne oldu?',need:'eksik',a:'"Tomás götürdü herhalde. Ön kapıdan kaçtı, ben bayılmıştım, bilmiyorum."',ex:'w'},
-   {id:'r4',q:'Parmak izinizi alabilir miyiz?',need:'iz',a:'"Benim mi? Ben kurbanım!" Bir an duraksıyor. "...Peki. Ne isterseniz."',ex:'w',flag:'pr_rosa'}
- ],cf:{
-   kapi:{a:'"Kapı... Belki sonradan ben sürgüledim. Korkudan! Ne yaptığımı bilmiyordum."',ex:'w'},
-   mektup:{a:'"Ramón sadece bir arkadaş! O mektubu kimseye göstermeyin, rica ederim." Sesi titriyor.',ex:'a'},
-   yara:{a:'"Yani yalan mı söylüyorum? Çocuklarım öldü, siz bana bunu mu soruyorsunuz!" Ağlamaya başlıyor.',ex:'s'},
-   bicak:{a:'"Kuyu mu? Tomás atmıştır, kaçarken!" Ama az önce Tomás\'ın ön kapıdan kaçtığını söylemişti. Kuyu evin arkasında.',ex:'w'},
-   eslesme:{a:'Rosa uzun süre hiçbir şey söylemiyor. Elleri titriyor. Sonra fısıldıyor: "Komisere söyleyecek misiniz?"',ex:'w'},
-   amblem:{a:'Zarfı görünce yüzü bembeyaz oluyor. "Onu nereden buldunuz? O... benim değil." İlk kez gerçekten korkmuş görünüyor.',ex:'w'}
- }},
- tomas:{intro:'Gözünün altı morarmış, bilekleri kelepçeli. "Yapmadım. Komiser beni dövdü ama yapmadığım şeyi bana söyletemez."',ex:'a',q:[
-   {id:'t1',q:'O gece neredeydin?',a:'"Pablo\'nun evinde kart oynuyorduk. Gece yarısına kadar. Pablo, Luis, Andrés oradaydı. Sorun onlara!"',ex:'a'},
-   {id:'t2',q:'Rosa\'yla aranız nasıldı?',a:'"Ona evlenme teklif ettim, reddetti. O kadar. Haftalardır konuşmadık bile."',ex:'n',lie:1},
-   {id:'t4',q:'Rosa\'nın görüştüğü başka biri var mıydı?',a:'"Ramón Ortiz. Estancia\'da çalışır. Akşamları Rosa\'nın evine gelirdi. Ramón çocukları hiç sevmezdi, herkes bilir."',ex:'n'},
-   {id:'t3',q:'Parmak izini alabilir miyiz?',need:'iz',a:'"Al, ne istiyorsan al. Saklayacak bir şeyim yok."',ex:'n',flag:'pr_tomas'}
- ],cf:{
-   ines:{a:'Yumruğunu masaya vuruyor. "Tamam! Kavga ettik. \'Pişman olacaksın\' dedim, sinirliydim. Ama bir çocuğa el kaldırmam, yemin ederim!"',ex:'a',c:'tehdit'},
-   alibi:{a:'"Gördünüz mü? Söyledim size! Şimdi şu komisere de söyleyin."',ex:'n'},
-   iftira:{a:'"Ramón mu söyledi bunu? O gece o evin yakınından bile geçmedim! Ramón kendi pisliğini örtüyor."',ex:'a'},
-   eslesme:{a:'Kartı uzun uzun inceliyor. "Rosa mı? Hayır... Hayır, olamaz." Sesi kırılıyor.',ex:'s'}
- }},
- ramon:{intro:'Şapkasını elinde çeviriyor, gözü kapıda. "Beni neden çağırdınız? İşim var benim."',ex:'w',q:[
-   {id:'m1',q:'Rosa\'yı nereden tanıyorsun?',a:'"Küçük kasaba, herkes herkesi tanır. Arada selamlaşırız, o kadar."',ex:'n',lie:1},
-   {id:'m2',q:'O gece neredeydin?',a:'"Estancia\'da, gece nöbetindeydim. Kâhyaya sorun."',ex:'n'},
-   {id:'m3',q:'Sence kim yaptı?',a:'"Tomás tabii! Rosa\'nın peşini hiç bırakmazdı. Hatta... o gece onu Rosa\'nın evinin oralarda gördüm, evet."',ex:'a',flag:'ramon_iftira',lie:1},
-   {id:'m4',q:'Parmak izini alabilir miyiz?',need:'iz',a:'"Neden benim? ...Peki, alın."',ex:'w',flag:'pr_ramon'}
- ],cf:{
-   mektup:{a:'Uzun bir sessizlik. "Peki, evet. Görüşüyorduk. \'Çocukların olmasa evlenirdim\' dedim. Ama bu laf işte! Öyle demek istemedim..."',ex:'s',c:'iliski'},
-   ramonalibi:{need:'ramon_iftira',a:'Yüzü kızarıyor. "Tamam... Tomás\'ı görmedim. Tomás\'ı suçlarsam kimse bana bakmaz diye düşündüm. Korktum."',ex:'w',c:'iftira'},
-   eslesme:{a:'"Rosa\'nın mı?" Şapkası elinden düşüyor. "Ben ona sadece... Tanrım, ne dedim ben ona."',ex:'s'}
- }},
- ines:{intro:'Şalına sarılmış, haç çıkarıyor. "Ah, zavallı yavrular! Size söyleyeyim kim yaptı: Tomás!"',ex:'a',q:[
-   {id:'i1',q:'O gece ne gördünüz?',a:'"Uzun boylu bir adam gördüm, karanlıkta Rosa\'nın evine doğru gidiyordu. Tomás\'tı, eminim!"',ex:'a',lie:1},
-   {id:'i2',q:'Tomás ile Rosa arasında ne oldu?',a:'"İki gün önce kapının önünde bağrıştılar. Tomás \'Pişman olacaksın!\' diye bağırdı. Kendi kulaklarımla duydum."',ex:'n',c:'ines'},
-   {id:'i3',q:'Adamın yüzünü gördünüz mü?',a:'"Yüzünü mü... Yok, o gece ay yoktu, yağmur da yağıyordu. Ama kim olacak, Tomás tabii!"',ex:'w',c:'gormedi'},
-   {id:'i4',q:'Çığlıklardan sonra başka bir ses duydunuz mu?',need:'gormedi',a:'"Şimdi düşünüyorum da... Çığlıklar kesildi. Sonra evin arkasındaki kuyunun zinciri şıngırdadı. Bu saatte kim su çeker diye şaşırdım. Hemen ardından Rosa bağırarak sokağa koştu."',ex:'w',c:'zincir'}
- ],cf:{
-   alibi:{a:'"Kart mı oynuyormuş? O Pablo da onun gibi bir serseri, yalan söylüyordur!" Ama sesi eskisi kadar emin değil.',ex:'a'},
-   eslesme:{a:'"Rosa mı? Hayır... Ben onu kızım gibi bilirdim." Haç çıkarıp oturuyor.',ex:'s'}
- }},
- ruiz:{intro:'Masasında puro tüttürüyor. "La Plata\'dan bilim mi getirdiniz? Burada bilime gerek yok. Katil hücrede. Bir gece daha verin, itiraf eder."',ex:'a',q:[
-   {id:'k1',q:'Neden Tomás?',a:'"Anne onu gösterdi. Bir anne, çocuklarının katili hakkında yalan söyler mi?"',ex:'n'},
-   {id:'k2',flag:'k2',q:'Olay yerini kim inceledi?',a:'"Ben baktım. Kan, kırık eşya, ne olacak? Bir de şu tanık tutanağı var, ama okumadım. Arkadaşları tabii ki onu kollar."',ex:'n'},
-   {id:'k3',q:'Tomás\'a ne yaptınız?',a:'"Biraz sıkıştırdık. Konuşmuyor. İnatçı."',ex:'a'}
- ],cf:{
-   alibi:{a:'"Üç arkadaşı mı? Üçü de yalan söylüyordur!"',ex:'a'},
-   eslesme:{a:'"Parmak izi mi? Bu bilim değil, büyücülük!" Puroyu söndürüyor. "...Ama annenin izi, kapıda, kanla mı? Hmm."',ex:'w'},
-   yara:{a:'"Doktor da ne bilir? Kadın boğazından kesilmiş, daha ne olsun."',ex:'a'}
- }}
-};
-const ACCUSE=[
- {q:'Katil kim?',o:[['tomas','Tomás Varela'],['ramon','Ramón Ortiz'],['rosa','Rosa Medina'],['ines','Doña Inés']],ok:['rosa'],
-  no:{tomas:'Komiser sırıtıyor: "Ben de öyle diyordum!" Ama Tomás\'ın üç tanığı var. Bir şey uymuyor.',ramon:'Ramón bütün gece estancia\'daymış. Kâhya yeminle doğruluyor.',ines:'Yaşlı bir komşu mu? Komiser kahkahayı basıyor.'}},
- {q:'Neden yaptı?',o:[['kiskanc','Reddedilmenin kıskançlığı'],['ask','Ramón\'la evlenebilmek için'],['para','Para ve miras'],['delilik','Bir anlık delilik']],ok:['ask'],
-  no:{kiskanc:'Bu Tomás\'ın sebebi olurdu, katilinki değil.',para:'Evde ne para var ne miras.',delilik:'Kapıyı sürgülemek, bıçağı kuyuya atmak, bir iftira kurmak... Bu planlı.'}},
- {q:'Onu olay yerine kesin bağlayan kanıt hangisi?',ev:1,o:[['eslesme','Parmak izi eşleşmesi'],['bicak','Kuyudaki bıçak'],['mektup','Ramón\'un mektubu'],['ines','Inés\'in duyduğu kavga']],ok:['eslesme'],
-  no:{bicak:'Bıçak evin kendi bıçağı. Kimin kullandığını tek başına göstermez.',mektup:'Mektup bir sebep gösterir ama olay yerine bağlamaz.',ines:'Bu Tomás\'la ilgili, katille değil.'}},
- {q:'Katilin anlattığı hikayeyi hangi kanıt çürütüyor?',ev:1,o:[['kapi','Sürgülü kapı'],['yara','Doktor raporu'],['alibi','Tomás\'ın tanıkları'],['tehdit','Tomás\'ın itirafı']],ok:['kapi','yara','alibi'],
-  no:{tehdit:'Tomás\'ın tehdidi onun aleyhine. Hikayeyi çürütmez, güçlendirir.'}}
-];
-const CINE={
- intro:[
-  {a:'town',t:'Arjantin kıyısında küçük bir kasaba. Haziran, 1892. Yağmur üç gündür dinmiyor.'},
-  {a:'house',t:'Gece yarısına doğru bir kadın çığlıklar içinde sokağa fırladı. Rosa Medina. Boğazında bir kesik, ellerinde kan.'},
-  {a:'house',t:'Evde iki küçük çocuğu yatıyordu. İkisi de artık nefes almıyordu.'},
-  {a:'station',t:'Rosa tek bir isim verdi: komşusu Tomás Varela. Komiser Ruiz onu o gece tutukladı ve "itiraf edene kadar" sorguya aldı.'},
-  {a:'lab',t:'Başkentten iki müfettiş gönderildi. Yanlarında kimsenin inanmadığı yeni bir yöntem vardı: parmak izleri.'},
-  {a:'town',t:'Dosya artık Aslı ve Kemal\'de. Herkes bir şey saklıyor. Gerçeği bulun.'}
- ],
- well:[{a:'well',t:'Kova karanlığa iniyor. Zincir yağmurda şıngırdıyor, tıpkı Inés\'in anlattığı gibi.'},{a:'well',t:'Kanca bir şeye takılıyor. Yukarı çektiğinde, fenerin ışığında çelik parlıyor.'}],
- match:[{a:'print',t:'Büyüteç izin üzerinde yavaşça kayıyor. Sarmallar, çatallar, kesik bir çizgi...'},{a:'print',t:'Tomás\'ınki değil. Ramón\'unki değil. Kapıdaki kan, annenin parmağından.'}],
- solved:[
-  {a:'reveal',t:'Rosa\'yı karakola getirdiğinizde ona kanlı izi ve kendi parmak izini yan yana gösteriyorsunuz.'},
-  {a:'reveal',t:'Uzun bir sessizlik. Sonra Rosa konuşuyor: "Ramón beni çocuklarla istemiyordu."'},
-  {a:'house',t:'O gece çocukları kendisi öldürmüş. Bıçağı arka bahçedeki kuyuya atmış, kendi boğazını hafifçe çizmiş, kapıyı sürgüleyip suçu reddettiği adama yıkmış.'},
-  {a:'station',t:'Tomás Varela serbest bırakılıyor. Komiser Ruiz ilk kez susuyor.'},
-  {a:'locked',t:'Ama Rosa\'nın eşyaları arasında açılmamış bir zarf var. Mühründe kanatlı bir yılan. Bu vaka belki bitti. Hikaye bitmedi.'}
- ],
- fail:[{a:'station',t:'Üç yanlış suçlamadan sonra Komiser Ruiz dosyayı kendisi kapatıyor.'},{a:'locked',t:'Tomás Varela mahkum edildi. Gerçek katil serbest. Vakayı baştan açıp yeniden deneyebilirsiniz.'}]
-};
-const REAL=`<div class="real"><h3>Gerçek vaka</h3><p>Bu vaka, 1892'de Arjantin'in Necochea kasabasında yaşanan <b>Francisca Rojas</b> vakasından uyarlandı. Rojas iki çocuğunu öldürüp suçu komşusu Pedro Velázquez'e yıktı. Velázquez sert bir sorguya rağmen itiraf etmedi ve bir mazereti vardı. Rojas'ın sevgilisinin çocukları istemediği söyleniyordu ve boğazındaki yara yüzeyseldi.</p><p>Müfettiş Eduardo Álvarez kapı çerçevesinde kanlı bir başparmak izi buldu. İz, Juan Vucetich'in yeni sistemiyle Rojas'ın parmağına eşleşti ve Rojas itiraf etti. Bu, parmak iziyle çözülen ilk cinayet olarak bilinir.</p><p class="mut small">Oyunda kişi adları değiştirildi. Kuyu, mektup, Inés ve Ramón'un iftirası gibi bazı ayrıntılar oyun için eklendi. Mühürlü zarf tamamen kurgudur.</p></div>`;
+/* Vaka verileri web/cases/*.js dosyalarında (window.CASEDATA). */
+let P,CL,PLACES,TALK,ACCUSE,CINE,REAL,CD=null;
+function useCase(id){const d=window.CASEDATA&&CASEDATA[id];if(!d||CD===d)return;CD=d;({P,CL,PLACES,TALK,ACCUSE,CINE,REAL}=d)}
+function syncCase(){if(S&&S.cs)useCase(S.cs.id)}
+useCase('rojas');
 
 /* ================= durum ================= */
 let device=ls.get('dz_device',null);
@@ -402,7 +277,7 @@ async function joinLive(){
   }catch(e){}
 }
 function sendPresence(){try{curRoom&&curRoom.presence({nick:(CH[myChar()]?CH[myChar()].short:'Dedektif seçiyor'),where:where()})}catch(e){}}
-function where(){if(!S||!S.cs)return 'dosyalar';if(view==='game'&&loc==='home')return 'evde';const c=S.cs;if(c.talk)return P[c.talk]?.name||'sorgu';if(c.place)return PLACES[c.place]?.t||'';return c.scene==='accuse'?'suçlama':'harita'}
+function where(){syncCase();if(!S||!S.cs)return 'dosyalar';if(view==='game'&&loc==='home')return 'evde';const c=S.cs;if(c.talk)return P[c.talk]?.name||'sorgu';if(c.place)return PLACES[c.place]?.t||'';return c.scene==='accuse'?'suçlama':'harita'}
 function renderPeers(){const el=$('#peers');if(!el)return;el.innerHTML=(peers||[]).filter(p=>p.kind==='viewer').map(p=>{const pr=p.presence||{};return `<span class="peer">${esc(pr.nick||'Dedektif')}${p.sameTab?' (sen)':''}${pr.where?' · '+esc(pr.where):''}</span>`}).join('')}
 
 /* son oynananlar */
@@ -430,6 +305,7 @@ function hotSnap(){try{window.claude?.hot?.snapshot?.(()=>({code:S?S.code:null,v
 
 /* ================= ekranlar ================= */
 function render(){
+  syncCase();
   document.body.classList.toggle('ingame',view==='game');
   const a=$('#app');
   if(!device&&view!=='device'){view='device'}
@@ -466,7 +342,7 @@ saves:()=>`${top('Son oynanan saveler')}<div class="wrap"><div id="recList" clas
 cases:()=>{
   const solved=S.solved||[];const all=CASES.every(c=>solved.includes(c.id));const mine=(S.owner===(uid||PID));
   const card=c=>{const done=solved.includes(c.id),act=S.cs&&S.cs.id===c.id;return `<div class="card col"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span>${done?'<span class="tag f">Çözüldü</span>':''}</div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p>${c.soon?'<button disabled>Yakında</button>':`<div class="row"><button class="pri" data-case="${c.id}">${act?'Devam et':done?'Tekrar oyna':'Vakayı aç'}</button>${act?`<button class="ghost" data-restart="${c.id}">Baştan başla</button>`:''}</div>`}</div>`};
-  return `${top(S.name,'menu')}<div class="wrap"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Vaka dosyaları</h2><p class="mut small">${solved.length}/6 vaka çözüldü${mine?'':' · Katıldığın oda'}</p></div><div class="row">${mine?'':'<button id="copySave">Save\'i kendime al</button>'}<button id="chgChar">${myChar()?'Dedektif: '+esc(CH[myChar()].short):'Dedektif seç'}</button><button id="copyCode">Kodu kopyala</button></div></div>
+  return `${top(S.name,'menu')}<div class="wrap"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Vaka dosyaları</h2><p class="mut small">${solved.length}/${CASES.length} vaka çözüldü${mine?'':' · Katıldığın oda'}</p></div><div class="row">${mine?'':'<button id="copySave">Save\'i kendime al</button>'}<button id="chgChar">${myChar()?'Dedektif: '+esc(CH[myChar()].short):'Dedektif seç'}</button><button id="copyCode">Kodu kopyala</button></div></div>
   ${all?'<div class="card" style="border-color:#22605a"><h3>Tamamı çözüldü</h3><p class="mut">Bütün vakaları kapattınız. Ya da öyle sanıyorsunuz...</p></div>':''}
   <div class="grid" style="margin-top:12px">${CASES.map(card).join('')}${all?card(Object.assign({},FINAL,{soon:1})):''}</div></div>`},
 game:()=>gameScreen(),
@@ -510,7 +386,7 @@ function gameScreen(){
   if(loc==='home')return homeView();
   const head=`<div class="topbar"><button class="ghost" id="gBack">← ${c.place||c.talk||c.scene==='accuse'?'Harita':'Dosyalar'}</button><span class="t">${esc(CASES.find(x=>x.id===c.id).t)}</span><span class="clock">${clock()}</span>${strikes}<button class="ghost pconly" id="gNb">Defter (N)</button><span class="code" style="font-size:16px">${esc(S.code)}</span><span class="peers" id="peers"></span></div>`;
   let body='';
-  if(c.scene==='solved')body=`<div class="card col"><h2>Vaka çözüldü</h2><p>Rosa Medina itiraf etti. Tomás Varela serbest.</p>${REAL}<div class="row"><button class="pri" id="toCases">Vaka dosyalarına dön</button><button id="replayEnd">Final sahnesini tekrar izle</button></div></div>`;
+  if(c.scene==='solved')body=`<div class="card col"><h2>Vaka çözüldü</h2><p>${esc(CD.solvedTxt)}</p>${REAL}<div class="row"><button class="pri" id="toCases">Vaka dosyalarına dön</button><button id="replayEnd">Final sahnesini tekrar izle</button></div></div>`;
   else if(c.scene==='failed')body=`<div class="card col"><h2>Vaka kapandı</h2><p>Yanlış kişi mahkum edildi. Baştan deneyebilirsiniz.</p><div class="row"><button class="pri" id="retry">Vakayı baştan aç</button><button data-go="cases">Dosyalar</button></div></div>`;
   else if(c.talk)body=talkView(c.talk);
   else if(c.place)body=placeView(c.place);
@@ -520,14 +396,14 @@ function gameScreen(){
 }
 function hubView(){
   const c=S.cs;const pl=Object.entries(PLACES);
-  const pos={house:[22,58],station:[62,40],square:[80,70],well:[14,82],lab:[44,28]};
+  const pos=CD.hubPos;
   const can=k=>!PLACES[k].need||has(PLACES[k].need);
-  const ready=has('iz');
+  const ready=has(CD.ready);
   const late=c.time>=TIRED;
   return `${late?'<div class="say" style="border-color:var(--red);margin-bottom:12px">Saat çok geç. Yorgunluktan hiçbir şey yapamıyorsun. Eve dönüp uyumalısın.</div>':''}<div class="stage">${ART.town()}<div class="tint" style="background:${tintFor(hourOf())}"></div>${pl.map(([k,p],i)=>can(k)?`<button class="hot" style="left:${pos[k][0]}%;top:${pos[k][1]}%" data-place="${k}" aria-label="${esc(p.t)}">${i+1}</button>`:'').join('')}</div>
   <div class="list">${pl.map(([k,p],i)=>`<button data-place="${k}" ${can(k)?'':'disabled'}><span class="n">${i+1}</span><span><b>${esc(p.t)}</b><br><span class="mut small">${can(k)?esc(p.d):'Henüz bilinmiyor'}</span></span></button>`).join('')}
   <button id="goHome"><span class="n">⌂</span><span><b>Eve dön</b><br><span class="mut small">${hourOf()>=20||hourOf()<6?'Dinlen, uyu. Yarın yeni bir gün.':'Evine dön. Uyumak için akşamı bekle.'}</span></span></button>
-  <button id="goAcc" class="${ready?'pri':''}" ${ready&&c.clues.length>=5?'':'disabled'}><span class="n">!</span><span><b>Komisere raporu sun</b><br><span class="small">${ready&&c.clues.length>=5?'Katili, sebebini ve kanıtı söyle.':'Daha fazla ipucu gerekiyor.'}</span></span></button></div>`;
+  <button id="goAcc" class="${ready?'pri':''}" ${ready&&c.clues.length>=CD.minClues?'':'disabled'}><span class="n">!</span><span><b>Komisere raporu sun</b><br><span class="small">${ready&&c.clues.length>=CD.minClues?'Katili, sebebini ve kanıtı söyle.':'Daha fazla ipucu gerekiyor.'}</span></span></button></div>`;
 }
 function placeView(k){
   const p=PLACES[k],c=S.cs;
@@ -537,18 +413,18 @@ function placeView(k){
   const hiddenLeft=(p.hs||[]).some(h=>h.hidden&&!c.seen['rv_'+h.id]);
   const talks=(p.talk||[]);
   const last=c.seen._last&&hs.find(h=>h.id===c.seen._last);
-  return `<h2>${esc(p.t)}</h2><div class="stage">${ART[p.art]()}<div class="tint" style="background:${tintFor(hourOf())}"></div>${hs.map((h,i)=>`<button class="hot ${c.seen[h.id]?'done':''}" style="left:${h.x}%;top:${h.y}%" data-hs="${h.id}" aria-label="${esc(h.l)}">${i+1}</button>`).join('')}</div>
+  return `<h2>${esc(p.t)}</h2><div class="stage">${(ART[p.art]||ART.house)()}<div class="tint" style="background:${tintFor(hourOf())}"></div>${hs.map((h,i)=>`<button class="hot ${c.seen[h.id]?'done':''}" style="left:${h.x}%;top:${h.y}%" data-hs="${h.id}" aria-label="${esc(h.l)}">${i+1}</button>`).join('')}</div>
   ${c.seen._msg?`<div class="say" style="margin-top:12px">${esc(c.seen._msg)}</div>`:last?`<div class="say" style="margin-top:12px"><div class="who">${esc(last.l)}</div>${esc(last.txt)}${last.c?`<div class="clue" style="margin-top:10px"><b>${esc(CL[last.c].t)}</b>${esc(CL[last.c].x)}</div>`:''}</div>`:''}
   <div class="list qs">${hs.map((h,i)=>`<button data-hs="${h.id}" class="${c.seen[h.id]?'done':''}"><span class="n">${i+1}</span>${esc(h.l)}${c.seen[h.id]?' <span class="mut small">· incelendi</span>':''}</button>`).join('')}
   ${(p.hs||[]).some(h=>h.hidden)?`<button id="search" ${hiddenLeft?'':'disabled'}><span class="n">?</span><span><b>Etrafı dikkatlice ara</b><br><span class="mut small">${hiddenLeft?'30 dakika sürer. Gözden kaçan bir şey olabilir.':'Burada aranacak başka yer kalmadı.'}</span></span></button>`:''}
   ${talks.map((t,i)=>`<button data-talk="${t}"><span class="n">${hs.length+i+1}</span><span><b>Sorgula: ${esc(P[t].name)}</b><br><span class="mut small">${esc(P[t].role)}</span></span></button>`).join('')}</div>`;
 }
 function labView(){
-  const c=S.cs;const sus=[['tomas','pr_tomas'],['ramon','pr_ramon'],['rosa','pr_rosa']];
-  const res=c.seen._lab;
-  return `<h2>Parmak izi masası</h2><div class="stage">${ART.lab()}</div><p class="mut">Olay yerindeki kanlı izi, aldığınız parmak izleriyle karşılaştırın. İz almak için şüpheliye sorguda sorun.</p>
-  ${res?`<div class="say"><div class="who">Karşılaştırma: ${esc(P[res].name)}</div>${res==='rosa'?'Sarmallar, çatallar, sol alttaki kesik çizgi... Birebir aynı. Kapıdaki kanlı iz <b>Rosa Medina\'nın</b>.':'Çizgiler tutmuyor. Sarmalın yönü bile farklı. Bu iz '+esc(P[res].name)+'\'a ait değil.'}</div>`:''}
-  <div class="list qs">${sus.map(([s,f],i)=>`<button data-cmp="${s}" ${flag(f)?'':'disabled'}><span class="n">${i+1}</span><span><b>${esc(P[s].name)}</b> ile karşılaştır<br><span class="mut small">${flag(f)?'İz alındı':'Önce sorguda parmak izini iste'}</span></span></button>`).join('')}</div>`;
+  const c=S.cs,L=CD.lab;const can=t=>(t.need||[]).every(n=>has(n)||flag(n));
+  const res=L.tests.find(t=>t.id===c.seen._lab);
+  return `<h2>${esc(L.t)}</h2><div class="stage">${(ART[L.art]||ART.lab)()}</div><p class="mut">${esc(L.d)}</p>
+  ${res?`<div class="say"><div class="who">${esc(res.who||res.l)}</div>${esc(res.res)}</div>`:''}
+  <div class="list qs">${L.tests.map((t,i)=>`<button data-cmp="${t.id}" ${can(t)?'':'disabled'}><span class="n">${i+1}</span><span><b>${esc(t.l)}</b><br><span class="mut small">${can(t)?esc(t.ok||''):esc(t.no||'Henüz yapılamaz')}</span></span></button>`).join('')}</div>`;
 }
 function talkView(w){
   const t=TALK[w],p=P[w],c=S.cs;
@@ -579,12 +455,13 @@ function bindGame(){
     if(h.open&&(hr<h.open[0]||hr>=h.open[1])){c.seen._msg=h.l+' şu an kapalı. Açılış saati '+h.open[0]+':00, kapanış '+h.open[1]+':00.';commit();return}
     if(h.lock&&!flag(h.lock)){c.seen._msg=h.lockTxt;commit();return}
     if(h.day&&(hr<8||hr>=17)){c.seen._msg=h.dark;commit();return}
+    if(h.wait&&c.day<h.wait){c.seen._msg=h.waitTxt;commit();return}
     const first=!c.seen[h.id];c.seen[h.id]=1;c.seen._last=h.id;if(h.flag)c.flags[h.flag]=1;if(h.c)addClue(h.c);
-    if(h.c==='bicak'&&first){commit();playCine('well',()=>{});return}commit()});
+    if(h.cine&&first){commit();playCine(h.cine,()=>{});return}commit()});
   document.querySelectorAll('[data-talk]').forEach(b=>b.onclick=()=>{c.talk=b.dataset.talk;commit()});
   document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=TALK[c.talk].q.find(x=>x.id===b.dataset.q);if(!c.asked[q.id]&&!spend(10))return;c.asked[q.id]=1;c.seen['_t_'+c.talk]={you:q.q,a:q.a,ex:q.ex||'n'};if(q.flag)c.flags[q.flag]=1;if(q.c)addClue(q.c);if(q.flag==='ramon_iftira'||q.c==='gormedi'){}commit()});
   const ev=$('#showEv');ev&&(ev.onclick=evidencePicker);
-  document.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=()=>{const s=b.dataset.cmp;if(!spend(45))return;c.seen._lab=s;if(s==='rosa'&&!has('eslesme')){addClue('eslesme');commit();playCine('match',()=>{});return}commit()});
+  document.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=()=>{const t=CD.lab.tests.find(x=>x.id===b.dataset.cmp);if(!t||!spend(t.min||45))return;c.seen._lab=t.id;if(t.c&&!has(t.c)){addClue(t.c);commit();if(t.cine)playCine(t.cine,()=>{});return}commit()});
   const ga=$('#goAcc');ga&&(ga.onclick=()=>{c.scene='accuse';c.place=null;c.talk=null;commit()});
   document.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{c.acc=c.acc||{};c.acc[b.dataset.acc]=b.dataset.v;commit()});
   const ag=$('#accGo');ag&&(ag.onclick=accuse);
@@ -647,12 +524,12 @@ function accuse(){
   const c=S.cs;const wrong=[];
   ACCUSE.forEach((q,i)=>{if(!q.ok.includes(c.acc[i]))wrong.push(q.no[c.acc[i]]||'Bu cevap tutmuyor.')});
   if(!wrong.length){
-    S.cs.scene='solved';if(!S.solved.includes(c.id))S.solved.push(c.id);addClue('amblem');S.log.push({case:c.id,at:Date.now()});commit();playCine('solved',()=>{});return;
+    S.cs.scene='solved';if(!S.solved.includes(c.id))S.solved.push(c.id);CD.endClue&&addClue(CD.endClue);S.log.push({case:c.id,at:Date.now()});commit();playCine('solved',()=>{});return;
   }
   c.strikes++;
   if(c.strikes>=3){c.scene='failed';commit();playCine('fail',()=>{});return}
   commit();
-  const m=$('#accMsg');if(m)m.innerHTML=`<div class="say" style="border-color:var(--red);margin-bottom:12px"><div class="who">Komiser Ruiz</div>"Bu kadar mı? Hikayeniz tutmuyor, müfettişler." <span class="mut">(${3-c.strikes} hakkınız kaldı)</span><ul>${wrong.slice(0,1).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`;
+  const m=$('#accMsg');if(m)m.innerHTML=`<div class="say" style="border-color:var(--red);margin-bottom:12px"><div class="who">${esc(CD.chief)}</div>${esc(CD.chiefNo)} <span class="mut">(${3-c.strikes} hakkınız kaldı)</span><ul>${wrong.slice(0,1).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`;
 }
 
 /* ================= defter ================= */
@@ -706,7 +583,8 @@ document.addEventListener('keydown',e=>{
 /* ================= 3D katmanı için köprü ================= */
 window.KI={
   st:()=>({view,loc,homeRoom,S,ch:myChar(),hour:hourOf(),clock:clock(),cine:!!cineQ,device,peers,where:where()}),
-  PLACES,CL,CH,CASES,P,TALK,render,go,leaveSave,toggleNb,
+  get PLACES(){return PLACES},get CL(){return CL},get P(){return P},get TALK(){return TALK},get CD(){return CD},
+  CH,CASES,render,go,leaveSave,toggleNb,
   reveal(id){if(S&&S.cs){S.cs.seen['rv_'+id]=1}}
 };
 

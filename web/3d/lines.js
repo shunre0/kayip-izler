@@ -32,6 +32,7 @@ export const SELF = {
 
 // İki dedektif aynı yerdeyse (a: Aslı, k: Kemal)
 export const DUO = {
+  rojas: {
   house: [
     [['a', 'Kanın dağılımına bak Kemal. Burada boğuşma olmamış.'], ['k', 'Komiser başka türlü yazmış ama. Her zamanki gibi.'], ['a', 'Komiserin gözleri itiraf görmek istiyor, iz değil.']],
     [['k', 'Kapı zorlanmamış. Rosa kapıyı kırdı demişti.'], ['a', 'O zaman ya Rosa yanılıyor ya da yalan söylüyor.'], ['k', 'Ya da biri ona öyle söylemesini istedi.']],
@@ -46,10 +47,42 @@ export const DUO = {
     [['a', 'Inés her şeyi gördüğünü söylüyor.'], ['k', 'Gece, yağmurda, ay yokken. Her şeyi.'], ['a', 'Bazen insanlar görmek istediklerini görür.']],
     [['k', 'Ramón bir şeyden korkuyor.'], ['a', 'Korkan insan, başkasını suçlamaya çok hevesli olur.']]
   ],
+  },
   map: [
     [['a', 'Nereden başlıyoruz?'], ['k', 'Olay yerinden. Her zaman olay yerinden.']],
     [['k', 'Bir şey söyleyeyim mi? Bu dava bana bir şeyi hatırlatıyor.'], ['a', 'Neyi?'], ['k', 'Boş ver. Sonra anlatırım.']]
   ]
+};
+
+
+// Vaka 2 (Londra) için yere göre sohbetler
+DUO.crippen = {
+  house: [
+    [['a', 'Kürkler, elbiseler, ayakkabılar... Hiçbirini almamış.'], ['k', 'Amerika\'ya giden bir kadın en az bir valiz alır.'], ['a', 'Ya da hiç gitmemiştir.']],
+    [['k', 'Bu evde bir şey var. Hissediyorum.'], ['a', 'Hisler kanıt değil Kemal.'], ['k', 'Biliyorum. Ama beni hiç yanıltmadılar. Bir kere hariç.']],
+    [['a', 'Bodrumun kokusu... Kireç.'], ['k', 'Kömürlükte kireç ne arar?'], ['a', 'İyi soru.']]
+  ],
+  office: [
+    [['k', 'Doktor çok sakin. Fazla sakin.'], ['a', 'Karısı ölmüş bir adam için, evet.'], ['k', 'Ya da hiç ölmediğini bilen biri için.']],
+    [['a', 'Edith korkuyor.'], ['k', 'Neyden? Bizden mi, ondan mı?']]
+  ],
+  guild: [
+    [['a', 'Lillian çok emin. Edith yaptı diyor.'], ['k', 'Kıskançlık insanı çok emin yapar.'], ['a', 'Ama yine de broşu o gördü.']]
+  ],
+  pharmacy: [
+    [['k', 'Bir hekim zehir alır, kimse sormaz.'], ['a', 'Bu yüzden deftere yazarlar.']]
+  ],
+  yard: [
+    [['a', 'Dale dosyayı kapatmak istiyor.'], ['k', 'Herkes kapatmak ister. Kolay olan bu.'], ['a', 'Biz kolay olanı yapmayacağız.']]
+  ]
+};
+
+// Vakaya özel kendi kendine konuşmalar (genel satırların yerine)
+export const SELF_CASE = {
+  crippen: {
+    asli: { map: ['Londra sisi. Her şeyi saklıyor.', 'Ortada ceset yok. Ama yalan çok.', 'Bir kadın böyle iz bırakmadan kaybolmaz.'] },
+    kemal: { map: ['Bu sis insanın içine işliyor.', 'Ceset yoksa dava yok derler. Ben öyle demem.', 'Doktorun hikayesi fazla düzgün.'] }
+  }
 };
 
 export function pick(arr, avoid) {

@@ -27,7 +27,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: web/voice
-          key: voices-${{ hashFiles('web/index.html', 'web/3d/lines.js', 'scripts/tts.py', 'scripts/voice-lines.mjs') }}
+          key: voices-${{ hashFiles('web/cases/*.js', 'web/3d/lines.js', 'scripts/tts.py', 'scripts/voice-lines.mjs') }}
           restore-keys: voices-
       - run: node scripts/voice-lines.mjs
       - run: pip install edge-tts

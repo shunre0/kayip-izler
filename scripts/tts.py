@@ -12,6 +12,12 @@ PROFILES = {
     'ruiz':  ('tr-TR-AhmetNeural', '-10%', '-32Hz'),
     'tomas': ('tr-TR-AhmetNeural', '+2%',  '+14Hz'),
     'ramon': ('tr-TR-AhmetNeural', '+10%', '+28Hz'),
+    # Vaka 2
+    'edith':   ('tr-TR-EmelNeural',  '+4%',  '+20Hz'),
+    'lillian': ('tr-TR-EmelNeural',  '+10%', '+8Hz'),
+    'harvey':  ('tr-TR-AhmetNeural', '-8%',  '+6Hz'),
+    'pike':    ('tr-TR-AhmetNeural', '-16%', '-22Hz'),
+    'dale':    ('tr-TR-AhmetNeural', '-2%',  '-20Hz'),
 }
 OUT = 'web/voice'
 
