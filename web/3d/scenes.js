@@ -310,7 +310,7 @@ export function buildHome(scene, o) {
   return Object.assign(b, {
     api,
     spawnBed: { x: 0.75, y: 0.95, z: 3.3, yaw: Math.PI / 2, pitch: 1.2 },  // yatakta, tavana bakarak
-    spawnStand: { x: 2.4, z: 2.8, yaw: Math.PI * 0.15 },                  // yatağın yanında, pencereye dönük
+    spawnStand: { x: 2.6, z: 2.15, yaw: Math.PI * 0.15 },                  // yatağın yanında, pencereye dönük
     spawnSalon: { x: 8.9, z: 2.3, yaw: Math.PI / 2 },
     doorway: { x: 10, z: 2.3 },
     outsideX: 10.25,

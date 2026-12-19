@@ -267,8 +267,10 @@ import { buildHome, buildRosaHouse } from './scenes.js';
     return false;
   }
   function move(dx, dz) {
-    if (!blocked(P.x + dx, P.z)) P.x += dx;
-    if (!blocked(P.x, P.z + dz)) P.z += dz;
+    // bir eşyanın içinde kalındıysa dışarı çıkmaya izin ver (takılıp kalmasın)
+    const stuck = blocked(P.x, P.z);
+    if (stuck || !blocked(P.x + dx, P.z)) P.x += dx;
+    if (stuck || !blocked(P.x, P.z + dz)) P.z += dz;
   }
 
   const keys = {};
