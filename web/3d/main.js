@@ -2,6 +2,11 @@
 // Oyun mantığı (saat, ipuçları, kayıt, oda kodu) index.html'de kalır; bu katman
 // oyunun kendi düğmelerine tıklayarak onunla konuşur.
 import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { buildHome, buildRosaHouse } from './scenes.js';
 import { buildTown, buildStation, buildSquare, buildWell } from './scenes2.js';
 import { buildLondon, buildCollinsHouse, buildOffice, buildGuild, buildPharmacy, buildYard } from './scenes3.js';
@@ -79,6 +84,33 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
   root.prepend(renderer.domElement);
 
   const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 400);
+
+  /* ---------------- görüntü efektleri: ışık parlaması, kenar kararması, film greni ---------------- */
+  const FilmShader = {
+    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, vig: { value: 1.0 }, grain: { value: 0.05 }, sat: { value: 0.82 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float time, vig, grain, sat; varying vec2 vUv;
+      float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + time) * 43758.5453); }
+      void main(){
+        vec4 c = texture2D(tDiffuse, vUv);
+        float l = dot(c.rgb, vec3(0.299,0.587,0.114));
+        c.rgb = mix(vec3(l), c.rgb, sat);
+        c.rgb *= vec3(1.02, 1.0, 0.96);
+        vec2 d = vUv - 0.5; float v = smoothstep(0.95, 0.3, length(d * vec2(1.1, 1.0)) * 1.25);
+        c.rgb *= mix(1.0, v, vig);
+        c.rgb += (rnd(vUv * 900.0) - 0.5) * grain;
+        gl_FragColor = c;
+      }`
+  };
+  let composer = null, renderPass = null, bloom = null, film = null;
+  function setupFx() {
+    composer = new EffectComposer(renderer);
+    renderPass = new RenderPass(new THREE.Scene(), camera);
+    bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.45, 0.93);
+    film = new ShaderPass(FilmShader);
+    composer.addPass(renderPass); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(film);
+  }
+  const fxOn = () => !isMobile() && settings.fx !== false;
   const lantern = new THREE.PointLight('#ffd9a0', 0, 7, 1.5);
   lantern.position.set(0.25, -0.15, 0);
   camera.add(lantern);
@@ -97,6 +129,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     const w = window.innerWidth, h = window.innerHeight - top;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile() ? 1.25 : 1.75));
     renderer.setSize(w, h, false);
+    if (fxOn()) { if (!composer) setupFx(); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
     camera.aspect = w / h; camera.fov = w < h ? 84 : 72; camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', resize);
@@ -542,7 +575,14 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     if (!helpShown && locked) { helpShown = performance.now(); }
     if (helpShown && performance.now() - helpShown > 12000) $('#w3dHelp').style.opacity = '0';
 
-    renderer.render(scene, camera);
+    if (fxOn()) {
+      if (!composer) { setupFx(); resize(); }
+      renderPass.scene = scene;
+      film.uniforms.time.value = (performance.now() % 10000) / 1000;
+      // gece daha karanlık köşeler
+      film.uniforms.vig.value = world.dark ? 1.0 : 0.75;
+      composer.render(dt);
+    } else renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
 

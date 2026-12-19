@@ -163,8 +163,8 @@ export function buildLondon(scene, o) {
   b.box(2, 9, 14, -45, 4.5, 0, M('#ffffff', { map: T.brick('#3a2a24', [6, 4]) }), { solid: true });
   b.box(2, 9, 14, 45, 4.5, 0, M('#ffffff', { map: T.brick('#3a2a24', [6, 4]) }), { solid: true });
   // su birikintileri (ıslak ışık yansıması)
-  const wet = M('#1a1c22', { roughness: 0.05, metalness: 0.9 });
-  for (let i = 0; i < 14; i++) b.plane(rnd(0.8, 2.2), rnd(0.5, 1.2), rnd(-36, 36), 0.004, rnd(-3, 3), wet, { rx: -Math.PI / 2 }).rotation.z = rnd(0, 3);
+  const wet = M('#3a3c44', { roughness: 0.08, metalness: 0.25 });
+  for (let i = 0; i < 14; i++) { const pd = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), wet); pd.rotation.x = -Math.PI / 2; pd.position.set(rnd(-36, 36), 0.004, rnd(-3, 3)); pd.scale.set(rnd(1.2, 2.2 * 2), rnd(0.8, 1.2 * 2), 1); pd.receiveShadow = true; b.add(pd); }
   // fıçılar, sandıklar, afişler
   const barrel = M('#ffffff', { map: T.wood('#4a3020') });
   [[-14.6, -5.4], [7.6, -5.5], [-2.8, 5.4], [27, 5.5]].forEach(([x, z]) => { b.cyl(0.32, 0.28, 0.9, x, 0.45, z, barrel, { solid: true }); });
@@ -198,9 +198,9 @@ export function buildLondon(scene, o) {
   // lambalar
   [[-34, 3.6], [-26, -3.6], [-12, 3.6], [-2, -3.6], [9, 3.6], [20, -3.6], [30, 3.6]].forEach(([x, z], i) => gasLamp(b, x, z, night, !o.mobile || i % 2 === 0));
   // sis tabakası: yerde süzülen yarı saydam düzlemler
-  const fogM = new THREE.MeshBasicMaterial({ color: night ? '#5a6070' : '#c8ccd0', transparent: true, opacity: 0.09, depthWrite: false });
+  const fogM = new THREE.MeshBasicMaterial({ color: night ? '#5a6070' : '#c8ccd0', transparent: true, opacity: 0.05, depthWrite: false });
   const mists = [];
-  for (let i = 0; i < 10; i++) { const m = b.plane(rnd(10, 18), rnd(4, 6), rnd(-34, 34), 0.35 + i * 0.05, rnd(-3, 3), fogM, { rx: -Math.PI / 2, recv: false }); mists.push(m); }
+  if (night) for (let i = 0; i < 10; i++) { const m = b.plane(rnd(10, 18), rnd(4, 6), rnd(-34, 34), 0.35 + i * 0.05, rnd(-3, 3), fogM, { rx: -Math.PI / 2, recv: false }); mists.push(m); }
   b.anim.push(dt => mists.forEach((m, i) => { m.position.x += dt * (0.25 + i * 0.03); if (m.position.x > 38) m.position.x = -38; }));
 
   const L = (id, label, d, extra) => b.item(Object.assign({ id, kind: 'place', label, pos: new THREE.Vector3(d.doorX, 1.2, d.doorZ - d.dir * 0.3), r: 0.7, reach: 2.6 }, extra));

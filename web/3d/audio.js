@@ -2,7 +2,7 @@
 // Konuşmalar cihazın Türkçe sesiyle (speechSynthesis) okunur.
 
 export const settings = Object.assign(
-  { music: 0.45, sfx: 0.8, voice: 1, sens: 1, selfTalk: true, tts: true },
+  { music: 0.45, sfx: 0.8, voice: 1, sens: 1, selfTalk: true, tts: true, fx: true },
   (() => { try { return JSON.parse(localStorage.getItem('dz_settings') || '{}'); } catch (e) { return {}; } })()
 );
 export function saveSettings() {
