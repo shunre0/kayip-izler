@@ -3,6 +3,9 @@
 // oyunun kendi düğmelerine tıklayarak onunla konuşur.
 import * as THREE from 'three';
 import { buildHome, buildRosaHouse } from './scenes.js';
+import { initMenu, menuOpen, openMenu } from './menu.js';
+import { lifeSync, lifeTick } from './life.js';
+import { footstep, breath, creak, settings } from './audio.js';
 
 (function () {
   const KI = window.KI;
@@ -127,7 +130,7 @@ import { buildHome, buildRosaHouse } from './scenes.js';
     if (window.KAYIP_DEBUG) console.log('[3d] sync', st.view, st.loc, st.S && st.S.cs && st.S.cs.place, mode);
     const m = st.cine ? mode : wantedMode(st);
     document.body.classList.toggle('w3d', !!m);
-    if (!m) { mode = null; exitLock(); return; }
+    if (!m) { mode = null; exitLock(); lifeSync(null); return; }
     resize();
     const key = m + '|' + st.ch + '|' + skyBucket(st.hour);
     const entering = m !== mode;
@@ -145,7 +148,9 @@ import { buildHome, buildRosaHouse } from './scenes.js';
         place(world.spawnBed); lying = 1; setTimeout(() => { standUp(); }, 900);
       }
       showBio(bio);
-      world.api.setDoor(st.homeRoom === 'door');
+      const dOpen = st.homeRoom === 'door';
+      if (dOpen !== world.api.doorOpen) creak();
+      world.api.setDoor(dOpen);
     } else if (m === 'house') {
       if (entering) { place(world.spawn); lying = 0; }
       refreshItems(st);
@@ -157,6 +162,7 @@ import { buildHome, buildRosaHouse } from './scenes.js';
     if (html && html !== lastMsg) showMsg(say);
     if (!html) hideMsg();
     lastMsg = html;
+    lifeSync(m);
   }
   window.KI_after = sync;
 
@@ -275,13 +281,23 @@ import { buildHome, buildRosaHouse } from './scenes.js';
 
   const keys = {};
   let locked = false;
-  function exitLock() { if (document.pointerLockElement) document.exitPointerLock(); }
+  let quietUnlock = false;
+  function exitLock() { if (document.pointerLockElement) { quietUnlock = true; document.exitPointerLock(); } }
   document.addEventListener('pointerlockchange', () => {
+    const was = locked;
     locked = document.pointerLockElement === renderer.domElement;
+    // Esc ile fare bırakıldıysa menüyü aç
+    if (was && !locked && mode && !quietUnlock && !menuOpen()) openMenu();
+    if (!locked) quietUnlock = false;
     updateClickHint();
   });
+  initMenu({ onChange(open) {
+    if (open) exitLock();
+    else if (mode && !isMobile() && !lying && renderer.domElement.requestPointerLock) { try { renderer.domElement.requestPointerLock(); } catch (e) {} }
+    updateClickHint();
+  } });
   function updateClickHint() {
-    $('#w3dClick').style.display = (!locked && mode && !isMobile() && !lying && $('#w3dBio').style.display !== 'block') ? 'block' : 'none';
+    $('#w3dClick').style.display = (!locked && mode && !isMobile() && !lying && !menuOpen() && $('#w3dBio').style.display !== 'block') ? 'block' : 'none';
   }
   renderer.domElement.addEventListener('mousedown', e => {
     if (isMobile()) return;
@@ -290,8 +306,9 @@ import { buildHome, buildRosaHouse } from './scenes.js';
   });
   document.addEventListener('mousemove', e => {
     if (!locked || !mode || lying) return;
-    P.yaw -= e.movementX * 0.0022;
-    P.pitch = Math.max(-1.35, Math.min(1.35, P.pitch - e.movementY * 0.0022));
+    const k = 0.0022 * settings.sens;
+    P.yaw -= e.movementX * k;
+    P.pitch = Math.max(-1.35, Math.min(1.35, P.pitch - e.movementY * k));
   });
   // 3D açıkken oyunun rakam kısayolları gizli listeye tıklamasın
   document.addEventListener('keydown', e => {
@@ -326,7 +343,8 @@ import { buildHome, buildRosaHouse } from './scenes.js';
     for (const t of e.changedTouches) {
       if (t.identifier === joy.id) joyMove(t);
       else if (t.identifier === look.id && !lying) {
-        P.yaw -= (t.clientX - look.x) * 0.0055; P.pitch = Math.max(-1.3, Math.min(1.3, P.pitch - (t.clientY - look.y) * 0.0055));
+        const k = 0.0055 * settings.sens;
+        P.yaw -= (t.clientX - look.x) * k; P.pitch = Math.max(-1.3, Math.min(1.3, P.pitch - (t.clientY - look.y) * k));
         look.x = t.clientX; look.y = t.clientY;
       }
     }
@@ -342,13 +360,15 @@ import { buildHome, buildRosaHouse } from './scenes.js';
   /* ---------------- ana döngü ---------------- */
   const clock = new THREE.Clock();
   window.KI3 = { P, get mode() { return mode; }, get lying() { return lying; }, get standing() { return !!standTarget; }, activate: () => activate(focus), get focus() { return focus && focus.id; } };
-  let bob = 0, helpShown = 0;
+  let bob = 0, helpShown = 0, runTime = 0, breathT = 0;
+  const noticed = new Set();
   function frame() {
     requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (!mode || !world) return;
+    const paused = menuOpen();
+    if (!mode || !world) { lifeTick({ paused }); return; }
     const st = KI.st();
-    const frozen = st.cine || !!document.querySelector('.modal') || $('#w3dBio').style.display === 'block';
+    const frozen = paused || st.cine || !!document.querySelector('.modal') || $('#w3dBio').style.display === 'block';
 
     // yataktan kalkma geçişi
     if (standTarget && $('#w3dBio').style.display !== 'block') {
@@ -372,8 +392,14 @@ import { buildHome, buildRosaHouse } from './scenes.js';
       const sp = (keys.shift || keys.ShiftLeft ? 4.0 : 2.3) * Math.min(1, len) * dt / Math.max(1, len);
       const sin = Math.sin(P.yaw), cos = Math.cos(P.yaw);
       move((-sin * fz + cos * fx) * sp, (-cos * fz - sin * fx) * sp);
-      bob += dt * 9;
-    }
+      const run = keys.shift || keys.ShiftLeft;
+      const prev = Math.floor(bob / Math.PI);
+      bob += dt * (run ? 12 : 9);
+      if (Math.floor(bob / Math.PI) !== prev) footstep(mode === 'house' ? 'tile' : 'wood');
+      runTime = run ? runTime + dt : Math.max(0, runTime - dt * 0.5);
+    } else runTime = Math.max(0, runTime - dt * 0.5);
+    breathT -= dt;
+    if (runTime > 2.5 && breathT <= 0) { breath(true); breathT = 2.1; }
     const eyeY = lying > 0 ? (world.spawnBed ? world.spawnBed.y + (EYE - world.spawnBed.y) * (1 - lying) : EYE) : EYE + Math.sin(bob) * 0.025;
     camera.position.set(P.x, eyeY, P.z);
     camera.rotation.set(0, 0, 0); camera.rotation.order = 'YXZ';
@@ -411,6 +437,9 @@ import { buildHome, buildRosaHouse } from './scenes.js';
       act.disabled = false; act.textContent = focus.hidden && !focus.revealed ? 'Bak' : 'İncele';
     } else { pr.style.display = 'none'; act.disabled = true; act.textContent = 'İncele'; }
     $('#w3dCross').classList.toggle('on', !!focus);
+    let notice = false;
+    if (focus && focus.hidden && !focus.revealed && !noticed.has(focus.id)) { noticed.add(focus.id); notice = true; }
+    lifeTick({ paused, notice });
     if (!helpShown && locked) { helpShown = performance.now(); }
     if (helpShown && performance.now() - helpShown > 12000) $('#w3dHelp').style.opacity = '0';
 

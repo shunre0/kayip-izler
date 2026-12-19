@@ -705,8 +705,8 @@ document.addEventListener('keydown',e=>{
 
 /* ================= 3D katmanı için köprü ================= */
 window.KI={
-  st:()=>({view,loc,homeRoom,S,ch:myChar(),hour:hourOf(),clock:clock(),cine:!!cineQ,device}),
-  PLACES,CL,CH,CASES,P,render,
+  st:()=>({view,loc,homeRoom,S,ch:myChar(),hour:hourOf(),clock:clock(),cine:!!cineQ,device,peers,where:where()}),
+  PLACES,CL,CH,CASES,P,TALK,render,go,leaveSave,toggleNb,
   reveal(id){if(S&&S.cs){S.cs.seen['rv_'+id]=1}}
 };
 

@@ -1,0 +1,60 @@
+// Karakterlerin kendi kendine konuşmaları ve iki dedektifin aralarındaki konuşmalar.
+// {c} yerine o anki vakanın adı gelir.
+
+export const SELF = {
+  asli: {
+    wake: ['Yine o rüya mı... Hayır. Sadece yağmur.', 'Pamuk, kalk bakalım. İş var.', 'Sabah. Kahve, dosya, sonra sokak.'],
+    home: ['Babam olsa şimdi ne yapardı?', 'Ayrıntılar. Her zaman ayrıntılar.', 'Annem arasa açmayacağım. Bugün değil.', 'Bu evin sessizliği bazen fazla geliyor.', 'Dosya masada bekliyor. Ben de onu bekletiyorum.'],
+    scene: ['Ölüler konuşur. Sadece doğru yere bakmak gerekir.', 'Herkes bir şey görmüş, kimse bir şey görmemiş.', 'Kan yalan söylemez. İnsanlar söyler.', 'Burada bir şey yerinde değil. Ama ne?', 'Komiser kanı boğuşma izi diye geçmiş. Hiç sanmıyorum.', 'Acele etme Aslı. Bir daha bak.'],
+    map: ['Kasaba küçük. Dedikodu büyük.', 'Tanıklar yalan söylüyorsa, neden söylüyorlar?', 'Önce gerçekler, sonra şüpheliler.'],
+    clue: ['İşte bu. Bunu not etmeliyim.', 'Bunu kimse fark etmemiş mi?', 'Bir parça daha. Resim yavaş yavaş oluşuyor.', 'İlginç. Çok ilginç.'],
+    notice: ['Dur. Şurada bir şey var.', 'Bu... burada ne arıyor?', 'Bir saniye. Daha yakından bakmalıyım.'],
+    locked: ['Kilitli. Anahtarı bir yerde saklamış olmalı.', 'Kilitli çekmece, saklanan bir şey demek.'],
+    dark: ['Göremiyorum. Gün ışığında tekrar bakmalıyım.', 'Bu fener yetmiyor. Sabahı beklemem lazım.'],
+    tired: ['Gözlerim kapanıyor. Böyle bir şey göremem.', 'Yeter. Yorgun bir dedektif hata yapar.'],
+    strike: ['Lanet olsun. Acele ettim.', 'Bir şeyi atladım. Ama ne?', 'Babamın dosyası gibi... Hayır. Bu sefer olmayacak.', 'Sakin ol Aslı. Kanıtlara dön.'],
+    night: ['Geç oldu. Yatağa gitmeliyim.', 'Gece düşünmek için iyi, ama uyumak için daha iyi.']
+  },
+  kemal: {
+    wake: ['Saat dört değil en azından. İlerleme.', 'Bir gün daha. Hadi Kemal.', 'Ela\'nın çizimi hâlâ orada. İyi.'],
+    home: ['Üç kez kontrol et. Sonra bir kez daha.', 'O adamın yüzü aklımdan çıkmıyor.', 'Hafta sonu Ela gelecek. Bu dosyayı bitirmeliyim.', 'Kahve soğumuş. Her zamanki gibi.', 'Uyku ilacı kutusu yine açılmamış.'],
+    scene: ['Her şey birini gösteriyor. Bu beni korkutuyor.', 'Kolay görünen dava kolay değildir.', 'Bir daha yanlış adamı içeri tıkmayacağım.', 'Burada ne oldu? Sırayla düşün.', 'Komiser itiraf istiyor. Ben gerçeği istiyorum.', 'Kanıtlar konuşsun. Ben susayım.'],
+    map: ['Bu kasabada herkes herkesi tanıyor. Ve herkes bir şey saklıyor.', 'Tanıkları tekrar dinlemeliyim.', 'Acele etme Kemal. Geçen sefer acele ettin.'],
+    clue: ['Tamam. Bu önemli.', 'Bunu daha önce kimse görmemiş mi?', 'Not al Kemal. Not al.', 'Bu hikayeyi değiştirir.'],
+    notice: ['Hm. Şu ne?', 'Bir dakika... Burada bir şey var.', 'Bunu gözden kaçırmışlar.'],
+    locked: ['Kilitli. Kim, neden kilitler?', 'Anahtar bu evde bir yerde.'],
+    dark: ['Hiçbir şey göremiyorum. Sabahı beklemem lazım.', 'Karanlıkta iz aramak, yanlış adamı bulmanın en kısa yolu.'],
+    tired: ['Gözlerim yanıyor. Eve gitmeliyim.', 'Yorgunken verdiğim kararlara güvenmiyorum.'],
+    strike: ['Yine mi? Yine mi yanlış adam?', 'Lanet olsun... Beş yıl önceki gibi.', 'Dur. Nefes al. Neyi atladın?', 'Bu sefer olmaz. Bu sefer doğru adamı bulacağım.'],
+    night: ['Uyumayı deneyeceğim. Deneyeceğim.', 'Gece yine uzun olacak.']
+  }
+};
+
+// İki dedektif aynı yerdeyse (a: Aslı, k: Kemal)
+export const DUO = {
+  house: [
+    [['a', 'Kanın dağılımına bak Kemal. Burada boğuşma olmamış.'], ['k', 'Komiser başka türlü yazmış ama. Her zamanki gibi.'], ['a', 'Komiserin gözleri itiraf görmek istiyor, iz değil.']],
+    [['k', 'Kapı zorlanmamış. Rosa kapıyı kırdı demişti.'], ['a', 'O zaman ya Rosa yanılıyor ya da yalan söylüyor.'], ['k', 'Ya da biri ona öyle söylemesini istedi.']],
+    [['a', 'Çocukların yatağı... Uyurken yakalanmışlar.'], ['k', 'Bunu yapan, buraya ilk kez girmiyordu.'], ['a', 'Evi tanıyan biri. Evet.']],
+    [['k', 'Sen detaylara bak, ben de insanlara. Olur mu?'], ['a', 'İnsanlar yalan söyler, Kemal.'], ['k', 'İşte o yüzden ben bakıyorum.']]
+  ],
+  station: [
+    [['k', 'Tomás\'ı dövmüşler. İtiraf için.'], ['a', 'Dövülerek alınan itiraf, hiçbir şey değildir.'], ['k', 'Bunu bana anlatmana gerek yok. İnan bana.']],
+    [['a', 'Komiser bizi pek sevmedi.'], ['k', 'Dosyasını elinden alıyoruz. Sevmesini beklemiyordum.']]
+  ],
+  square: [
+    [['a', 'Inés her şeyi gördüğünü söylüyor.'], ['k', 'Gece, yağmurda, ay yokken. Her şeyi.'], ['a', 'Bazen insanlar görmek istediklerini görür.']],
+    [['k', 'Ramón bir şeyden korkuyor.'], ['a', 'Korkan insan, başkasını suçlamaya çok hevesli olur.']]
+  ],
+  map: [
+    [['a', 'Nereden başlıyoruz?'], ['k', 'Olay yerinden. Her zaman olay yerinden.']],
+    [['k', 'Bir şey söyleyeyim mi? Bu dava bana bir şeyi hatırlatıyor.'], ['a', 'Neyi?'], ['k', 'Boş ver. Sonra anlatırım.']]
+  ]
+};
+
+export function pick(arr, avoid) {
+  if (!arr || !arr.length) return null;
+  let x, n = 0;
+  do { x = arr[Math.floor(Math.random() * arr.length)]; } while (x === avoid && arr.length > 1 && n++ < 5);
+  return x;
+}
