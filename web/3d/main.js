@@ -162,7 +162,8 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     document.body.classList.toggle('w3dpanel', ui === 'panel');
     if (ui && ui !== uiNow) exitLock();
     uiNow = ui;
-    if (!m) { mode = null; exitLock(); lifeSync(null); return; }
+    talkTarget = null; // sadece sorgu sırasında, o sahnedeki kişiye bakılır
+    if (!m) { mode = null; talkTarget = null; exitLock(); lifeSync(null); return; }
     resize();
     const key = m + '|' + st.ch + '|' + skyBucket(st.hour);
     const entering = m !== mode;
@@ -465,7 +466,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     if (runTime > 2.5 && breathT <= 0) { breath(true); breathT = 2.1; }
     const eyeY = lying > 0 ? (world.spawnBed ? world.spawnBed.y + (EYE - world.spawnBed.y) * (1 - lying) : EYE) : EYE + Math.sin(bob) * 0.025;
     // konuşurken kişiye dön
-    if (talkTarget && talkTarget.userData.head) {
+    if (talkTarget && uiNow === 'talk' && talkTarget.userData.head && talkTarget.parent) {
       talkTarget.userData.head.getWorldPosition(tmpV); tmpV.y += 0.2;
       const dx = tmpV.x - P.x, dz = tmpV.z - P.z, dist = Math.hypot(dx, dz);
       const wantYaw = Math.atan2(-dx, -dz), wantPitch = Math.atan2(tmpV.y - eyeY, dist) - 0.12;
