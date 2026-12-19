@@ -436,6 +436,7 @@ function render(){
   a.innerHTML=(SCREENS[view]||SCREENS.menu)();
   bind[view]&&bind[view]();
   renderPeers();
+  try{window.KI_after&&window.KI_after()}catch(e){console.error(e)}
   if($('#nb').classList.contains('on'))renderNb();
 }
 const top=(title,back)=>`<div class="topbar"><button class="ghost" data-go="${back||'menu'}">← Geri</button><span class="t">${esc(title)}</span>${S&&view!=='menu'?`<span class="mut small">Oda kodu</span><span class="code">${esc(S.code)}</span>`:''}<span class="peers" id="peers"></span></div>`;
@@ -702,6 +703,13 @@ document.addEventListener('keydown',e=>{
   if(/^[1-9]$/.test(e.key)){const btns=[...document.querySelectorAll('.list button:not([disabled])')];const b=btns[+e.key-1];b&&b.click()}
 });
 
+/* ================= 3D katmanı için köprü ================= */
+window.KI={
+  st:()=>({view,loc,homeRoom,S,ch:myChar(),hour:hourOf(),clock:clock(),cine:!!cineQ,device}),
+  PLACES,CL,CH,CASES,P,render,
+  reveal(id){if(S&&S.cs){S.cs.seen['rv_'+id]=1}}
+};
+
 /* ================= başlat ================= */
 function start(data){
   if(!device){device=detect();if(device)ls.set('dz_device',device)}
@@ -720,5 +728,6 @@ function start(data){
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
 </script>
+<script src="3d.js"></script>
 </body>
 </html>

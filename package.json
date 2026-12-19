@@ -14,14 +14,28 @@
   },
   "devDependencies": {
     "electron": "^45.0.0",
-    "electron-builder": "^26.0.0"
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
   },
   "build": {
     "appId": "io.github.shunre0.kayipizler",
     "productName": "Kayip Izler",
-    "files": ["electron/**", "dist/**", "build/icon.png", "package.json"],
-    "directories": { "output": "release" },
-    "win": { "target": "portable", "icon": "build/icon.png" },
-    "portable": { "artifactName": "KayipIzler.exe" }
+    "files": [
+      "electron/**",
+      "dist/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "KayipIzler.exe"
+    }
   }
 }
