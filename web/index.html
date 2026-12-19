@@ -401,7 +401,7 @@ async function joinLive(){
     curRoom.onPeers(ch=>{peers=ch.peers||[];renderPeers()},()=>{});
   }catch(e){}
 }
-function sendPresence(){try{curRoom&&curRoom.presence({nick:(nick||'Dedektif').slice(0,24),where:where()})}catch(e){}}
+function sendPresence(){try{curRoom&&curRoom.presence({nick:(CH[myChar()]?CH[myChar()].short:'Dedektif seçiyor'),where:where()})}catch(e){}}
 function where(){if(!S||!S.cs)return 'dosyalar';if(view==='game'&&loc==='home')return 'evde';const c=S.cs;if(c.talk)return P[c.talk]?.name||'sorgu';if(c.place)return PLACES[c.place]?.t||'';return c.scene==='accuse'?'suçlama':'harita'}
 function renderPeers(){const el=$('#peers');if(!el)return;el.innerHTML=(peers||[]).filter(p=>p.kind==='viewer').map(p=>{const pr=p.presence||{};return `<span class="peer">${esc(pr.nick||'Dedektif')}${p.sameTab?' (sen)':''}${pr.where?' · '+esc(pr.where):''}</span>`}).join('')}
 
@@ -446,7 +446,7 @@ device:()=>`<div class="wrap"><h1>Kayıp İzler</h1><h2>Nereden oynuyorsun?</h2>
 menu:()=>`<section class="hero">${ART.town()}<div class="in"><h1>Kayıp İzler</h1><p>Gerçek, çözülmüş cinayet vakalarından uyarlanmış bir dedektiflik oyunu. Tek başına ya da bir ortakla, aynı anda.</p>
 <div class="menu"><button class="pri" data-go="new">Yeni oyun</button><button data-go="join">Odaya katıl</button><button data-go="saves">Son oynanan saveler</button><button data-go="controls">Kontroller</button><button data-go="settings">Ayarlar</button></div></div></section>
 <div class="wrap"><p class="mut small">${db?'Bulut kaydı açık. Oda kodunu paylaşarak birlikte oynayabilirsiniz.':'Bulut kaydına bağlanılıyor… Bağlanamazsa oyun bu cihazda kaydedilir.'} Cihaz: ${device==='pc'?'Bilgisayar':'Mobil'}.</p></div>`,
-settings:()=>`${top('Ayarlar')}<div class="wrap col" style="max-width:560px"><label>Dedektif adın<input id="nickIn" maxlength="24" value="${esc(nick)}" placeholder="Örn. Müfettiş Kaya"></label>
+settings:()=>`${top('Ayarlar')}<div class="wrap col" style="max-width:560px">
 <div><p>Cihaz: <b>${device==='pc'?'Bilgisayar':'Mobil / Tablet'}</b></p><div class="row"><button data-dev="pc">Bilgisayar</button><button data-dev="mobil">Mobil / Tablet</button></div></div></div>`,
 controls:()=>`${top('Kontroller')}<div class="wrap"><div class="ctlgrid">
 <div class="card"><h3>Bilgisayar</h3><table><tbody>
@@ -459,8 +459,8 @@ controls:()=>`${top('Kontroller')}<div class="wrap"><div class="ctlgrid">
 <tr><td>"Kanıt göster"</td><td>Sorguda yalanı kanıtla çürüt</td></tr><tr><td>Sağ alttaki "Menü"</td><td>Haritaya / dosyalara dön</td></tr></tbody></table></div>
 <div class="card"><h3>Birlikte oynama</h3><p>Yeni oyun açınca bir <b>oda kodu</b> verilir. Ortağın "Odaya katıl"dan bu kodu girer. İkiniz de aynı sahneyi görürsünüz, ikiniz de tıklayabilirsiniz. Biri ipucu bulunca diğerinin defterine de düşer.</p><p class="mut small">Ortağının bu sayfayı açabilmesi ve kayıt yapabilmesi için sayfayı onunla Paylaş menüsünden düzenleme izniyle paylaşman gerekir.</p></div>
 </div></div>`,
-new:()=>`${top('Yeni oyun')}<div class="wrap col" style="max-width:560px"><label>Dosya adı<input id="nameIn" maxlength="40" placeholder="Örn. Kaya & Demir Dedektiflik"></label><label>Dedektif adın<input id="nickIn" maxlength="24" value="${esc(nick)}" placeholder="Örn. Müfettiş Kaya"></label><button class="pri" id="mk">Dosyayı oluştur</button><p class="mut small">Oluşturunca sana bir oda kodu verilir. Tek başına da oynayabilirsin.</p></div>`,
-join:()=>`${top('Odaya katıl')}<div class="wrap col" style="max-width:560px"><label>Oda kodu<input id="codeIn" maxlength="6" autocapitalize="characters" placeholder="ABC123" style="font-family:'Special Elite',monospace;letter-spacing:.2em;font-size:22px"></label><label>Dedektif adın<input id="nickIn" maxlength="24" value="${esc(nick)}" placeholder="Örn. Müfettiş Demir"></label><button class="pri" id="jn">Katıl</button><p class="mut small">Katıldığın oda "Son oynanan saveler" listesinde "Katıldığın oda save'i" olarak görünür. İstersen kopyasını kendine alabilirsin.</p></div>`,
+new:()=>`${top('Yeni oyun')}<div class="wrap col" style="max-width:560px"><label>Dosya adı<input id="nameIn" maxlength="40" placeholder="Örn. Kaya & Demir Dedektiflik"></label><button class="pri" id="mk">Dosyayı oluştur</button><p class="mut small">Oluşturunca sana bir oda kodu verilir. Tek başına da oynayabilirsin.</p></div>`,
+join:()=>`${top('Odaya katıl')}<div class="wrap col" style="max-width:560px"><label>Oda kodu<input id="codeIn" maxlength="6" autocapitalize="characters" placeholder="ABC123" style="font-family:'Special Elite',monospace;letter-spacing:.2em;font-size:22px"></label><button class="pri" id="jn">Katıl</button><p class="mut small">Katıldığın oda "Son oynanan saveler" listesinde "Katıldığın oda save'i" olarak görünür. İstersen kopyasını kendine alabilirsin.</p></div>`,
 saves:()=>`${top('Son oynanan saveler')}<div class="wrap"><div id="recList" class="grid"><p class="mut">Yükleniyor…</p></div></div>`,
 cases:()=>{
   const solved=S.solved||[];const all=CASES.every(c=>solved.includes(c.id));const mine=(S.owner===(uid||PID));
@@ -474,9 +474,9 @@ char:()=>{const taken=Object.entries(S.chars||{}).filter(([k])=>k!==ME()).map(([
 };
 const bind={
 device(){document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();go('menu')})},
-settings(){const i=$('#nickIn');i.oninput=()=>{nick=i.value.trim();ls.set('dz_nick',nick);sendPresence()};document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();render();toast('Cihaz değiştirildi')})},
-new(){$('#mk').onclick=()=>{nick=$('#nickIn').value.trim()||'Dedektif';ls.set('dz_nick',nick);const s=makeSave($('#nameIn').value.trim());openSave(s,'own');push();toast('Oda kodun: '+s.code)}},
-join(){const ci=$('#codeIn');ci.oninput=()=>{ci.value=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};const f=async()=>{nick=$('#nickIn').value.trim()||'Dedektif';ls.set('dz_nick',nick);const code=ci.value.trim();if(code.length<6)return toast('Kod 6 karakter olmalı');$('#jn').disabled=true;$('#jn').textContent='Aranıyor…';const d=await fetchRoom(code);if(!d){toast('Bu kodla bir oda bulunamadı');$('#jn').disabled=false;$('#jn').textContent='Katıl';return}openSave(d,d.owner===(uid||PID)?'own':'joined')};$('#jn').onclick=f;ci.onkeydown=e=>{if(e.key==='Enter')f()}},
+settings(){document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();render();toast('Cihaz değiştirildi')})},
+new(){$('#mk').onclick=()=>{const s=makeSave($('#nameIn').value.trim());openSave(s,'own');push();toast('Oda kodun: '+s.code)}},
+join(){const ci=$('#codeIn');ci.oninput=()=>{ci.value=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};const f=async()=>{const code=ci.value.trim();if(code.length<6)return toast('Kod 6 karakter olmalı');$('#jn').disabled=true;$('#jn').textContent='Aranıyor…';const d=await fetchRoom(code);if(!d){toast('Bu kodla bir oda bulunamadı');$('#jn').disabled=false;$('#jn').textContent='Katıl';return}openSave(d,d.owner===(uid||PID)?'own':'joined')};$('#jn').onclick=f;ci.onkeydown=e=>{if(e.key==='Enter')f()}},
 async saves(){const r=await loadRecents();const el=$('#recList');if(!el)return;if(!r.length){el.innerHTML='<p class="mut">Henüz bir save yok. Yeni oyun aç ya da bir odaya katıl.</p>';return}
   const lab={own:'Senin save\'in',joined:'Katıldığın oda save\'i',copied:'Kopyaladığın save'};
   el.innerHTML=r.map(x=>`<div class="card col"><span class="tag ${x.kind==='joined'?'m':x.kind==='copied'?'f':'e'}">${esc(lab[x.kind]||'Save')}</span><h3>${x.kind==='joined'?'Katıldığın oda save\'i: ':''}${esc(x.name||'Dosya')}</h3><p class="mut small">Kod <span class="code" style="font-size:15px">${esc(x.code)}</span>${x.from?' · '+esc(x.from)+' odasından':''}<br>${new Date(x.at||Date.now()).toLocaleString('tr-TR')}</p><button class="pri" data-open="${esc(x.code)}" data-kind="${esc(x.kind)}">Aç</button></div>`).join('');
