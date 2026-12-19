@@ -273,22 +273,43 @@ export function rain(areas, count = 1400) {
   return { obj: lines, update };
 }
 
-/** Basit karakter figürü (sonraki adımlarda şüpheliler için). */
-export function person(b, x, z, ry, look) {
+/** Karakter figürü: gövde, kafa, yüz (kaşlar, ağız). g.userData: head, mouth. */
+export function person(b, x, z, ry, look, o = {}) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry || 0;
-  const skin = M(look.skin || '#d9a982'), cloth = M(look.cloth || '#3a2a3a'), hair = M(look.hair || '#1c120e');
-  const legs = M(look.legs || '#2a2420');
-  b.box(0.16, 0.85, 0.18, -0.1, 0.43, 0, legs, { parent: g }); b.box(0.16, 0.85, 0.18, 0.1, 0.43, 0, legs, { parent: g });
-  if (look.female) b.cyl(0.18, 0.32, 0.7, 0, 0.55, 0, cloth, { parent: g });
-  b.box(0.44, 0.62, 0.24, 0, 1.17, 0, cloth, { parent: g });
-  b.box(0.12, 0.6, 0.12, -0.29, 1.15, 0, cloth, { parent: g }); b.box(0.12, 0.6, 0.12, 0.29, 1.15, 0, cloth, { parent: g });
-  b.sphere(0.06, -0.29, 0.82, 0, skin, { parent: g }); b.sphere(0.06, 0.29, 0.82, 0, skin, { parent: g });
-  b.cyl(0.06, 0.07, 0.1, 0, 1.52, 0, skin, { parent: g });
-  b.sphere(0.13, 0, 1.68, 0, skin, { parent: g, sy: 1.15 });
-  b.sphere(0.135, 0, 1.73, -0.02, hair, { parent: g, sy: 0.9 });
-  if (look.hat) b.cyl(0.24, 0.24, 0.02, 0, 1.82, 0, M(look.hat), { parent: g }), b.cyl(0.12, 0.13, 0.12, 0, 1.88, 0, M(look.hat), { parent: g });
-  b.sphere(0.018, -0.045, 1.7, 0.12, M('#1a1010'), { parent: g, cast: false }); b.sphere(0.018, 0.045, 1.7, 0.12, M('#1a1010'), { parent: g, cast: false });
-  if (look.mous) b.box(0.08, 0.015, 0.02, 0, 1.63, 0.125, hair, { parent: g, cast: false });
+  const skin = M(look.skin || '#d9a982', { roughness: 0.7 }), cloth = M('#ffffff', { map: T.fabric(look.cloth || '#3a2a3a') }), hair = M(look.hair || '#1c120e', { roughness: 0.9 });
+  const legs = M('#ffffff', { map: T.fabric(look.legs || '#2a2420') });
+  const sit = !!o.sit;
+  const hipY = sit ? 0.48 : 0.9;
+  if (sit) {
+    b.box(0.17, 0.16, 0.48, -0.1, hipY - 0.02, 0.2, legs, { parent: g }); b.box(0.17, 0.16, 0.48, 0.1, hipY - 0.02, 0.2, legs, { parent: g });
+    b.box(0.15, 0.46, 0.15, -0.1, 0.23, 0.42, legs, { parent: g }); b.box(0.15, 0.46, 0.15, 0.1, 0.23, 0.42, legs, { parent: g });
+  } else {
+    b.box(0.16, 0.88, 0.18, -0.1, 0.44, 0, legs, { parent: g }); b.box(0.16, 0.88, 0.18, 0.1, 0.44, 0, legs, { parent: g });
+  }
+  b.box(0.18, 0.07, 0.26, -0.1, 0.035, sit ? 0.46 : 0.04, M('#1a120c'), { parent: g }); b.box(0.18, 0.07, 0.26, 0.1, 0.035, sit ? 0.46 : 0.04, M('#1a120c'), { parent: g });
+  if (look.female) { const sk = b.cyl(0.2, 0.34, sit ? 0.4 : 0.78, 0, sit ? hipY + 0.05 : 0.55, sit ? 0.08 : 0, cloth, { parent: g }); if (sit) sk.rotation.x = -0.3; }
+  const torsoY = hipY + 0.32;
+  b.box(0.46, 0.64, 0.26, 0, torsoY, 0, cloth, { parent: g });
+  if (look.collar) b.box(0.2, 0.12, 0.05, 0, torsoY + 0.27, 0.13, M(look.collar), { parent: g, cast: false });
+  if (look.shawl || look.wrap) b.box(0.5, 0.26, 0.3, 0, torsoY + 0.22, 0, M('#ffffff', { map: T.fabric(look.shawl || '#3a3030') }), { parent: g });
+  // kollar
+  const arm = (sx) => { const a = new THREE.Group(); a.position.set(sx * 0.3, torsoY + 0.27, 0); b.box(0.12, 0.6, 0.13, 0, -0.29, sit ? 0.06 : 0, cloth, { parent: a }); b.sphere(0.06, 0, -0.62, sit ? 0.12 : 0, skin, { parent: a }); if (sit) a.rotation.x = -0.6; g.add(a); return a; };
+  arm(-1); arm(1);
+  // kafa
+  const head = new THREE.Group(); head.position.set(0, torsoY + 0.36, 0); g.add(head);
+  b.cyl(0.06, 0.07, 0.12, 0, 0.04, 0, skin, { parent: head });
+  b.sphere(0.125, 0, 0.21, 0.01, skin, { parent: head, sy: 1.18, sz: 1.02 });
+  b.sphere(0.13, 0, 0.27, -0.025, hair, { parent: head, sy: 0.85 });
+  if (look.female) b.box(0.27, 0.32, 0.1, 0, 0.16, -0.07, hair, { parent: head });
+  b.sphere(0.035, -0.125, 0.2, 0, skin, { parent: head, sx: 0.5 }); b.sphere(0.035, 0.125, 0.2, 0, skin, { parent: head, sx: 0.5 });
+  const white = M('#f4f0ea', { roughness: 0.4 }), iris = M(look.eye || '#2a1a10', { roughness: 0.3 });
+  [-0.045, 0.045].forEach(ex => { b.sphere(0.022, ex, 0.235, 0.115, white, { parent: head, cast: false, seg: 10 }); b.sphere(0.012, ex, 0.235, 0.133, iris, { parent: head, cast: false, seg: 8 }); b.box(0.055, 0.012, 0.02, ex, 0.27, 0.12, hair, { parent: head, cast: false }); });
+  b.box(0.026, 0.05, 0.03, 0, 0.2, 0.13, skin, { parent: head, cast: false });
+  const mouth = b.box(0.065, 0.014, 0.02, 0, 0.145, 0.12, M('#6a2a28'), { parent: head, cast: false });
+  if (look.mous) b.box(0.1, 0.022, 0.025, 0, 0.168, 0.125, hair, { parent: head, cast: false });
+  if (look.bruise) b.sphere(0.03, 0.07, 0.22, 0.1, M('#6a4a6a'), { parent: head, cast: false, sx: 1, sy: 0.7, sz: 0.4 });
+  if (look.hat) { b.cyl(0.24, 0.24, 0.02, 0, 0.34, 0, M(look.hat), { parent: head }); b.cyl(0.13, 0.14, 0.13, 0, 0.41, 0, M(look.hat), { parent: head }); }
+  g.userData.head = head; g.userData.mouth = mouth; g.userData.baseRy = ry || 0;
   b.add(g);
   return g;
 }

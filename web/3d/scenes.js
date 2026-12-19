@@ -5,7 +5,7 @@ import { Builder, M, T, skyDome, skyColors, rain, fixUV } from './kit.js';
 const H = 2.7; // tavan yüksekliği
 
 /* ---------------- ortak: gökyüzü + ışık ---------------- */
-function environment(b, scene, hour, opts) {
+export function environment(b, scene, hour, opts) {
   const s = skyColors(hour);
   b.add(skyDome(hour));
   scene.fog = new THREE.Fog(s.fog, 18, 70);
@@ -503,6 +503,7 @@ export function buildRosaHouse(scene, o) {
     dark,
     spawn: { x: 2.8, z: 4.3, yaw: 0 },
     exitZ: 5.25,
+    exit: p => p.z > 5.25,
     door: { x: 2.8, z: 5 }
   });
 }

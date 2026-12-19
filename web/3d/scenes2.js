@@ -1,0 +1,285 @@
+// Vaka 1'in diğer yerleri: kasaba (harita yerine), karakol, meydan, kuyu.
+import * as THREE from 'three';
+import { Builder, M, T, person } from './kit.js';
+import { environment } from './scenes.js';
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function sign(text, w = 1.6, h = 0.45, bg = '#2a1a10', fg = '#e8d8b0') {
+  const tex = T.picture('sign' + text + bg, 512, Math.round(512 * h / w), (g, W, H) => {
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(8, 8, W - 16, H - 16);
+    g.fillStyle = fg; g.font = `bold ${Math.round(H * 0.46)}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, W / 2, H / 2 + 2);
+  });
+  return M('#ffffff', { map: tex, roughness: 0.8 });
+}
+
+/* bir kerpiç ev: önü +z'ye bakar, kapı ortada */
+function adobeHouse(b, x, z, w, d, h, o = {}) {
+  const wall = M('#ffffff', { map: T.plaster(o.color || '#d6c8ac', [w / 3, h / 3]) });
+  b.box(w, h, d, x, h / 2, z, wall, { solid: true });
+  const roof = M(o.roof || '#7a3a22', { roughness: 0.9 });
+  b.box(w + 0.6, 0.22, d + 0.8, x, h + 0.11, z, roof);
+  b.box(w + 0.6, 0.35, 0.12, x, h - 0.05, z + d / 2 + 0.4, roof);
+  const doorX = x + (o.doorOff || 0);
+  b.box(1.0, 2.05, 0.08, doorX, 1.03, z + d / 2 + 0.02, M('#ffffff', { map: T.wood(o.door || '#3a2416') }));
+  b.box(1.2, 0.12, 0.12, doorX, 2.1, z + d / 2 + 0.05, M('#3a2a1c'));
+  (o.windows || [-w / 3, w / 3]).forEach(wx => {
+    if (Math.abs(wx - (o.doorOff || 0)) < 0.9) return;
+    b.box(0.8, 0.9, 0.06, x + wx, 1.5, z + d / 2 + 0.02, M(o.lit ? '#ffd58a' : '#1a1410', o.lit ? { emissive: '#ffb050', emissiveIntensity: 1.1 } : {}), { cast: false });
+    b.box(0.95, 0.08, 0.14, x + wx, 1.02, z + d / 2 + 0.06, M('#5a4430'));
+  });
+  return { doorX, doorZ: z + d / 2 + 0.35 };
+}
+
+function ground(b, color, rep, size = 160) {
+  b.plane(size, size, 0, -0.02, 0, M('#ffffff', { map: T.dirt(color, [rep, rep]), roughness: 1 }), { rx: -Math.PI / 2 });
+}
+
+function lampPost(b, x, z, night, light) {
+  const pole = M('#1e1e22', { metalness: 0.5, roughness: 0.5 });
+  b.cyl(0.05, 0.07, 3, x, 1.5, z, pole, { solid: true });
+  b.box(0.3, 0.4, 0.3, x, 3.15, z, M('#ffe9b0', { emissive: night ? '#ffc060' : '#000', emissiveIntensity: night ? 1.6 : 0, transparent: true, opacity: 0.85 }), { cast: false });
+  if (night && light) b.lamp(x, 3.0, z, '#ffc070', 10, 12);
+}
+
+/* ======================================================================
+   KASABA: haritanın yerine yürünebilir sokak
+   ====================================================================== */
+export function buildTown(scene, o) {
+  const b = new Builder();
+  const sky = environment(b, scene, o.hour, { sunX: 0, sunZ: 25, cx: 0, cz: -4, shadows: o.shadows });
+  const night = sky.night || o.hour >= 19 || o.hour < 7;
+  scene.fog.near = 25; scene.fog.far = 90;
+  ground(b, '#7a6a48', 50);
+  // sokak
+  b.plane(80, 7, 0, -0.01, 0, M('#ffffff', { map: T.dirt('#5e5038', [30, 3]), roughness: 1 }), { rx: -Math.PI / 2 });
+  // sınırlar (sokağın dışına uzak gitmesin)
+  b.solid(-40, 40, 9, 10); b.solid(-40, 40, -22, -21); b.solid(-41, -40, -22, 10); b.solid(40, 41, -22, 10);
+
+  const doors = {};
+  // Rosa'nın evi
+  const rosa = adobeHouse(b, -20, -9, 8, 6, 2.8, { color: '#cdb894', lit: night });
+  doors.house = rosa;
+  // evin yanındaki bahçe kapısı (kuyuya)
+  const post = M('#5a4430');
+  b.box(0.12, 1.3, 0.12, -15.6, 0.65, -6.2, post); b.box(0.12, 1.3, 0.12, -14.4, 0.65, -6.2, post);
+  b.box(1.1, 1.0, 0.06, -15.0, 0.6, -6.2, M('#ffffff', { map: T.wood('#6a5038') }));
+  for (let zz = -11.5; zz <= -6.5; zz += 1) b.box(0.1, 1.1, 0.1, -14.4, 0.55, zz, post);
+  b.solid(-15.7, -14.3, -12, -6.1);
+  doors.well = { doorX: -15, doorZ: -5.6 };
+  // Karakol
+  const st = adobeHouse(b, 0, -11, 13, 7, 3.4, { color: '#e2dccc', roof: '#5a3a2a', door: '#22303a', lit: night, windows: [-4.5, -2.5, 4.5] });
+  doors.station = st;
+  b.box(2.4, 0.5, 0.06, 0, 2.75, -7.45, sign('POLICÍA', 2.4, 0.5, '#1e2a3a', '#e8d8b0'));
+  // bayrak direği
+  b.cyl(0.04, 0.05, 5, 5.8, 2.5, -6.6, M('#ddd'));
+  const flag = b.box(1.0, 0.6, 0.02, 6.32, 4.6, -6.6, M('#75aadb', { side: THREE.DoubleSide }));
+  let ft = 0; b.anim.push(dt => { ft += dt; flag.rotation.y = Math.sin(ft * 2.2) * 0.25; });
+  // parmak izi odası (karakolun yan girişi)
+  b.box(1.0, 2.05, 0.08, 3.2, 1.03, -7.46, M('#ffffff', { map: T.wood('#3a2a22') }));
+  b.box(1.3, 0.35, 0.05, 3.2, 2.35, -7.44, sign('LABORATORIO', 1.3, 0.35, '#2a2a2a', '#d8e8e0'));
+  doors.lab = { doorX: 3.2, doorZ: -7.1 };
+  // rapor için zil
+  b.box(0.3, 0.4, 0.08, -1.3, 1.5, -7.44, M('#8a6a3a'));
+  b.sphere(0.07, -1.3, 1.55, -7.36, M('#c9a060', { metalness: 0.8, roughness: 0.3 }));
+  // meydan kemeri
+  const arch = M('#ffffff', { map: T.plaster('#c8b89a') });
+  b.box(0.6, 3.4, 0.6, 18.5, 1.7, -4, arch, { solid: true }); b.box(0.6, 3.4, 0.6, 18.5, 1.7, 4, arch, { solid: true });
+  b.box(0.6, 0.6, 8.6, 18.5, 3.6, 0, arch);
+  b.box(2.2, 0.5, 0.06, 18.5, 3.6, 0, sign('PLAZA', 2.2, 0.5, '#3a2a1a', '#f0e0c0'), {}).rotation.y = -Math.PI / 2;
+  doors.square = { doorX: 18.5, doorZ: 0, side: true };
+  // meydanın arkasında görünen ağaçlar
+  const leaf = M('#3a5a2a', { roughness: 1 }), trunk = M('#4a3424');
+  [[24, -3], [26, 3], [23, 6], [28, -6]].forEach(([x, z]) => { b.cyl(0.18, 0.25, 2.6, x, 1.3, z, trunk); b.sphere(1.6, x, 3.4, z, leaf, { sy: 0.8 }); });
+  // diğer evler
+  adobeHouse(b, -9, -9, 6, 5, 2.6, { color: '#d8c4a4', lit: night && Math.random() < 0.5 });
+  adobeHouse(b, 11, -9, 6, 5, 2.6, { color: '#c8b898', lit: night });
+  [[-24, 8], [-12, 8], [0, 8], [10, 8]].forEach(([x, z]) => { const h = adobeHouse(b, x, z + 3, 7, 5, 2.7, { color: '#d2c0a0', lit: night && Math.random() < 0.6 }); });
+  // kasabaya ait şeyler: at arabası (eve dönüş)
+  const cart = new THREE.Group(); cart.position.set(-33, 0, 1.5);
+  const cw = M('#ffffff', { map: T.wood('#6a4a2a') });
+  b.box(2.2, 0.15, 1.3, 0, 0.75, 0, cw, { parent: cart }); b.box(2.2, 0.5, 0.08, 0, 1.05, 0.62, cw, { parent: cart }); b.box(2.2, 0.5, 0.08, 0, 1.05, -0.62, cw, { parent: cart });
+  [[-0.7, 0.72], [0.7, 0.72], [-0.7, -0.72], [0.7, -0.72]].forEach(([x, z]) => { const wh = b.cyl(0.42, 0.42, 0.08, x, 0.42, z, M('#3a2a1a'), { parent: cart }); wh.rotation.x = Math.PI / 2; });
+  b.box(1.8, 0.06, 0.06, 1.9, 0.7, 0.3, cw, { parent: cart }); b.box(1.8, 0.06, 0.06, 1.9, 0.7, -0.3, cw, { parent: cart });
+  b.add(cart); b.solid(-34.2, -31, 0.6, 2.4);
+  b.box(1.4, 0.4, 0.05, -30, 1.6, -2.6, sign('EV ←', 1.4, 0.4, '#3a2a1a', '#f0e0c0'));
+  b.cyl(0.05, 0.05, 1.8, -30, 0.9, -2.62, M('#4a3424'));
+  // lambalar
+  [[-12, 3.6], [6, 3.6], [-26, -3.6], [14, -3.6]].forEach(([x, z], i) => lampPost(b, x, z, night, !o.mobile || i < 2));
+  // çalılar
+  const shrub = M('#4a5a2a', { roughness: 1 });
+  for (let i = 0; i < 30; i++) b.sphere(rnd(0.3, 0.7), rnd(-38, 38), 0.15, rnd(13, 30) * (Math.random() < 0.5 ? 1 : -1), shrub, { sx: 1.4, sy: 0.6, seg: 6 });
+
+  // etkileşim noktaları
+  const L = (id, label, pos, extra) => b.item(Object.assign({ id, kind: 'place', label, pos: new THREE.Vector3(...pos), r: 0.7, reach: 2.6 }, extra));
+  L('house', 'Rosa\'nın evine gir', [rosa.doorX, 1.1, -5.9]);
+  L('well', 'Arka bahçeye geç (kuyu)', [-15, 0.8, -6.1]);
+  L('station', 'Karakola gir', [st.doorX, 1.1, -7.4]);
+  L('lab', 'Parmak izi odasına gir', [3.2, 1.1, -7.4]);
+  L('square', 'Meydana git', [18.5, 1.6, 0], { r: 1.6, reach: 3 });
+  b.item({ id: 'acc', kind: 'acc', label: 'Komisere raporu sun', pos: new THREE.Vector3(-1.3, 1.5, -7.35), r: 0.3 });
+  b.item({ id: 'home', kind: 'goHome', label: 'Eve dön', pos: new THREE.Vector3(-33, 1, 1.5), r: 1.2, reach: 3 });
+
+  scene.add(b.g);
+  const at = (d, back = 1.8) => d.side ? { x: d.doorX - back, z: d.doorZ, yaw: -Math.PI / 2 + Math.PI } : { x: d.doorX, z: d.doorZ + back, yaw: Math.PI };
+  return Object.assign(b, {
+    api: {},
+    spawn: { x: -30, z: 0, yaw: -Math.PI / 2 },
+    spawnAt: { house: at(rosa), well: at(doors.well), station: at(st), lab: at(doors.lab), square: { x: 16, z: 0, yaw: Math.PI / 2 } },
+    exit: () => false
+  });
+}
+
+/* ======================================================================
+   KARAKOL: x 0..10, z 0..7, kapı güneyde (z=7, x 4.5..5.5)
+   ====================================================================== */
+export function buildStation(scene, o) {
+  const b = new Builder();
+  const sky = environment(b, scene, o.hour, { sunX: 5, sunZ: 20, cx: 5, cz: 3.5, shadows: o.shadows, fill: [[3, 2, 4], [7, 2, 4]] });
+  const dark = sky.night || o.hour >= 19 || o.hour < 7;
+  ground(b, '#7a6a48', 40);
+  const H = 3.0;
+  b.box(10, 0.1, 7, 5, -0.05, 3.5, M('#ffffff', { map: T.wood('#5a4632', [4, 3]) }), { cast: false });
+  b.box(10.4, 0.1, 7.4, 5, H + 0.05, 3.5, M('#ffffff', { map: T.plaster('#d8d0c0', [3, 3]) }));
+  const wall = M('#ffffff', { map: T.plaster('#cfc6b0') });
+  const t = 0.3;
+  b.wall('x', 0, -0.15, 10.15, H, t, wall, [{ a: 2, b: 3.2, y0: 1.1, y1: 2.3 }], { uv: 1.5 });
+  b.wall('x', 7, -0.15, 10.15, H, t, wall, [{ a: 4.5, b: 5.5, y0: 0, y1: 2.2 }, { a: 1.5, b: 2.7, y0: 1.1, y1: 2.3 }], { uv: 1.5 });
+  b.wall('z', 0, 0, 7, H, t, wall, [], { uv: 1.5 });
+  b.wall('z', 10, 0, 7, H, t, wall, [{ a: 4.6, b: 5.8, y0: 1.1, y1: 2.3 }], { uv: 1.5 });
+  const wf = M('#3a2a1c');
+  b.window('x', 0, 2, 3.2, 1.1, 2.3, wf); b.window('x', 7, 1.5, 2.7, 1.1, 2.3, wf); b.window('z', 10, 4.6, 5.8, 1.1, 2.3, wf);
+  // komiserin masası
+  const woodD = M('#ffffff', { map: T.wood('#4a3020') }), woodL = M('#ffffff', { map: T.wood('#6a4a30') });
+  b.box(2.2, 0.08, 1.0, 4.6, 0.8, 2.2, woodD, { solid: true });
+  b.box(0.08, 0.78, 0.95, 3.55, 0.39, 2.2, woodD); b.box(0.08, 0.78, 0.95, 5.65, 0.39, 2.2, woodD);
+  b.box(2.1, 0.5, 0.05, 4.6, 0.5, 2.68, woodD);
+  const drawer = b.box(0.5, 0.16, 0.04, 5.25, 0.68, 2.72, woodL);
+  b.sphere(0.025, 5.25, 0.68, 2.75, M('#b89040', { metalness: 0.7 }));
+  const paperT = T.picture('report', 128, 160, (g, w, h) => { g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h); g.fillStyle = '#4a4038'; for (let y = 22; y < h - 10; y += 9) g.fillRect(12, y, rnd(50, 104), 2); g.fillStyle = '#2a2018'; g.font = 'bold 12px serif'; g.fillText('INFORME', 12, 14); });
+  const report = b.plane(0.22, 0.3, 4.0, 0.845, 2.3, M('#ffffff', { map: paperT, roughness: 0.95 }), { rx: -Math.PI / 2 });
+  report.rotation.z = 0.2;
+  b.cyl(0.05, 0.06, 0.12, 5.2, 0.9, 2.0, M('#2a2a2a'));
+  b.box(0.3, 0.05, 0.22, 4.7, 0.86, 2.0, M('#2a1a10'));
+  // sandalyeler
+  b.box(0.45, 0.06, 0.45, 4.6, 0.48, 1.4, woodD, { solid: true }); b.box(0.45, 0.6, 0.05, 4.6, 0.8, 1.18, woodD);
+  // duvar: aranan afişleri, harita
+  const poster = T.picture('wanted', 128, 170, (g, w, h) => { g.fillStyle = '#e8dcc0'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2018'; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.fillText('SE BUSCA', w / 2, 24); g.fillStyle = '#5a4a3a'; g.beginPath(); g.arc(w / 2, 80, 26, 0, 7); g.fill(); g.fillRect(w / 2 - 30, 104, 60, 40); });
+  b.plane(0.4, 0.53, 2.4, 1.9, 0.16, M('#ffffff', { map: poster }));
+  b.plane(0.4, 0.53, 6.0, 1.9, 0.16, M('#ffffff', { map: poster }));
+  // hücre (x 7.4..10, z 0.15..3.6)
+  const bar = M('#2a2a2e', { metalness: 0.7, roughness: 0.4 });
+  for (let z = 0.3; z < 3.6; z += 0.16) b.cyl(0.018, 0.018, H, 7.4, H / 2, z, bar, { cast: true });
+  for (let x = 7.5; x < 10; x += 0.16) b.cyl(0.018, 0.018, H, x, H / 2, 3.6, bar);
+  b.box(0.06, 0.06, 3.4, 7.4, 2.2, 1.9, bar); b.box(2.6, 0.06, 0.06, 8.7, 2.2, 3.6, bar);
+  b.solid(7.3, 10.2, 0.1, 3.7);
+  b.box(0.6, 0.45, 2.0, 9.6, 0.22, 1.5, woodL);
+  b.cyl(0.14, 0.12, 0.28, 8.0, 0.14, 0.5, M('#6a6a6a', { metalness: 0.5 }));
+  // bekleme bankı (Rosa)
+  b.box(0.5, 0.45, 2.2, 0.45, 0.22, 4.8, woodL, { solid: true });
+  b.box(0.08, 0.6, 2.2, 0.2, 0.75, 4.8, woodL);
+  // dosya dolabı
+  b.box(0.9, 1.6, 0.5, 1.0, 0.8, 0.4, woodD, { solid: true });
+  // lamba
+  b.cyl(0.005, 0.005, 0.5, 4.6, H - 0.25, 2.5, M('#222'));
+  b.cyl(0.1, 0.25, 0.18, 4.6, H - 0.55, 2.5, M('#2a3a2a', { emissive: dark ? '#ffd090' : '#000', emissiveIntensity: dark ? 0.6 : 0, side: THREE.DoubleSide }), { cast: false });
+  if (dark) b.lamp(4.6, H - 0.7, 2.5, '#ffd090', 8, 9, o.shadows && !o.mobile);
+  if (dark) b.lamp(1.5, 2.2, 5, '#ffc070', 3, 6);
+
+  // karakterler
+  const npcs = {};
+  const P = o.P;
+  npcs.ruiz = person(b, 4.6, 1.3, 0, P.ruiz, { sit: true }); b.solid(4.3, 4.9, 1.0, 1.6);
+  npcs.tomas = person(b, 9.55, 1.6, -Math.PI / 2, P.tomas, { sit: true });
+  npcs.rosa = person(b, 0.5, 4.6, Math.PI / 2, P.rosa, { sit: true });
+  npcs.ramon = person(b, 8.6, 5.6, -Math.PI * 0.7, P.ramon); b.solid(8.35, 8.85, 5.35, 5.85);
+
+  // etkileşimler
+  b.item({ id: 's1', kind: 'hs', label: 'Doktor raporu', mesh: report, reach: 2.0 });
+  b.item({ id: 's2', kind: 'hs', label: 'Komiserin çekmecesi', mesh: drawer, reach: 2.0 });
+  Object.entries(npcs).forEach(([k, g]) => b.item({ id: k, kind: 'talk', label: 'Konuş: ' + P[k].name, mesh: g, reach: k === 'tomas' ? 3.0 : 2.4, npc: g }));
+
+  scene.add(b.g);
+  return Object.assign(b, { api: {}, dark, npcs, spawn: { x: 5, z: 6.3, yaw: 0 }, exit: p => p.z > 7.25 });
+}
+
+/* ======================================================================
+   MEYDAN: açık alan, kuzeyde Inés'in evi, doğuda estancia bürosu
+   ====================================================================== */
+export function buildSquare(scene, o) {
+  const b = new Builder();
+  const sky = environment(b, scene, o.hour, { sunX: 0, sunZ: 25, cx: 0, cz: 0, shadows: o.shadows });
+  const night = sky.night || o.hour >= 19 || o.hour < 7;
+  ground(b, '#7a6a48', 50);
+  b.plane(22, 22, 0, -0.005, 0, M('#ffffff', { map: T.tiles('#9a8a70', '#8a7a62', [8, 8]), roughness: 1 }), { rx: -Math.PI / 2 });
+  b.solid(-12, 12, -13, -12); b.solid(-13, -12, -12, 12); b.solid(12, 13, -12, 12); b.solid(-12, -1.5, 12, 13); b.solid(1.5, 12, 12, 13);
+  // ağaç ve banklar
+  b.cyl(0.3, 0.4, 3.2, 0, 1.6, 0, M('#4a3424'), { solid: true });
+  const leaf = M('#3a5a2a', { roughness: 1 });
+  b.sphere(2.2, 0, 4.2, 0, leaf, { sy: 0.75 }); b.sphere(1.5, 1.2, 4.8, 0.6, leaf);
+  const woodL = M('#ffffff', { map: T.wood('#6a4a30') });
+  [[0, 2.8, 0], [0, -2.8, Math.PI], [2.8, 0, Math.PI / 2]].forEach(([x, z, r]) => { b.box(1.8, 0.08, 0.5, x, 0.45, z, woodL, { ry: r, solid: true }); });
+  // Inés'in evi
+  const ines = adobeHouse(b, -3, -9, 8, 5, 2.8, { color: '#d6c2a2', lit: night });
+  // estancia bürosu
+  const wall = M('#ffffff', { map: T.plaster('#e0d4bc') });
+  b.box(5, 3, 6, 9.5, 1.5, -1, wall, { solid: true });
+  b.box(5.6, 0.22, 6.6, 9.5, 3.1, -1, M('#5a3a2a'));
+  b.box(0.08, 2.05, 1.0, 6.98, 1.03, -1, M('#ffffff', { map: T.wood('#3a2416') }));
+  const sp = b.plane(2.0, 0.5, 6.94, 2.55, -1, sign('ESTANCIA', 2.0, 0.5, '#3a2a1a', '#f0e0c0'), { ry: -Math.PI / 2 });
+  // diğer evler
+  adobeHouse(b, -9, 4, 5, 6, 2.6, { color: '#cdb894', lit: night }).doorX;
+  lampPost(b, -4, 4, night, true); lampPost(b, 5, -6, night, !o.mobile);
+  // Inés: kapısının önünde sandalyede
+  const npcs = {};
+  b.box(0.5, 0.06, 0.5, -3, 0.45, -5.6, woodL, { solid: true });
+  npcs.ines = person(b, -3, -5.75, 0, o.P.ines, { sit: true });
+  b.item({ id: 'ines', kind: 'talk', label: 'Konuş: ' + o.P.ines.name, mesh: npcs.ines, npc: npcs.ines, reach: 2.4 });
+  b.item({ id: 'q1', kind: 'hs', label: 'Estancia bürosu', pos: new THREE.Vector3(6.9, 1.2, -1), r: 0.6, reach: 2.2 });
+
+  scene.add(b.g);
+  return Object.assign(b, { api: {}, dark: night, npcs, spawn: { x: 0, z: 10, yaw: 0 }, exit: p => p.z > 11.6 && Math.abs(p.x) < 1.6 });
+}
+
+/* ======================================================================
+   KUYU: Rosa'nın evinin arka bahçesi
+   ====================================================================== */
+export function buildWell(scene, o) {
+  const b = new Builder();
+  const sky = environment(b, scene, o.hour, { sunX: 4, sunZ: 18, cx: 0, cz: 0, shadows: o.shadows });
+  const dark = sky.night || o.hour >= 19 || o.hour < 7;
+  ground(b, '#6e5e40', 40);
+  // evin arka duvarı
+  b.box(12, 2.8, 0.4, 0, 1.4, -4, M('#ffffff', { map: T.plaster('#cdb894', [4, 1]) }), { solid: true });
+  b.box(12.6, 0.25, 1.4, 0, 2.9, -4.2, M('#7a3a22'));
+  b.box(0.9, 2.0, 0.06, 2.5, 1.0, -3.78, M('#ffffff', { map: T.wood('#4a3220') }));
+  // çit
+  const post = M('#5a4430');
+  for (let x = -6; x <= 6; x += 1.5) { b.box(0.1, 1.1, 0.1, x, 0.55, 6.5, post); }
+  for (let z = -4; z <= 6.5; z += 1.5) { b.box(0.1, 1.1, 0.1, -6, 0.55, z, post); b.box(0.1, 1.1, 0.1, 6, 0.55, z, post); }
+  b.box(12, 0.06, 0.05, 0, 0.9, 6.5, post); b.box(0.05, 0.06, 10.5, -6, 0.9, 1.25, post); b.box(0.05, 0.06, 10.5, 6, 0.9, 1.25, post);
+  b.solid(-6.2, -5.8, -4, 6.6); b.solid(5.8, 6.2, -4, 6.6); b.solid(-6, -1, 6.4, 6.6); b.solid(1, 6, 6.4, 6.6);
+  // kuyu
+  const stone = M('#ffffff', { map: T.brick('#7a7064', [3, 1]) });
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.8, 0.8, 20, 1, true), stone); ring.position.set(0, 0.4, 0); ring.material.side = THREE.DoubleSide; ring.castShadow = true; b.add(ring);
+  b.cyl(0.85, 0.85, 0.08, 0, 0.82, 0, M('#6a6054'));
+  const inside = b.cyl(0.7, 0.7, 0.02, 0, 0.1, 0, M('#050505'));
+  b.solid(-0.85, 0.85, -0.85, 0.85);
+  const woodD = M('#ffffff', { map: T.wood('#4a3020') });
+  b.box(0.1, 1.6, 0.1, -0.8, 1.6, 0, woodD); b.box(0.1, 1.6, 0.1, 0.8, 1.6, 0, woodD);
+  const axle = b.cyl(0.06, 0.06, 1.7, 0, 2.2, 0, woodD, { rz: Math.PI / 2 });
+  const chainM = M('#5a5a5a', { metalness: 0.8, roughness: 0.4 });
+  b.cyl(0.012, 0.012, 1.3, 0, 1.55, 0, chainM);
+  const bucket = b.cyl(0.14, 0.11, 0.22, 0, 0.95, 0, M('#ffffff', { map: T.wood('#5a4028') }));
+  b.box(1.9, 0.08, 0.9, 0, 2.55, 0, M('#7a3a22'));
+  // ayak izleri (çamurda)
+  const fp = T.picture('fp', 64, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(40,28,18,.55)'; g.beginPath(); g.ellipse(32, 40, 13, 24, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(32, 98, 11, 14, 0, 0, 7); g.fill(); });
+  const fpm = M('#ffffff', { map: fp, transparent: true, depthWrite: false });
+  [[2.3, -2.8], [1.8, -2.0], [1.4, -1.2]].forEach(([x, z], i) => { const m = b.plane(0.14, 0.28, x + (i % 2) * 0.2, 0.004, z, fpm, { rx: -Math.PI / 2 }); m.rotation.z = 0.5; });
+  if (dark) b.lamp(2.5, 2.2, -3.3, '#ffb060', 1.5, 6);
+  b.item({ id: 'w1', kind: 'hs', label: 'Kuyunun dibi', mesh: ring, reach: 2.2 });
+  scene.add(b.g);
+  return Object.assign(b, { api: {}, dark, spawn: { x: 0, z: 5.2, yaw: 0 }, exit: p => p.z > 6.3 && Math.abs(p.x) < 1.1 });
+}

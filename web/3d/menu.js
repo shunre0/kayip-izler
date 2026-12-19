@@ -1,5 +1,5 @@
 // Esc menüsü: devam, ayarlar (ses, fare), kontroller, dosyalara / ana menüye dönüş.
-import { settings, saveSettings, canSpeak, unlock } from './audio.js';
+import { settings, saveSettings, canSpeak, unlock, voiceInfo } from './audio.js';
 
 const KI = window.KI;
 let el = null, open = false, page = 'main';
@@ -46,6 +46,13 @@ export const menuOpen = () => open;
 export function openMenu() { unlock(); open = true; page = 'main'; draw(); el.classList.add('on'); onChange(true); }
 export function closeMenu() { open = false; el.classList.remove('on'); onChange(false); }
 
+function voiceNote() {
+  const v = voiceInfo();
+  if (!canSpeak()) return '<p class="note">Bu cihazda Türkçe ses bulunamadı. Konuşmalar altyazı olarak gösterilecek. Windows\'ta Ayarlar > Zaman ve dil > Konuşma bölümünden Türkçe ses ekleyebilirsin.</p>';
+  if (!v.female || !v.male) return `<p class="note">Bu cihazda tek bir Türkçe ses var (${v.names.join(', ') || 'Türkçe'}). Kadın ve erkek karakterler ses tonuyla ayrılıyor. En iyi sonuç için oyunu Chrome ya da Edge tarayıcısında aç; orada ayrı kadın ve erkek sesleri var.</p>`;
+  return `<p class="note">Sesler: ${v.names.join(' ve ')}.</p>`;
+}
+
 function draw() {
   const mobile = KI.st().device === 'mobil';
   if (page === 'main') {
@@ -64,7 +71,7 @@ function draw() {
       <label class="rng"><span>${mobile ? 'Bakış hassasiyeti' : 'Fare hassasiyeti'}</span><input type="range" min="0.3" max="2.5" step="0.1" value="${settings.sens}" data-k="sens"><span data-v="sens">${settings.sens.toFixed(1)}</span></label>
       <label class="chk"><input type="checkbox" data-c="tts" ${settings.tts ? 'checked' : ''}> Konuşmaları seslendir</label>
       <label class="chk"><input type="checkbox" data-c="selfTalk" ${settings.selfTalk ? 'checked' : ''}> Karakter kendi kendine konuşsun</label>
-      ${canSpeak() ? '' : '<p class="note">Bu cihazda Türkçe ses bulunamadı. Konuşmalar altyazı olarak gösterilecek. Windows\'ta Ayarlar > Zaman ve dil > Konuşma bölümünden Türkçe ses ekleyebilirsin.</p>'}
+      ${voiceNote()}
       <button data-a="back">← Geri</button></div>`;
     el.querySelectorAll('input[type=range]').forEach(i => i.oninput = () => {
       const k = i.dataset.k; settings[k] = +i.value; el.querySelector(`[data-v="${k}"]`).textContent = k === 'sens' ? settings.sens.toFixed(1) : Math.round(settings[k] * 100); saveSettings();

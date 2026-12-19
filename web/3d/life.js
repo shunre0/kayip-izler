@@ -23,6 +23,11 @@ function subtitle(who, text, inner) {
   while (subs.children.length > 2) subs.firstChild.remove();
   setTimeout(() => d.remove(), Math.max(3500, text.length * 75));
 }
+// Cevaplarda tırnak içindeki sözleri oku, anlatım cümlelerini ("Gözlerini kaçırıyor.") okuma
+function spoken(t) {
+  const q = [...String(t).matchAll(/["“]([^"”]+)["”]/g)].map(m => m[1].trim());
+  return q.length ? q.join(' ') : t;
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function nameOf(w) {
   if (w === 'asli' || w === 'a') return 'Aslı';
@@ -67,7 +72,7 @@ export function lifeSync(mode) {
       const lines = [];
       if (cur && cur.you && !/^\(/.test(cur.you)) lines.push([me() || 'asli', cur.you]);
       const a = cur ? cur.a : (KI.TALK[c.talk] && KI.TALK[c.talk].intro);
-      if (a) lines.push([c.talk, a]);
+      if (a) lines.push([c.talk, spoken(a)]);
       say(lines, () => {});
     }
   } else if (last.talkKey) { last.talkKey = ''; hush(); }

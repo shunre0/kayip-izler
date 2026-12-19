@@ -3,9 +3,10 @@
 // oyunun kendi düğmelerine tıklayarak onunla konuşur.
 import * as THREE from 'three';
 import { buildHome, buildRosaHouse } from './scenes.js';
+import { buildTown, buildStation, buildSquare, buildWell } from './scenes2.js';
 import { initMenu, menuOpen, openMenu } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
-import { footstep, breath, creak, settings } from './audio.js';
+import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
 
 (function () {
   const KI = window.KI;
@@ -47,6 +48,16 @@ import { footstep, breath, creak, settings } from './audio.js';
   body.w3d.mobil #w3dJoy, body.w3d.mobil #w3dAct{display:block}
   body.w3d.mobil #w3dMsg{bottom:auto;top:10px;max-height:38%}
   body.w3d.mobil #w3dHelp{display:none}
+  body.w3dtalk #app>.wrap, body.w3dpanel #app>.wrap{display:block!important}
+  body.w3dtalk #app>.wrap{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:60vh;overflow:auto;padding:36px 16px 16px;background:linear-gradient(rgba(5,2,3,0),rgba(5,2,3,.92) 44px);max-width:none;margin:0}
+  body.w3dtalk .talk{display:block!important}
+  body.w3dtalk .talk .face{display:none!important}
+  body.w3dtalk .talk .col{max-width:860px;margin:0 auto}
+  body.w3dtalk .talk .list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+  body.w3dpanel #app>.wrap{position:fixed;top:var(--w3top,72px);left:50%;transform:translateX(-50%);width:min(980px,100%);bottom:0;z-index:6;overflow:auto;background:rgba(14,6,8,.94);border:1px solid #4a2730;border-radius:14px 14px 0 0;margin:0}
+  body.w3dtalk #w3dJoy, body.w3dtalk #w3dAct, body.w3dpanel #w3dJoy, body.w3dpanel #w3dAct, body.w3dtalk #w3dCross, body.w3dpanel #w3dCross, body.w3dtalk #w3dClick, body.w3dpanel #w3dClick, body.w3dtalk #w3dHelp{display:none!important}
+  #w3dEnd{position:absolute;right:12px;top:12px;display:none;z-index:7}
+  body.w3dtalk #w3dEnd{display:block}
   `;
   document.head.appendChild(css);
 
@@ -55,7 +66,7 @@ import { footstep, breath, creak, settings } from './audio.js';
   root.innerHTML = `<div id="w3dCross"></div><div id="w3dPrompt"></div><div id="w3dClick">Bakmak için tıkla</div>
   <div id="w3dHelp"><b>WASD</b> yürü · <b>Fare</b> bak · <b>E</b> / tık incele · <b>Shift</b> koş · <b>N</b> defter · <b>Esc</b> fareyi bırak</div>
   <div id="w3dMsg" role="status"></div><div id="w3dBio"></div>
-  <div id="w3dJoy"><i></i></div><button id="w3dAct" disabled>İncele</button>`;
+  <div id="w3dJoy"><i></i></div><button id="w3dAct" disabled>İncele</button><button id="w3dEnd">Konuşmayı bitir ✕</button>`;
   document.body.appendChild(root);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -75,12 +86,12 @@ import { footstep, breath, creak, settings } from './audio.js';
   const EYE = 1.62;
   let lying = 0;            // 1 = yatakta yatıyor, 0 = ayakta (geçiş animasyonu)
   let lastDay = null, lastBio = false, lastMsg = '', msgAt = null, focus = null;
-  let lastRoomSync = 0, busy = false;
+  let lastRoomSync = 0, busy = false, uiNow = null, lastPlace = null, talkTarget = null;
 
   function resize() {
     const tb = document.querySelector('#app .topbar');
     const top = tb ? Math.round(tb.getBoundingClientRect().bottom) : 0;
-    root.style.top = top + 'px';
+    root.style.top = top + 'px'; document.documentElement.style.setProperty('--w3top', top + 'px');
     const w = window.innerWidth, h = window.innerHeight - top;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile() ? 1.25 : 1.75));
     renderer.setSize(w, h, false);
@@ -100,11 +111,22 @@ import { footstep, breath, creak, settings } from './audio.js';
   }
 
   /* ---------------- hangi sahne? ---------------- */
+  // sahne: home | town | house | station | square | well. ui: null | 'talk' | 'panel'
+  const PLACE_SCENE = { house: 'house', station: 'station', square: 'square', well: 'well', lab: 'station' };
   function wantedMode(st) {
     if (st.view !== 'game' || !st.S || !st.S.cs) return null;
     const c = st.S.cs;
     if (st.loc === 'home') return 'home';
-    if (c.place === 'house' && !c.talk && c.scene !== 'accuse' && c.scene !== 'solved' && c.scene !== 'failed' && c.id === 'rojas') return 'house';
+    if (c.id !== 'rojas' || c.scene === 'solved' || c.scene === 'failed') return null;
+    if (c.scene === 'accuse') return 'town';
+    if (c.place) return PLACE_SCENE[c.place] || null;
+    return 'town';
+  }
+  function uiMode(st) {
+    if (!st.S || !st.S.cs || st.loc === 'home') return null;
+    const c = st.S.cs;
+    if (c.talk) return 'talk';
+    if (c.scene === 'accuse' || c.place === 'lab') return 'panel';
     return null;
   }
   function skyBucket(h) { return h < 6 || h >= 21 ? 'n' : h < 8 ? 'd' : h < 17 ? 'g' : h < 19 ? 'a' : 'e'; }
@@ -117,9 +139,14 @@ import { footstep, breath, creak, settings } from './audio.js';
     scene.add(camera);
     const opts = { hour: st.hour, shadows: !isMobile(), mobile: isMobile() };
     renderer.shadowMap.enabled = opts.shadows;
+    opts.P = KI.P;
     if (m === 'home') world = buildHome(scene, Object.assign(opts, { ch: homeLook(st.ch), chId: st.ch }));
-    else world = buildRosaHouse(scene, opts);
-    lantern.intensity = (m === 'house' && world.dark) ? 2.2 : 0;
+    else if (m === 'house') world = buildRosaHouse(scene, opts);
+    else if (m === 'town') world = buildTown(scene, opts);
+    else if (m === 'station') world = buildStation(scene, opts);
+    else if (m === 'square') world = buildSquare(scene, opts);
+    else world = buildWell(scene, opts);
+    lantern.intensity = (m !== 'home' && world.dark) ? 2.2 : 0;
   }
 
   function place(sp) { P.x = sp.x; P.z = sp.z; P.yaw = sp.yaw || 0; P.pitch = sp.pitch || 0; }
@@ -129,7 +156,12 @@ import { footstep, breath, creak, settings } from './audio.js';
     const st = KI.st();
     if (window.KAYIP_DEBUG) console.log('[3d] sync', st.view, st.loc, st.S && st.S.cs && st.S.cs.place, mode);
     const m = st.cine ? mode : wantedMode(st);
+    const ui = m ? uiMode(st) : null;
     document.body.classList.toggle('w3d', !!m);
+    document.body.classList.toggle('w3dtalk', ui === 'talk');
+    document.body.classList.toggle('w3dpanel', ui === 'panel');
+    if (ui && ui !== uiNow) exitLock();
+    uiNow = ui;
     if (!m) { mode = null; exitLock(); lifeSync(null); return; }
     resize();
     const key = m + '|' + st.ch + '|' + skyBucket(st.hour);
@@ -151,13 +183,22 @@ import { footstep, breath, creak, settings } from './audio.js';
       const dOpen = st.homeRoom === 'door';
       if (dOpen !== world.api.doorOpen) creak();
       world.api.setDoor(dOpen);
-    } else if (m === 'house') {
-      if (entering) { place(world.spawn); lying = 0; }
+    } else {
+      if (entering) {
+        const from = lastPlace; 
+        if (m === 'town' && from && world.spawnAt[from]) place(world.spawnAt[from]);
+        else place(world.spawn);
+        lying = 0;
+      }
+      if (c.place) lastPlace = c.place;
+      else if (m === 'town' && !entering) lastPlace = null;
       refreshItems(st);
+      // konuşulan kişiye dön
+      talkTarget = ui === 'talk' && world.npcs ? world.npcs[c.talk] : null;
     }
     lastDay = c.day;
     // ekrandaki mesajı 3D kutuya taşı
-    const say = [...document.querySelectorAll('#app .wrap .say')].pop();
+    const say = ui ? null : [...document.querySelectorAll('#app .wrap .say')].pop();
     const html = say ? say.innerHTML : '';
     if (html && html !== lastMsg) showMsg(say);
     if (!html) hideMsg();
@@ -203,15 +244,22 @@ import { footstep, breath, creak, settings } from './audio.js';
   function hideMsg() { $('#w3dMsg').style.display = 'none'; msgAt = null; }
 
   /* ---------------- etkileşim noktaları ---------------- */
-  function hsDef(id) { const p = KI.PLACES.house; return (p.hs || []).find(h => h.id === id); }
   function refreshItems(st) {
     const c = st.S.cs, has = x => c.clues.includes(x) || !!c.flags[x];
+    const pl = c.place && KI.PLACES[c.place];
     world.items.forEach(it => {
-      if (it.kind !== 'hs') return;
-      const h = hsDef(it.id);
-      it.enabled = !!h && (!h.need || has(h.need));
-      it.revealed = !h || !h.hidden || !!c.seen['rv_' + h.id];
-      it.done = !!c.seen[it.id];
+      if (it.kind === 'hs') {
+        const h = pl && (pl.hs || []).find(x => x.id === it.id);
+        it.enabled = !!h && (!h.need || has(h.need));
+        it.revealed = !h || !h.hidden || !!c.seen['rv_' + h.id];
+        it.done = !!c.seen[it.id];
+      } else if (it.kind === 'place') {
+        const P2 = KI.PLACES[it.id];
+        it.locked = !!(P2 && P2.need && !has(P2.need));
+        it.enabled = !(it.id === 'well' && it.locked);   // gizli kuyu, bilinene kadar sıradan bir bahçe kapısı
+      } else if (it.kind === 'talk') {
+        it.enabled = !!(pl && (pl.talk || []).includes(it.id));
+      }
     });
   }
   const ray = new THREE.Raycaster();
@@ -234,6 +282,7 @@ import { footstep, breath, creak, settings } from './audio.js';
     return null;
   }
   function labelOf(it) {
+    if (it.kind === 'place' && it.locked) return it.label + ' · henüz bir sebep yok';
     if (it.kind === 'hs') {
       if (it.hidden && !it.revealed) return 'Bir şey dikkatini çekiyor';
       return it.label + (it.done ? ' · incelendi' : '');
@@ -241,6 +290,7 @@ import { footstep, breath, creak, settings } from './audio.js';
     return it.label;
   }
 
+  function toast3d(t) { const d = document.createElement('div'); d.textContent = t; const tw = document.querySelector('#toast'); if (tw) { tw.appendChild(d); setTimeout(() => d.remove(), 3600); } }
   function click(sel) { const b = document.querySelector(sel); if (b && !b.disabled) { b.click(); return true; } return false; }
 
   function activate(it) {
@@ -259,6 +309,17 @@ import { footstep, breath, creak, settings } from './audio.js';
       const c = st.S.cs;
       if (it.hidden && !c.seen['rv_' + it.id]) { KI.reveal(it.id); KI.render(); }
       click(`[data-hs="${it.id}"]`);
+      return;
+    }
+    if (it.kind === 'place') {
+      if (it.locked) { toast3d('Buraya gitmek için henüz bir sebebin yok.'); return; }
+      if (!click(`[data-place="${it.id}"]`)) toast3d('Şu an buraya gidemezsin.');
+      return;
+    }
+    if (it.kind === 'talk') { click(`[data-talk="${it.id}"]`); return; }
+    if (it.kind === 'goHome') { click('#goHome'); return; }
+    if (it.kind === 'acc') {
+      if (!click('#goAcc')) toast3d('Komiser seni dinlemeye hazır değil. Daha fazla ipucu gerekiyor.');
     }
   }
 
@@ -313,7 +374,7 @@ import { footstep, breath, creak, settings } from './audio.js';
   // 3D açıkken oyunun rakam kısayolları gizli listeye tıklamasın
   document.addEventListener('keydown', e => {
     if (!mode || e.target.matches('input,textarea')) return;
-    if (/^[0-9]$/.test(e.key)) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+    if (/^[0-9]$/.test(e.key) && !uiNow) { e.stopImmediatePropagation(); e.preventDefault(); return; }
     const k = e.key.toLowerCase();
     keys[k] = true; keys[e.code] = true;
     if (k === 'e' || (k === 'enter' && !KI.st().cine && !document.querySelector('.modal'))) { activate(focus); e.preventDefault(); }
@@ -356,11 +417,13 @@ import { footstep, breath, creak, settings } from './audio.js';
     }
   });
   $('#w3dAct').addEventListener('click', () => activate(focus));
+  $('#w3dEnd').addEventListener('click', () => click('#gBack'));
 
   /* ---------------- ana döngü ---------------- */
   const clock = new THREE.Clock();
   window.KI3 = { P, get mode() { return mode; }, get lying() { return lying; }, get standing() { return !!standTarget; }, activate: () => activate(focus), get focus() { return focus && focus.id; } };
-  let bob = 0, helpShown = 0, runTime = 0, breathT = 0;
+  let bob = 0, helpShown = 0, runTime = 0, breathT = 0, npcT = 0;
+  const tmpV = new THREE.Vector3();
   const noticed = new Set();
   function frame() {
     requestAnimationFrame(frame);
@@ -368,7 +431,7 @@ import { footstep, breath, creak, settings } from './audio.js';
     const paused = menuOpen();
     if (!mode || !world) { lifeTick({ paused }); return; }
     const st = KI.st();
-    const frozen = paused || st.cine || !!document.querySelector('.modal') || $('#w3dBio').style.display === 'block';
+    const frozen = paused || !!uiNow || st.cine || !!document.querySelector('.modal') || $('#w3dBio').style.display === 'block';
 
     // yataktan kalkma geçişi
     if (standTarget && $('#w3dBio').style.display !== 'block') {
@@ -401,6 +464,29 @@ import { footstep, breath, creak, settings } from './audio.js';
     breathT -= dt;
     if (runTime > 2.5 && breathT <= 0) { breath(true); breathT = 2.1; }
     const eyeY = lying > 0 ? (world.spawnBed ? world.spawnBed.y + (EYE - world.spawnBed.y) * (1 - lying) : EYE) : EYE + Math.sin(bob) * 0.025;
+    // konuşurken kişiye dön
+    if (talkTarget && talkTarget.userData.head) {
+      talkTarget.userData.head.getWorldPosition(tmpV); tmpV.y += 0.2;
+      const dx = tmpV.x - P.x, dz = tmpV.z - P.z, dist = Math.hypot(dx, dz);
+      const wantYaw = Math.atan2(-dx, -dz), wantPitch = Math.atan2(tmpV.y - eyeY, dist) - 0.12;
+      let dy = wantYaw - P.yaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+      const k = Math.min(1, dt * 4); P.yaw += dy * k; P.pitch += (wantPitch - P.pitch) * k;
+    }
+    // karakterler oyuncuya bakar, konuşan ağzını oynatır
+    if (world.npcs) {
+      const who = nowSpeaking(); npcT += dt;
+      for (const [id, g] of Object.entries(world.npcs)) {
+        const h = g.userData.head; if (!h) continue;
+        const dx = P.x - g.position.x, dz = P.z - g.position.z, d = Math.hypot(dx, dz);
+        let a = d < 5 ? Math.atan2(dx, dz) - g.rotation.y : 0;
+        while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
+        a = Math.max(-1.1, Math.min(1.1, a));
+        h.rotation.y += (a - h.rotation.y) * Math.min(1, dt * 3);
+        const m = g.userData.mouth;
+        if (m) m.scale.y = who === id ? 1 + Math.abs(Math.sin(npcT * 17)) * 3.5 : 1;
+        g.scale.y = 1 + Math.sin(npcT * 1.6 + g.position.x) * 0.006;
+      }
+    }
     camera.position.set(P.x, eyeY, P.z);
     camera.rotation.set(0, 0, 0); camera.rotation.order = 'YXZ';
     camera.rotation.y = P.yaw; camera.rotation.x = P.pitch;
@@ -422,7 +508,7 @@ import { footstep, breath, creak, settings } from './audio.js';
       }
     }
     // olay yeri: ön kapıdan çıkınca haritaya dön
-    if (mode === 'house' && !frozen && P.z > world.exitZ) { P.z = world.exitZ - 0.4; P.yaw = 0; const ok = click('#gBack'); if (window.KAYIP_DEBUG) console.log('[3d] exit', ok, KI.st().S.cs.place); }
+    if (mode !== 'home' && !frozen && world.exit && world.exit(P)) { const sp = world.spawn; P.x = sp.x; P.z = sp.z; click('#gBack'); }
     // mesaj kutusu: uzaklaşınca kapansın
     if (msgAt && Math.hypot(P.x - msgAt.x, P.z - msgAt.z) > 2.2 && !$('#w3dMsg .acts')) hideMsg();
 

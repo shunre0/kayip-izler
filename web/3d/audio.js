@@ -153,19 +153,27 @@ export function stopMusic() { musicOn = false; clearTimeout(musicTimer); }
 
 /* ---------------- konuşma (cihazın Türkçe sesi) ---------------- */
 const VOICE = {
-  asli: { pitch: 1.12, rate: 1.0 }, kemal: { pitch: 0.78, rate: 0.95 },
-  rosa: { pitch: 1.2, rate: 1.02 }, tomas: { pitch: 0.85, rate: 0.98 }, ramon: { pitch: 0.92, rate: 1.05 },
-  ines: { pitch: 1.3, rate: 0.86 }, ruiz: { pitch: 0.65, rate: 0.92 }
+  asli: { f: 1, pitch: 1.05, rate: 1.0 }, kemal: { f: 0, pitch: 0.85, rate: 0.95 },
+  rosa: { f: 1, pitch: 1.2, rate: 1.02 }, tomas: { f: 0, pitch: 0.95, rate: 0.98 }, ramon: { f: 0, pitch: 1.05, rate: 1.06 },
+  ines: { f: 1, pitch: 0.9, rate: 0.85 }, ruiz: { f: 0, pitch: 0.7, rate: 0.92 }
 };
-let trVoice = null;
+// Türkçe sesleri kadın / erkek diye ayır (isimlerinden)
+const FEMALE = /(emel|filiz|seda|yelda|zeynep|elif|ay[sş]e|google|female|kad[iı]n)/i;
+const MALE = /(tolga|ahmet|cem|mehmet|murat|male|erkek)/i;
+let trF = null, trM = null, trAny = null;
 function findVoice() {
   if (!window.speechSynthesis) return null;
-  const vs = speechSynthesis.getVoices();
-  trVoice = vs.find(v => /^tr/i.test(v.lang) && /google/i.test(v.name)) || vs.find(v => /^tr/i.test(v.lang)) || null;
-  return trVoice;
+  const vs = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang));
+  trAny = vs[0] || null;
+  trF = vs.find(v => FEMALE.test(v.name) && !MALE.test(v.name)) || null;
+  trM = vs.find(v => MALE.test(v.name)) || vs.find(v => v !== trF) || null;
+  return trAny;
 }
 if (window.speechSynthesis) { findVoice(); speechSynthesis.onvoiceschanged = findVoice; }
-export const canSpeak = () => !!(window.speechSynthesis && (trVoice || findVoice()));
+export const canSpeak = () => !!(window.speechSynthesis && (trAny || findVoice()));
+export const voiceInfo = () => ({ any: !!trAny, female: !!trF, male: !!trM, names: [trF && trF.name, trM && trM.name].filter(Boolean) });
+let speakingWho = null;
+export const nowSpeaking = () => speakingWho;
 
 const queue = [];
 let speaking = false;
@@ -187,14 +195,18 @@ function next() {
   speaking = true;
   const [who, text] = ln;
   job.onLine && job.onLine(who, text);
-  const fallback = () => setTimeout(next, Math.max(1800, text.length * 65));
+  const fallback = () => { speakingWho = who; setTimeout(() => { speakingWho = null; next(); }, Math.max(1800, text.length * 65)); };
   if (!settings.tts || settings.voice <= 0 || !canSpeak()) { fallback(); return; }
   try {
+    const v = VOICE[who] || { f: 0, pitch: 1, rate: 1 };
+    // cinsiyete uygun ses varsa onu kullan; yoksa tek sesle tonu daha belirgin değiştir
+    let voice = v.f ? trF : trM, pitch = v.pitch;
+    if (!voice) { voice = trAny; pitch = v.f ? Math.max(1.35, v.pitch + 0.3) : Math.min(0.75, v.pitch - 0.15); }
     const u = new SpeechSynthesisUtterance(text.replace(/[“”"]/g, ''));
-    u.voice = trVoice; u.lang = trVoice.lang;
-    const v = VOICE[who] || { pitch: 1, rate: 1 };
-    u.pitch = v.pitch; u.rate = v.rate; u.volume = Math.min(1, settings.voice);
-    let done = false; const fin = () => { if (done) return; done = true; setTimeout(next, 250); };
+    u.voice = voice; u.lang = voice.lang;
+    u.pitch = pitch; u.rate = v.rate; u.volume = Math.min(1, settings.voice);
+    speakingWho = who;
+    let done = false; const fin = () => { if (done) return; done = true; speakingWho = null; setTimeout(next, 250); };
     u.onend = fin; u.onerror = fin;
     setTimeout(fin, 2500 + text.length * 120); // bazı cihazlarda onend gelmez
     speechSynthesis.speak(u);
