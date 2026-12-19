@@ -10,6 +10,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { buildHome, buildRosaHouse } from './scenes.js';
 import { buildTown, buildStation, buildSquare, buildWell } from './scenes2.js';
 import { buildLondon, buildCollinsHouse, buildOffice, buildGuild, buildPharmacy, buildYard } from './scenes3.js';
+import { buildVillage, buildChateau, buildMill, buildVillagePharmacy, buildCourt, buildCemetery } from './scenes4.js';
 import { initMenu, menuOpen, openMenu } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
 import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
@@ -152,7 +153,9 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     rojas: { town: buildTown, scenes: { house: buildRosaHouse, station: buildStation, square: buildSquare, well: buildWell },
       place: { house: 'house', station: 'station', square: 'square', well: 'well', lab: 'station' } },
     crippen: { town: buildLondon, scenes: { house: buildCollinsHouse, office: buildOffice, guild: buildGuild, pharmacy: buildPharmacy, yard: buildYard },
-      place: { house: 'house', office: 'office', guild: 'guild', pharmacy: 'pharmacy', yard: 'yard', lab: 'yard' } }
+      place: { house: 'house', office: 'office', guild: 'guild', pharmacy: 'pharmacy', yard: 'yard', lab: 'yard' } },
+    lafarge: { town: buildVillage, scenes: { house: buildChateau, mill: buildMill, pharmacy: buildVillagePharmacy, court: buildCourt, cemetery: buildCemetery },
+      place: { chateau: 'house', mill: 'mill', pharmacy: 'pharmacy', court: 'court', cemetery: 'cemetery', lab: 'court' } }
   };
   let caseNow = null;
   function wantedMode(st) {

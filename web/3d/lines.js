@@ -77,11 +77,32 @@ DUO.crippen = {
   ]
 };
 
+DUO.lafarge = {
+  chateau: [
+    [['a', 'Bu ev bir manastırmış. Duvarlar hâlâ dua kokuyor.'], ['k', 'Bana sadece rutubet kokuyor.'], ['a', 'Ve fare.']],
+    [['k', 'Anne gelini suçluyor, gelin kâtibi. Herkes birini suçluyor.'], ['a', 'Biz de kanıta bakacağız. Sadece kanıta.']],
+    [['a', 'Marianne hiç ağlamıyor.'], ['k', 'Herkes farklı yas tutar.'], ['a', 'Ya da hiç tutmaz.']]
+  ],
+  mill: [
+    [['k', 'Bu kâtip fazla gülümsüyor.'], ['a', 'Sahtekârlar hep gülümser. Katiller her zaman değil.']]
+  ],
+  court: [
+    [['a', 'Köy doktoru bir şey bulamamış.'], ['k', 'Bulamamak, olmadığı anlamına gelmez.'], ['a', 'Babam da hep öyle derdi.']]
+  ],
+  cemetery: [
+    [['k', 'Mezar açmaktan nefret ederim.'], ['a', 'Ölüler kızmaz Kemal. Sadece anlatır.'], ['k', 'Yine de nefret ederim.']]
+  ]
+};
+
 // Vakaya özel kendi kendine konuşmalar (genel satırların yerine)
 export const SELF_CASE = {
   crippen: {
     asli: { map: ['Londra sisi. Her şeyi saklıyor.', 'Ortada ceset yok. Ama yalan çok.', 'Bir kadın böyle iz bırakmadan kaybolmaz.'] },
     kemal: { map: ['Bu sis insanın içine işliyor.', 'Ceset yoksa dava yok derler. Ben öyle demem.', 'Doktorun hikayesi fazla düzgün.'] }
+  },
+  lafarge: {
+    asli: { map: ['Kar her şeyi örtüyor. İzleri de.', 'Bir köy, bir şato, bir ölü. Ve herkesin bir fikri var.', 'Zehir sessizdir. Ama iz bırakır.'] },
+    kemal: { map: ['Soğuk kemiklerime işliyor.', 'Bütün Fransa bu davayı konuşuyormuş. Ben sadece gerçeği konuşmak istiyorum.', 'Bir kadını yanlış yere asmayacağım.'] }
   }
 };
 

@@ -18,6 +18,14 @@ PROFILES = {
     'harvey':  ('tr-TR-AhmetNeural', '-8%',  '+6Hz'),
     'pike':    ('tr-TR-AhmetNeural', '-16%', '-22Hz'),
     'dale':    ('tr-TR-AhmetNeural', '-2%',  '-20Hz'),
+    # Vaka 3
+    'marianne': ('tr-TR-EmelNeural',  '-6%',  '+4Hz'),
+    'madame':   ('tr-TR-EmelNeural',  '-16%', '-26Hz'),
+    'anne':     ('tr-TR-EmelNeural',  '+8%',  '+24Hz'),
+    'barral':   ('tr-TR-AhmetNeural', '+12%', '+18Hz'),
+    'fayolle':  ('tr-TR-AhmetNeural', '-14%', '-12Hz'),
+    'moreau':   ('tr-TR-AhmetNeural', '-6%',  '-26Hz'),
+    'mazel':    ('tr-TR-AhmetNeural', '-4%',  '+2Hz'),
 }
 OUT = 'web/voice'
 

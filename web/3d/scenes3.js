@@ -5,7 +5,7 @@ import { environment } from './scenes.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-function sign(text, w = 1.6, h = 0.45, bg = '#1a1a1a', fg = '#e8d8b0', font = 'Georgia, serif') {
+export function sign(text, w = 1.6, h = 0.45, bg = '#1a1a1a', fg = '#e8d8b0', font = 'Georgia, serif') {
   const tex = T.picture('lsign' + text + bg + fg, 512, Math.round(512 * h / w), (g, W, H) => {
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.strokeStyle = fg; g.lineWidth = 5; g.strokeRect(7, 7, W - 14, H - 14);
@@ -15,7 +15,7 @@ function sign(text, w = 1.6, h = 0.45, bg = '#1a1a1a', fg = '#e8d8b0', font = 'G
   });
   return M('#ffffff', { map: tex, roughness: 0.8 });
 }
-function paper(key, lines = 12, title = '', color = '#efe6d2') {
+export function paper(key, lines = 12, title = '', color = '#efe6d2') {
   return M('#ffffff', { map: T.picture('lp' + key, 128, 164, (g, w, h) => {
     g.fillStyle = color; g.fillRect(0, 0, w, h);
     g.fillStyle = '#2a2018'; if (title) { g.font = 'bold 12px serif'; g.fillText(title, 10, 16); }
@@ -85,7 +85,7 @@ function gasLamp(b, x, z, night, light) {
 }
 
 /* basit oda: güneyde kapı (z1), iç duvarlar alçı ya da duvar kâğıdı */
-function room(b, r) {
+export function room(b, r) {
   const { x0, x1, z0, z1, h } = r;
   const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   b.box(w, 0.1, d, cx, -0.05, cz, r.floor || M('#ffffff', { map: T.wood('#4a3424', [w / 2, d / 2]) }), { cast: false });
@@ -106,13 +106,13 @@ function room(b, r) {
   }
   return { cx, cz };
 }
-function fogInside(scene, dark) { scene.fog = new THREE.Fog(dark ? '#0a0b10' : '#6a6e74', 8, 26); }
-function lampHang(b, x, y, z, dark, shadow, power = 7) {
+export function fogInside(scene, dark) { scene.fog = new THREE.Fog(dark ? '#0a0b10' : '#6a6e74', 8, 26); }
+export function lampHang(b, x, y, z, dark, shadow, power = 7) {
   b.cyl(0.005, 0.005, 0.5, x, y + 0.25, z, M('#222'));
   b.sphere(0.1, x, y, z, M('#fff2d0', { emissive: dark ? '#ffcf80' : '#000', emissiveIntensity: dark ? 0.9 : 0, transparent: true, opacity: 0.85 }), { cast: false });
   if (dark) b.lamp(x, y - 0.1, z, '#ffcf8a', power, 8, shadow);
 }
-function londonSky(b, night) {
+export function londonSky(b, night) {
   // Londra: gündüz bile kapalı, gri gökyüzü; güneş zayıf
   b.g.traverse(o => {
     if (o.material && o.material.uniforms && o.material.uniforms.top) { o.material.uniforms.top.value.set(night ? '#07080d' : '#5c6168'); o.material.uniforms.bot.value.set(night ? '#1a1c26' : '#9a9da2'); }
