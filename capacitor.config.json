@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.shunre0.kayipizler",
+  "appName": "Kayıp İzler",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#170a0d" }
+}

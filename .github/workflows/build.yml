@@ -1,0 +1,99 @@
+name: Oyunu derle ve yayınla
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web sürümü (GitHub Pages)
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/build-web.mjs
+      - run: cp download/indir.html build/icon.png dist/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  windows:
+    name: Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: release/KayipIzler.exe
+
+  android:
+    name: Android (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - run: node scripts/build-web.mjs
+      - run: npm install --no-save --no-audit --no-fund @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Uygulama simgesi
+        run: |
+          for d in android/app/src/main/res/mipmap-*; do
+            for f in ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png; do
+              [ -f "$d/$f" ] && cp build/icon.png "$d/$f"
+            done
+          done
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk KayipIzler.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: KayipIzler.apk
+
+  release:
+    name: İndirme sayfasına koy
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: surum-${{ github.run_number }}
+          name: Kayıp İzler (sürüm ${{ github.run_number }})
+          make_latest: true
+          body: |
+            **Windows:** KayipIzler.exe dosyasını indirip çift tıkla. Windows "bilinmeyen yayıncı" uyarısı verirse "Ek bilgi" ve sonra "Yine de çalıştır" seç.
+            **Android:** KayipIzler.apk dosyasını telefonda indirip aç. Telefon izin isterse "bu kaynaktan yüklemeye izin ver" seç.
+          files: |
+            out/KayipIzler.exe
+            out/KayipIzler.apk

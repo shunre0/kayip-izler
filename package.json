@@ -1,0 +1,27 @@
+{
+  "name": "kayip-izler",
+  "productName": "Kayıp İzler",
+  "version": "1.0.0",
+  "description": "Gerçek vakalardan uyarlanmış, birlikte oynanan dedektiflik oyunu",
+  "author": "shunre0",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "start": "npm run build:web && electron .",
+    "dist:win": "npm run build:web && electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "io.github.shunre0.kayipizler",
+    "productName": "Kayip Izler",
+    "files": ["electron/**", "dist/**", "build/icon.png", "package.json"],
+    "directories": { "output": "release" },
+    "win": { "target": "portable", "icon": "build/icon.png" },
+    "portable": { "artifactName": "KayipIzler.exe" }
+  }
+}

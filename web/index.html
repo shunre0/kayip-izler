@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kayıp İzler</title>
+<meta name="claude:search" content="Kayıp İzler, gerçek çözülmüş cinayet vakalarından uyarlanmış, birlikte oynanan bir dedektiflik oyunu. Oyuncular olay yerlerini arar, şüphelileri birinci şahıs bakışla sorgular, yalanları kanıtla çürütür ve katili suçlar. Tek başına ya da oda koduyla bir arkadaşla aynı anda oynanır; karanlık, sinematik bir noir görünümü vardır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Special+Elite&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#170a0d;--bg2:#241015;--panel:#2e151b;--line:#4a2730;--ink:#f2e8dc;--mut:#c4b2a4;--acc:#5fd4c8;--red:#ec4a4f;--gold:#e8c27a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(34px,7vw,56px);letter-spacing:.02em}
+h2{font-size:clamp(24px,4.5vw,34px)}
+h3{font-size:19px}
+p{margin:.3em 0 .8em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:12px 18px;min-height:44px;transition:background .15s,border-color .15s}
+button:hover{background:#3a1b22;border-color:#7a3f4b}
+button:focus-visible,input:focus-visible,.hot:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.pri:hover{background:#ff5b60}
+button.ghost{background:transparent}
+button[disabled]{opacity:.45;cursor:not-allowed}
+input{background:#120709;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px;width:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.col{display:grid;gap:10px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.tag.e{color:#8fe3a0;border-color:#2f6b3c}.tag.m{color:var(--gold);border-color:#6b5426}.tag.h{color:#ff8a8d;border-color:#7a2c31}.tag.f{color:var(--acc);border-color:#22605a}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#0f0608;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.topbar .t{font-family:Cinzel,serif;font-weight:800;margin-inline-end:auto}
+.code{font-family:"Special Elite",monospace;font-size:20px;letter-spacing:.18em;color:var(--acc)}
+.peers{display:flex;gap:6px;flex-wrap:wrap}
+.peer{font-size:13px;padding:3px 10px;border-radius:99px;background:#12333a;color:#bdf3ec}
+/* menu */
+.hero{position:relative;min-height:min(62vh,560px);display:grid;align-items:end;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;padding:24px 16px 28px;max-width:1100px;margin:0 auto;width:100%}
+.hero p{max-width:560px;color:#e6d8ca}
+.menu{display:grid;gap:10px;max-width:420px}
+.menu button{text-align:start;font-size:17px}
+/* stage */
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-height:62vh;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.hot{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:2px solid var(--acc);background:rgba(95,212,200,.18);color:#fff;font-weight:700;display:grid;place-items:center;padding:0;min-height:0;animation:pulse 2s infinite}
+.hot.done{border-color:#7d6b60;background:rgba(0,0,0,.45);animation:none;color:var(--mut)}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(95,212,200,0)}0%{box-shadow:0 0 0 0 rgba(95,212,200,.5)}}
+.list{display:grid;gap:8px;margin-top:12px}
+.list button{text-align:start;display:flex;gap:10px;align-items:center}
+.list .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#12333a;color:var(--acc);font-size:14px;font-weight:700}
+.list .done .n{background:#2b2023;color:var(--mut)}
+/* talk */
+.talk{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.talk{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.face{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+.face svg{position:absolute;inset:0;width:100%;height:100%}
+.face .plate{position:absolute;left:12px;bottom:12px;background:rgba(10,4,6,.82);padding:6px 12px;border-radius:8px;border-left:3px solid var(--red)}
+.face .plate b{font-family:Cinzel,serif;display:block}
+.face .fp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.7));}
+.say{background:#0f0608;border:1px solid var(--line);border-radius:14px;padding:16px;min-height:120px;font-size:17px}
+.say .who{font-family:Cinzel,serif;color:var(--gold);font-size:15px;margin-bottom:4px}
+.say .you{color:var(--acc);font-size:14px;margin-bottom:6px}
+.qs button .k{font-family:"Special Elite",monospace;color:var(--acc);flex:none}
+.qs button.lie{border-color:#7a2c31}
+/* cinematic */
+#cine{position:fixed;inset:0;z-index:40;background:#000;display:none;flex-direction:column}
+#cine.on{display:flex}
+#cine .bar{height:9vh;background:#000;flex:none}
+#cine .sc{position:relative;flex:1;overflow:hidden}
+#cine .sc svg{position:absolute;inset:-4%;width:108%;height:108%;animation:kb 14s ease-out forwards}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-1.5%,-1%)}}
+#cine .txt{position:absolute;left:0;right:0;bottom:0;padding:22px max(16px,6vw) 26px;background:linear-gradient(transparent,rgba(0,0,0,.88) 35%);font-family:"Special Elite",monospace;font-size:clamp(17px,2.6vw,24px);line-height:1.45;min-height:30%}
+#cine .ctl{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+#cine .hint{font-family:Inter,sans-serif;font-size:13px;color:#aaa;margin-top:8px}
+/* notebook */
+#nb{position:fixed;inset:0 0 0 auto;width:min(440px,100%);background:#120709;border-left:1px solid var(--line);z-index:30;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
+#nb.on{transform:none}
+#nb .hd{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+#nb .bd{overflow:auto;padding:12px 16px 24px}
+.clue{font-family:"Special Elite",monospace;background:#efe3cf;color:#2a1a12;border-radius:6px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 0 #8c7a62}
+.clue b{display:block;font-family:Inter,sans-serif;font-size:14px;margin-bottom:4px;color:#7a1c22}
+.clue.pick{cursor:pointer}
+.clue.pick:hover{outline:3px solid var(--acc)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;display:grid;gap:8px;pointer-events:none;width:min(92vw,460px)}
+#toast div{background:#12333a;color:#dffaf6;border:1px solid #2b6e68;padding:10px 14px;border-radius:10px;animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:35;display:grid;place-items:center;padding:16px}
+.modal .box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(560px,100%);max-height:86vh;overflow:auto}
+.strikes{display:flex;gap:4px}
+.strikes i{width:14px;height:14px;border-radius:50%;background:#3a2328;display:block}
+.strikes i.x{background:var(--red)}
+.kbd{font-family:"Special Elite",monospace;background:#0f0608;border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.ctlgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.ctlgrid table{width:100%;border-collapse:collapse}
+.ctlgrid td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.dev{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.dev button{padding:24px;font-size:19px;font-family:Cinzel,serif}
+.dev svg{display:block;margin:0 auto 10px}
+body.mobil .pconly{display:none}
+body.pc .mobonly{display:none}
+body.mobil .stage{max-height:none}
+body.mobil .wrap{padding-bottom:90px}
+.fab{position:fixed;right:14px;bottom:14px;z-index:20;display:none;gap:8px}
+body.mobil.ingame .fab{display:flex}
+.fab button{border-radius:99px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.tint{position:absolute;inset:0;pointer-events:none;transition:background .6s}
+.clock{font-family:"Special Elite",monospace;color:var(--gold);white-space:nowrap}
+.home .hot{border-color:var(--gold);background:rgba(232,194,122,.18)}
+.home .hot .lb{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(10,4,6,.85);padding:3px 10px;border-radius:6px;font-size:13px;font-weight:600;opacity:0;transition:opacity .15s;pointer-events:none}
+.home .hot:hover .lb,.home .hot:focus-visible .lb,body.mobil .home .hot .lb{opacity:1}
+.bio{position:absolute;inset:auto 0 0 0;max-height:78%;overflow:auto;background:linear-gradient(transparent,rgba(5,2,3,.94) 12%);padding:40px max(16px,4vw) 18px;font-family:"Special Elite",monospace;font-size:clamp(15px,2vw,19px);line-height:1.5}
+.bio h2{font-family:Cinzel,serif}
+.chars{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.chars .face{aspect-ratio:1/1}
+.real{border-left:3px solid var(--acc);padding-left:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><h1>Kayıp İzler</h1><p class="mut">Yükleniyor…</p></div></div>
+<div id="cine" role="dialog" aria-label="Sinematik"><div class="bar"></div><div class="sc" id="cineSc"></div><div class="bar"></div>
+<div class="ctl"><button class="ghost" id="cineSkip">Atla</button></div></div>
+<aside id="nb" aria-label="Defter"><div class="hd"><h3 style="margin:0;flex:1">Dedektif defteri</h3><button class="ghost" id="nbClose" aria-label="Defteri kapat">Kapat</button></div><div class="bd" id="nbBody"></div></aside>
+<div class="fab"><button id="fabNb">Defter</button><button id="fabMenu">Menü</button></div>
+<div id="toast" aria-live="polite"></div>
+
+<script>
+{
+/* ================= yardımcılar ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+let LS=null;try{LS=window.localStorage;LS.getItem('x')}catch(e){LS=null}
+const ls={get(k,d){try{const v=LS&&LS.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{LS&&LS.setItem(k,JSON.stringify(v))}catch(e){}}};
+const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('zaman aşımı')),ms))]);
+function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3600)}
+const CID=Math.random().toString(36).slice(2,10);
+let PID=ls.get('dz_pid',null);if(!PID){PID='p'+Math.random().toString(36).slice(2,12);ls.set('dz_pid',PID)}
+const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from({length:6},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
+
+/* ================= sanat (SVG) ================= */
+const rain=(n=60)=>{let s='';for(let i=0;i<n;i++){const x=(i*137)%1600,y=(i*71)%900;s+=`<line x1="${x}" y1="${y}" x2="${x-14}" y2="${y+46}" stroke="#9fb6c8" stroke-opacity=".22" stroke-width="2"/>`}return `<g>${s}<animateTransform attributeName="transform" type="translate" from="0 -60" to="-20 60" dur=".6s" repeatCount="indefinite"/></g>`};
+const ART={
+town:()=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0f1c"/><stop offset="1" stop-color="#2b1420"/></linearGradient><radialGradient id="lw"><stop offset="0" stop-color="#ffd58a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="900" fill="url(#sk)"/><path d="M0 620 L120 560 L240 600 L300 540 L420 590 L520 520 L640 580 L760 540 L900 600 L1040 530 L1180 590 L1320 540 L1460 600 L1600 560 V900 H0Z" fill="#120a10"/><g fill="#1c1016"><rect x="120" y="540" width="260" height="260"/><polygon points="100,545 250,460 400,545"/><rect x="520" y="580" width="220" height="220"/><polygon points="505,585 630,500 755,585"/><rect x="900" y="520" width="300" height="280"/><polygon points="880,525 1050,430 1220,525"/><rect x="1300" y="570" width="220" height="230"/></g><rect x="980" y="600" width="60" height="80" fill="#ffcf7a"/><circle cx="1010" cy="640" r="160" fill="url(#lw)"/><rect x="200" y="620" width="40" height="56" fill="#3a2a22"/><rect x="0" y="800" width="1600" height="100" fill="#0b0508"/><path d="M0 820 Q800 790 1600 830" stroke="#3b4a5a" stroke-opacity=".4" stroke-width="3" fill="none"/>${rain()}</svg>`,
+house:()=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="lamp" cx=".35" cy=".35" r=".6"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#170a0d"/></radialGradient></defs><rect width="1600" height="900" fill="url(#lamp)"/><rect y="700" width="1600" height="200" fill="#2a1710"/><g stroke="#3b2216" stroke-width="3">${Array.from({length:12},(_,i)=>`<line x1="${i*140}" y1="700" x2="${i*140-80}" y2="900"/>`).join('')}</g><rect x="1180" y="230" width="250" height="470" fill="#3b2418" stroke="#5a3a26" stroke-width="18"/><rect x="1205" y="255" width="200" height="420" fill="#2a170f"/><circle cx="1380" cy="470" r="10" fill="#c9a060"/><rect x="1395" y="430" width="44" height="14" fill="#8a8a8a"/><path d="M1185 330 q8 10 2 22 q-6 8 2 14" stroke="#8b1d22" stroke-width="7" fill="none"/><ellipse cx="1189" cy="352" rx="9" ry="12" fill="#8b1d22" opacity=".85"/><rect x="140" y="520" width="420" height="180" fill="#3a2216"/><rect x="120" y="500" width="460" height="30" fill="#4a2c1c"/><rect x="620" y="560" width="300" height="140" fill="#2f1b12"/><rect x="640" y="430" width="100" height="130" fill="#4a2c1c"/><rect x="760" y="300" width="150" height="20" fill="#4a2c1c"/>${Array.from({length:5},(_,i)=>`<rect x="${770+i*26}" y="${240-i*4}" width="10" height="${60+i*4}" fill="#9aa0a6"/>`).join('')}<rect x="896" y="236" width="10" height="64" fill="none" stroke="#9aa0a6" stroke-dasharray="4 4"/><circle cx="330" cy="300" r="34" fill="#ffd58a" opacity=".9"/><circle cx="330" cy="300" r="170" fill="#ffd58a" opacity=".08"/><rect x="420" y="160" width="200" height="140" fill="#0e1a2a" stroke="#4a2c1c" stroke-width="12"/></svg>`,
+station:()=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="#1d1714"/><rect y="650" width="1600" height="250" fill="#120d0b"/><rect x="300" y="520" width="1000" height="40" fill="#4a3322"/><rect x="340" y="560" width="40" height="200" fill="#3a2718"/><rect x="1220" y="560" width="40" height="200" fill="#3a2718"/><rect x="520" y="470" width="220" height="60" fill="#e8dcc4" transform="rotate(-4 630 500)"/><rect x="800" y="480" width="180" height="46" fill="#d9ccb2" transform="rotate(3 890 500)"/><path d="M1100 520 l40 -120 h60 l-30 120z" fill="#2a3a2a"/><circle cx="1160" cy="400" r="120" fill="#e8d28a" opacity=".1"/><g stroke="#3a3a3a" stroke-width="12">${Array.from({length:8},(_,i)=>`<line x1="${60+i*30}" y1="120" x2="${60+i*30}" y2="650"/>`).join('')}</g><rect x="1350" y="140" width="160" height="200" fill="#2a221d" stroke="#4a3a2a" stroke-width="8"/><text x="1430" y="250" fill="#8c7b66" font-family="Cinzel" font-size="36" text-anchor="middle">POLİS</text></svg>`,
+square:()=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3446"/><stop offset="1" stop-color="#4a3a36"/></linearGradient></defs><rect width="1600" height="900" fill="url(#sq)"/><rect y="640" width="1600" height="260" fill="#3a2e28"/><g fill="#2a201c"><rect x="60" y="300" width="380" height="340"/><rect x="520" y="340" width="300" height="300"/><rect x="1100" y="280" width="420" height="360"/></g><rect x="180" y="470" width="90" height="170" fill="#5a3a26"/><rect x="300" y="400" width="80" height="70" fill="#e0c28a" opacity=".7"/><rect x="1180" y="380" width="110" height="80" fill="#9fb3c8" opacity=".25"/><rect x="1330" y="460" width="120" height="180" fill="#4a2c1c"/><text x="1310" y="350" fill="#d9c7a8" font-family="Cinzel" font-size="34" opacity=".8">ESTANCIA</text><ellipse cx="860" cy="760" rx="160" ry="40" fill="#2a201c"/><rect x="840" y="560" width="40" height="200" fill="#5a4a3a"/><path d="M780 560 h160 l-20 -40 h-120z" fill="#6a5a48"/></svg>`,
+well:()=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="#0c1218"/><rect y="620" width="1600" height="280" fill="#1a1a14"/><ellipse cx="800" cy="560" rx="260" ry="70" fill="#000"/><path d="M540 560 v170 q260 70 520 0 v-170" fill="#4a4a42"/>${Array.from({length:6},(_,i)=>`<path d="M${560+i*85} 600 v120" stroke="#2e2e28" stroke-width="5"/>`).join('')}<rect x="560" y="260" width="24" height="320" fill="#3a2a1c"/><rect x="1016" y="260" width="24" height="320" fill="#3a2a1c"/><rect x="560" y="250" width="480" height="26" fill="#4a3424"/><line x1="800" y1="276" x2="800" y2="520" stroke="#a89a7a" stroke-width="4"/><path d="M770 520 h60 l-8 50 h-44z" fill="#5a4a32"/><circle cx="800" cy="560" r="300" fill="#9fb6c8" opacity=".05"/>${rain(40)}</svg>`,
+lab:()=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="#1a1510"/><rect y="560" width="1600" height="340" fill="#3a2a1c"/><circle cx="1200" cy="260" r="260" fill="#e8d28a" opacity=".08"/>${[0,1,2,3].map(i=>`<g transform="translate(${260+i*300} 600) rotate(${i*3-4})"><rect width="220" height="150" fill="#efe3cf"/><text x="110" y="28" font-family="Special Elite" font-size="20" text-anchor="middle" fill="#5a3a2a">${['OLAY YERİ','TOMÁS','RAMÓN','ROSA'][i]}</text>${Array.from({length:6},(_,k)=>`<ellipse cx="110" cy="92" rx="${12+k*8}" ry="${8+k*7}" fill="none" stroke="${i==0?'#8b1d22':'#2a2a2a'}" stroke-width="3"/>`).join('')}</g>`).join('')}<circle cx="560" cy="430" r="90" fill="none" stroke="#c9a060" stroke-width="14"/><circle cx="560" cy="430" r="80" fill="#9fd" opacity=".08"/><rect x="610" y="490" width="140" height="26" rx="10" fill="#5a3a22" transform="rotate(40 610 490)"/></svg>`,
+print:()=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="#2a170f"/><rect x="0" y="0" width="420" height="900" fill="#3b2418"/>${Array.from({length:14},(_,k)=>`<path d="M${800-30-k*18} ${470} q${30+k*18} -${60+k*22} ${60+k*36} 0 q-${10+k*4} ${40+k*14} -${30+k*18} ${50+k*16}" fill="none" stroke="#8b1d22" stroke-width="7" stroke-opacity="${.9-k*.04}"/>`).join('')}</svg>`,
+reveal:()=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="#0a0507"/><circle cx="800" cy="380" r="420" fill="#ec4a4f" opacity=".08"/><path d="M640 900 q20 -300 160 -340 q140 40 160 340z" fill="#1a1012"/><ellipse cx="800" cy="440" rx="86" ry="110" fill="#2a1a18"/><path d="M714 420 q86 -170 172 0 q-20 -60 -86 -64 q-66 4 -86 64z" fill="#0a0507"/><line x1="0" y1="900" x2="1600" y2="0" stroke="#ec4a4f" stroke-opacity=".08" stroke-width="60"/></svg>`,
+locked:()=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="#120709"/><g stroke="#3a1b22" stroke-width="2">${Array.from({length:20},(_,i)=>`<line x1="0" y1="${i*50}" x2="1600" y2="${i*50-300}"/>`).join('')}</g></svg>`
+};
+
+/* ---- 1. şahıs portreler ---- */
+function face(p,ex='n'){
+  const s=p.skin,h=p.hair,c=p.cloth;
+  const brow={n:'M-62 -40 q22 -12 44 -4 M18 -44 q22 -8 44 4',a:'M-62 -50 q24 2 46 14 M16 -36 q24 -12 46 -14',w:'M-62 -36 q22 -18 44 -10 M18 -46 q22 -8 44 10',s:'M-60 -46 q22 4 42 -2 M18 -48 q22 -6 42 6'}[ex]||'';
+  const mouth={n:'M-26 62 q26 8 52 0',a:'M-28 66 q28 -10 56 0',w:'M-20 64 q20 -6 40 2',s:'M-24 68 q24 -12 48 0'}[ex];
+  const eyeY=ex==='w'?-14:-18, look=ex==='w'?8:0;
+  const eyes=[-40,40].map(x=>`<ellipse cx="${x}" cy="${eyeY}" rx="17" ry="${ex==='a'?8:11}" fill="#f4ede4"/><circle cx="${x+look}" cy="${eyeY}" r="7.5" fill="${p.eye||'#3a2416'}"/><circle cx="${x+look+2}" cy="${eyeY-3}" r="2.2" fill="#fff"/>`).join('');
+  const hair=p.female?`<path d="M-118 10 q-10 -170 118 -170 q128 0 118 170 q-10 -110 -60 -120 q-60 30 -150 20 q-20 40 -26 100z" fill="${h}"/><path d="M-120 0 q-20 160 30 230 l-30 0 q-60 -90 -20 -230z M120 0 q20 160 -30 230 l30 0 q60 -90 20 -230z" fill="${h}"/>`:`<path d="M-112 -10 q-10 -150 112 -150 q120 0 112 150 q-14 -80 -40 -90 q-70 20 -150 0 q-24 20 -34 90z" fill="${h}"/>`;
+  const extra=(p.mous?`<path d="M-46 40 q46 -22 92 0 q-20 16 -46 6 q-26 10 -46 -6z" fill="${h}"/>`:'')+(p.wrap?`<path d="M-80 130 q80 40 160 0 v40 q-80 34 -160 0z" fill="#efe9e0"/><path d="M-10 140 l6 26" stroke="#b33" stroke-width="3"/>`:'')+(p.shawl?`<path d="M-230 300 q40 -170 230 -150 q190 -20 230 150z" fill="${p.shawl}"/>`:'')+(p.hat?`<ellipse cx="0" cy="-128" rx="170" ry="26" fill="${p.hat}"/><path d="M-100 -130 q0 -90 100 -90 q100 0 100 90z" fill="${p.hat}"/>`:'')+(p.bruise?`<ellipse cx="-44" cy="0" rx="26" ry="14" fill="#5a3a6a" opacity=".55"/>`:'')+(p.wrinkle?`<path d="M-70 10 q-6 8 0 16 M70 10 q6 8 0 16 M-30 92 q30 8 60 0" stroke="#7a5a48" stroke-width="2" fill="none" opacity=".7"/>`:'')+(p.tear&&ex==='s'?`<path d="M-44 -2 q-4 18 0 30" stroke="#9fd0ff" stroke-width="4" fill="none"/>`:'')+(ex==='w'?`<circle cx="70" cy="-60" r="6" fill="#bfe3ff" opacity=".8"/><circle cx="78" cy="-44" r="4" fill="#bfe3ff" opacity=".7"/>`:'');
+  return `<svg viewBox="-400 -300 800 600" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="bg${p.id}" cx=".5" cy=".4"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="#050203"/></radialGradient></defs><rect x="-400" y="-300" width="800" height="600" fill="url(#bg${p.id})"/><path d="M-250 320 q10 -170 250 -180 q240 10 250 180z" fill="${c}"/><path d="M-50 150 l50 70 l50 -70z" fill="${p.collar||'#e8e0d2'}"/><rect x="-36" y="90" width="72" height="70" fill="${s}"/><ellipse cx="0" cy="0" rx="108" ry="138" fill="${s}"/><ellipse cx="-110" cy="0" rx="16" ry="28" fill="${s}"/><ellipse cx="110" cy="0" rx="16" ry="28" fill="${s}"/>${hair}${eyes}<path d="${brow}" stroke="${h}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M0 -10 q-10 44 -2 52 q10 4 16 -2" stroke="#00000033" stroke-width="4" fill="none"/><path d="${mouth}" stroke="#6a2a26" stroke-width="7" fill="none" stroke-linecap="round"/>${extra}<ellipse cx="0" cy="0" rx="108" ry="138" fill="url(#sh${p.id})" opacity="0"/></svg>`;
+}
+
+/* ================= VAKALAR ================= */
+const CASES=[
+ {id:'rojas',t:'Kapı Çerçevesindeki İz',d:'e',lv:'Kolay',yr:'1892 · Arjantin',sum:'İki çocuk öldürülmüş, anneleri bir komşuyu suçluyor. Komiser itiraf için sıkıştırıyor. Ama herkes bir şey saklıyor.'},
+ {id:'crippen',t:'Bodrumdaki Sessizlik',d:'e',lv:'Kolay',yr:'1910 · Londra',sum:'Bir şarkıcı ortadan kayboluyor. Kocası "Amerika\'ya gitti" diyor.',soon:1},
+ {id:'lafarge',t:'Tatlı Bir Zehir',d:'m',lv:'Orta',yr:'1840 · Fransa',sum:'Genç bir kocanın ölümü, bir pasta ve yeni bir kimya testi.',soon:1},
+ {id:'smith',t:'Üçüncü Küvet',d:'m',lv:'Orta',yr:'1915 · İngiltere',sum:'Üç kadın, üç şehir, aynı kaza. Gerçekten kaza mı?',soon:1},
+ {id:'h1',t:'Kayıtsız Adam',d:'h',lv:'Zor',yr:'Gizli',sum:'Adli bilimin sınırlarını zorlayan bir vaka.',soon:1},
+ {id:'h2',t:'Soğuk İz',d:'h',lv:'Zor',yr:'Gizli',sum:'Yıllar sonra çözülen bir sır.',soon:1},
+];
+const FINAL={id:'final',t:'Kanatlı Yılan',d:'f',lv:'Final',yr:'???',sum:'Bütün iplerin birleştiği yer.'};
+
+/* ================= DEDEKTİFLER (geçici hikayeler, Fleryo onaylayınca değişecek) ================= */
+const CH={
+ asli:{name:'Aslı Demir',short:'Aslı',age:34,tag:'Eski adli tıp uzmanı. Detaycı, kimseye kolay güvenmez.',wall:'#33444c',floor:'#241a15',accent:'#8b3a4a',
+  face:{id:'asli',skin:'#e2b48f',hair:'#3a1e14',cloth:'#22323e',female:1,bg:'#2a3a4a',eye:'#4a3020',collar:'#d8d0c4'},
+  item:{l:'Babasının fotoğrafı',t:'Üniformalı bir adam, kucağında on iki yaşında bir kız. Fotoğrafın arkasında babasının el yazısı: "Döneceğim." Dönmedi.'},
+  pet:'Pamuk yatağın ayak ucunda kıvrılmış, seni izliyor.',
+  bio:['Aslı Demir. 34 yaşında.','On iki yaşındayken polis olan babası bir akşam işe gitti ve bir daha eve dönmedi. Üzerinde çalıştığı dava hiç çözülmedi, babası hiç bulunmadı.','Babasının yarım kalan sorusuna cevap bulmak için adli tıp okudu. Yıllarca otopsi masalarında ölülerin anlattıklarını dinledi. Sonra masadan kalkıp sahaya çıkmaya karar verdi.','Annesiyle arası soğuk. Annesi "Babanı geride bırak" diyor, Aslı bırakamıyor. Bekar, evde onu bekleyen tek canlı kedisi Pamuk.','Ayrıntıları kimse kadar iyi görür. İnsanlara güvenmeyi ise hâlâ öğrenemedi.'],
+  night:[{a:'locked',t:'Bir karakol koridoru. Uzun, bitmeyen. Sonunda babasının sırtı görünüyor.'},{a:'locked',t:'"Baba!" Arkasını dönüyor ama yüzü yok. Sadece bir dosya uzatıyor: kapağında kanatlı bir yılan.'},{a:'locked',t:'Aslı ter içinde uyanıyor. Pamuk yanında, tüyleri diken diken.'}]},
+ kemal:{name:'Kemal Arslan',short:'Kemal',age:41,tag:'15 yıllık cinayet masası dedektifi. Bir kez yanıldı, bir daha yanılmak istemiyor.',wall:'#4a3a2c',floor:'#22160f',accent:'#3a5a4a',
+  face:{id:'kemal',skin:'#c99470',hair:'#1c1612',cloth:'#38302a',mous:1,bg:'#3a2a1a',collar:'#b8ab98'},
+  item:{l:'Ela\'nın çizimi',t:'Dokuz yaşındaki kızı Ela\'nın çizimi: ikisi el ele, tepede kocaman bir güneş. Altında "Babam dedektif" yazıyor. Bu hafta sonu onu görecek.'},
+  pet:'Komodinin üstünde yarım kalmış bir kahve ve hiç açılmamış uyku ilacı kutusu.',
+  bio:['Kemal Arslan. 41 yaşında.','On beş yıldır cinayet masasında. Beş yıl önce bütün kanıtlar bir adamı gösteriyordu ve Kemal onu tutuklattı. Adam cezaevinde öldü. Bir yıl sonra gerçek katil ortaya çıktı.','O günden beri geceleri uyuyamıyor. Bir dosyayı kapatmadan önce her şeyi üç kez kontrol ediyor.','Boşanmış. Dokuz yaşındaki kızı Ela\'yı hafta sonları görüyor. Ela onun hâlâ dünyanın en iyi dedektifi olduğunu sanıyor.','Kemal bunun doğru olmasını istiyor.'],
+  night:[{a:'station',t:'Bir cezaevi koridoru. Demir kapılar teker teker kapanıyor.'},{a:'locked',t:'Bir hücrenin içinden o adamın sesi: "Ben yapmadım, Kemal Bey. Siz biliyordunuz."'},{a:'locked',t:'Kemal yatakta doğruluyor. Saat dördü gösteriyor. Uyku yine bitti.'}]}
+};
+const sky=h=>h<6||h>=21?['#060a18','#1a1f3a']:h<8?['#f0a878','#6a5a8a']:h<17?['#9fd0f0','#e8f2f8']:['#e07a4a','#4a2a4a'];
+const isNight=h=>h<6||h>=21;
+function winView(x,y,w,hh,h,k){const [a,b]=sky(h),n=isNight(h),id='wv'+k;return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><clipPath id="c${id}"><rect x="${x}" y="${y}" width="${w}" height="${hh}"/></clipPath></defs><g clip-path="url(#c${id})"><rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="url(#${id})"/>${n?`<circle cx="${x+w*.75}" cy="${y+hh*.22}" r="${hh*.08}" fill="#f4f0d8"/>`:`<circle cx="${x+w*.25}" cy="${y+hh*.28}" r="${hh*.1}" fill="#fff3c0" opacity=".9"/>`}<path d="M${x} ${y+hh} V${y+hh*.62} h${w*.15} v-${hh*.14} h${w*.12} v${hh*.2} h${w*.2} v-${hh*.26} h${w*.14} v${hh*.16} h${w*.2} v-${hh*.1} h${w*.2} V${y+hh}Z" fill="${n?'#0a0a12':'#56586a'}"/>${n?[.1,.24,.38,.52,.66,.8].map(f=>`<rect x="${x+w*f}" y="${y+hh*.78}" width="${w*.03}" height="${hh*.04}" fill="#ffd58a"/>`).join(''):''}${rain(14)}</g><rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="none" stroke="#3a2a1c" stroke-width="16"/><line x1="${x+w/2}" y1="${y}" x2="${x+w/2}" y2="${y+hh}" stroke="#3a2a1c" stroke-width="8"/><line x1="${x}" y1="${y+hh/2}" x2="${x+w}" y2="${y+hh/2}" stroke="#3a2a1c" stroke-width="8"/>`}
+const shade=h=>isNight(h)?'<rect width="1600" height="900" fill="#02030a" opacity=".5"/>':(h<8||h>=18)?'<rect width="1600" height="900" fill="#2a0a0a" opacity=".2"/>':'';
+const lampGlow=h=>(isNight(h)||h>=18||h<8)?'<circle cx="1140" cy="500" r="200" fill="#ffd58a" opacity=".14"/>':'';
+const HOME={
+ bed:(ch,h)=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="${ch.wall}"/><rect y="690" width="1600" height="210" fill="${ch.floor}"/>${winView(600,130,380,320,h,'b')}<path d="M560 120 q-30 220 10 360 h40 V120z M1020 120 q30 220 -10 360 h-40 V120z" fill="${ch.accent}" opacity=".85"/><rect x="70" y="520" width="580" height="200" fill="#3a2418"/><rect x="70" y="420" width="44" height="300" fill="#3a2418"/><rect x="112" y="500" width="530" height="90" rx="10" fill="${ch.accent}"/><rect x="130" y="466" width="150" height="54" rx="20" fill="#efe9e0"/>${ch===CH.asli?'<ellipse cx="560" cy="500" rx="50" ry="26" fill="#f4f0ea"/><circle cx="600" cy="486" r="18" fill="#f4f0ea"/><path d="M590 470 l6 -14 l6 14 M604 470 l6 -14 l6 14" fill="#f4f0ea"/>':''}<rect x="1060" y="560" width="170" height="160" fill="#4a2c1c"/><path d="M1105 560 l20 -96 h40 l20 96z" fill="${ch.accent}" opacity=".9"/>${lampGlow(h)}<rect x="1180" y="506" width="36" height="50" fill="#c9a060"/><rect x="1184" y="510" width="28" height="42" fill="#6a5a4a"/><rect x="1320" y="230" width="210" height="470" fill="#2a1a12" stroke="#4a2c1c" stroke-width="14"/><circle cx="1350" cy="470" r="9" fill="#c9a060"/>${shade(h)}</svg>`,
+ salon:(ch,h)=>`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="${ch.wall}"/><rect y="690" width="1600" height="210" fill="${ch.floor}"/>${winView(160,150,340,300,h,'s')}<rect x="120" y="560" width="480" height="150" rx="24" fill="${ch.accent}"/><rect x="120" y="500" width="480" height="90" rx="24" fill="${ch.accent}" opacity=".8"/><rect x="680" y="600" width="300" height="24" fill="#4a2c1c"/><rect x="700" y="624" width="20" height="90" fill="#3a2418"/><rect x="940" y="624" width="20" height="90" fill="#3a2418"/><rect x="720" y="570" width="120" height="34" fill="#e8dcc4" transform="rotate(-5 780 590)"/><rect x="820" y="576" width="110" height="30" fill="#d9ccb2"/><rect x="1080" y="140" width="280" height="560" fill="#2a1a12" stroke="#5a3a26" stroke-width="20"/><rect x="1110" y="170" width="220" height="230" fill="#22140e"/><rect x="1110" y="420" width="220" height="250" fill="#22140e"/><circle cx="1320" cy="420" r="12" fill="#c9a060"/><rect x="1430" y="300" width="120" height="400" fill="#3a2418"/>${[0,1,2,3].map(i=>`<rect x="1440" y="${320+i*90}" width="100" height="12" fill="#5a3a26"/>`).join('')}${lampGlow(h)}${shade(h)}</svg>`,
+ door:(ch,h)=>{const [a,b]=sky(h),n=isNight(h);return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><clipPath id="dc"><rect x="520" y="90" width="560" height="760"/></clipPath></defs><rect width="1600" height="900" fill="${ch.wall}"/><g clip-path="url(#dc)"><rect x="520" y="90" width="560" height="760" fill="url(#ds)"/><path d="M520 620 L600 520 L700 560 L760 470 L880 540 L960 480 L1080 540 V850 H520Z" fill="${n?'#0c0a12':'#4a4450'}"/><rect x="560" y="560" width="140" height="160" fill="${n?'#140e14':'#5a4e56'}"/><rect x="900" y="540" width="160" height="200" fill="${n?'#140e14':'#5a4e56'}"/>${n?'<rect x="600" y="600" width="30" height="40" fill="#ffd58a"/><rect x="960" y="590" width="30" height="40" fill="#ffd58a"/>':''}<rect x="520" y="760" width="560" height="90" fill="#2a2620"/><line x1="800" y1="760" x2="800" y2="850" stroke="#5a5444" stroke-width="6" stroke-dasharray="20 20"/>${rain(30)}</g><rect x="500" y="70" width="600" height="800" fill="none" stroke="#2a1a12" stroke-width="40"/><path d="M1080 90 L1360 40 V900 L1080 850Z" fill="#2a1a12"/><circle cx="1320" cy="480" r="12" fill="#c9a060"/><rect y="860" width="1600" height="40" fill="${ch.floor}"/>${shade(h)}</svg>`}
+};
+
+/* --- Vaka 1: Kapı Çerçevesindeki İz (Francisca Rojas vakasından uyarlama) --- */
+const P={
+ rosa:{id:'rosa',name:'Rosa Medina',role:'Çocukların annesi, 27',skin:'#d9a982',hair:'#1c120e',cloth:'#3a2a3a',female:1,wrap:1,bg:'#4a2a2a',tear:1},
+ tomas:{id:'tomas',name:'Tomás Varela',role:'Komşu, tutuklu',skin:'#c99472',hair:'#22160f',cloth:'#4a4038',mous:1,bruise:1,bg:'#2a2a3a',collar:'#9a8f80'},
+ ramon:{id:'ramon',name:'Ramón Ortiz',role:'Estancia işçisi',skin:'#b98262',hair:'#120c08',cloth:'#5a3a22',hat:'#2a1c12',bg:'#3a2a1a',collar:'#c9b48a'},
+ ines:{id:'ines',name:'Doña Inés',role:'Yaşlı komşu',skin:'#e0b896',hair:'#cfc8c0',cloth:'#1a1a1a',female:1,shawl:'#2a2030',wrinkle:1,bg:'#2a2436'},
+ ruiz:{id:'ruiz',name:'Komiser Ruiz',role:'Kasaba polis şefi',skin:'#c48a64',hair:'#3a2a1e',cloth:'#1e2a3a',mous:1,bg:'#1a2230',collar:'#c9a060'}
+};
+const CL={
+ iz:{t:'Kanlı başparmak izi',x:'Yatak odası kapısının çerçevesinde, göğüs hizasında, kurumuş kandan bir başparmak izi. Kimse fark etmemiş; komiser kanı "boğuşma izi" diye geçmiş.'},
+ kapi:{t:'Sürgülü kapı',x:'Ön kapı zorlanmamış. Menteşe sağlam, kilit kırık değil. Komiserin tutanağına göre kapı bulunduğunda içeriden sürgülüymüş.'},
+ eksik:{t:'Eksik mutfak bıçağı',x:'Duvardaki bıçak askısında bir boşluk var. Evin en büyük bıçağı yok.'},
+ mektup:{t:'Ramón\'un mektubu',x:'Rosa\'nın çekmecesinde, mendile sarılı: "Rosa, seni seviyorum. Ama iki çocukla seni alamam. Onlar olmasa yarın evlenirdik. — R."'},
+ yara:{t:'Doktor raporu',x:'Rosa\'nın boğazındaki kesik yüzeysel ve düzgün. Tek bir çizgi, hiç tereddüt izi yok. Doktor notu: "Bir saldırgandan çok, kişinin kendi eliyle yapabileceği türden."'},
+ alibi:{t:'Tomás\'ın tanıkları',x:'Pablo, Luis ve Andrés ayrı ayrı ifade verdi: Tomás o gece saat dokuzdan gece yarısına kadar Pablo\'nun evinde kart oynadı, hiç çıkmadı.'},
+ ines:{t:'Inés\'in duyduğu kavga',x:'İki gün önce Tomás, Rosa\'nın kapısında bağırmış: "Pişman olacaksın!" Inés kendi kulaklarıyla duymuş.'},
+ tehdit:{t:'Tomás\'ın itirafı',x:'Tomás, Rosa\'yı tehdit ettiğini kabul etti: "Sinirle söyledim. Ama bir çocuğa el kaldırmam."'},
+ ramonalibi:{t:'Estancia nöbet defteri',x:'Ramón Ortiz o gece 20.00 ile 06.00 arası hayvanların başında nöbetteymiş. Kâhya bütün gece yanındaymış.'},
+ iliski:{t:'Ramón\'un itirafı',x:'Ramón, Rosa\'yla gizlice görüştüğünü ve "çocuklar olmasa evlenirdim" dediğini kabul etti.'},
+ iftira:{t:'Ramón\'un yalanı',x:'Ramón, Tomás\'ı o gece Rosa\'nın evinin yakınında gördüğünü söyledi. Oysa kendisi bütün gece estancia\'daydı. Kendini korumak için iftira attı.'},
+ gormedi:{t:'Inés aslında görmedi',x:'Inés gördüğü adamın yüzünü görmedi. Ay yoktu, yağmur yağıyordu. "Tomás\'tı" demesi bir tahmin.'},
+ zincir:{t:'Kuyu zinciri',x:'Inés: Çığlıklar kesildikten sonra evin arkasındaki kuyunun zinciri şıngırdadı. Hemen ardından Rosa bağırarak ön kapıdan sokağa koştu.'},
+ bicak:{t:'Kuyudaki bıçak',x:'Evin arkasındaki kuyunun dibinden kanlı, büyük bir mutfak bıçağı çıktı. Askıdaki boşluğa tam uyuyor.'},
+ eslesme:{t:'Parmak izi eşleşmesi',x:'Kapı çerçevesindeki kanlı iz, Tomás\'a da Ramón\'a da uymuyor. Rosa Medina\'nın sağ başparmağıyla birebir eşleşiyor.'},
+ amblem:{t:'Mühürlü zarf',x:'Rosa\'nın eşyaları arasında açılmamış bir zarf. Mühründe kanatlı bir yılan var. İçinde para ve tek satır: "Söz verdiğimiz gibi." Kimden geldiği belli değil.'}
+};
+const PLACES={
+ house:{t:'Rosa\'nın evi',d:'Olay yeri. Kapı, mutfak ve yatak odası.',art:'house',hs:[
+   {id:'h0',x:22,y:66,l:'Çocukların yatağı',txt:'Küçük, dağınık bir yatak. Kan lekeleri, devrilmiş bir oyuncak at. Boğuşma izi yok denecek kadar az. Çocuklar uyurken yakalanmış.'},
+   {id:'h2',x:88,y:51,l:'Ön kapının sürgüsü',c:'kapi',txt:'Kapıda hiçbir zorlama izi yok. Rosa "kapıyı kırdı" demişti.'},
+   {id:'h4',x:43,y:62,l:'Çekmece',c:'mektup',lock:'anahtar',lockTxt:'Çekmece kilitli. Anahtarı evde bir yerde olmalı.',txt:'Küçük pirinç anahtar kilide tam oturuyor. Çekmecenin dibinde, mendile sarılı bir mektup.'},
+   {id:'h3',x:52,y:31,l:'Bıçak askısı',c:'eksik',hidden:1,txt:'Askıdaki bıçaklar büyükten küçüğe dizili. En büyüğünün yeri boş.'},
+   {id:'h5',x:12,y:57,l:'Rosa\'nın yastığı',hidden:1,flag:'anahtar',txt:'Yastık kılıfının içine sıkıştırılmış küçük bir pirinç anahtar. Neden saklamış?'},
+   {id:'h1',x:74,y:38,l:'Kapı çerçevesi',c:'iz',hidden:1,day:1,dark:'Kapı çerçevesinde bir şey var gibi ama fenerin ışığı yetmiyor. Gün ışığında tekrar bakmalısın.',txt:'Gün ışığında yatak odası kapısının çerçevesine eğiliyorsun. Göğüs hizasında kurumuş kandan bir leke... hayır, bir iz. Başparmak izi.'}
+ ]},
+ station:{t:'Karakol',d:'Tutanaklar, raporlar ve sorgu odası.',art:'station',hs:[
+   {id:'s1',x:40,y:55,l:'Doktor raporu',c:'yara',txt:'Kasaba doktorunun Rosa için yazdığı rapor masada duruyor.'},
+   {id:'s2',x:56,y:55,l:'Komiserin çekmecesindeki tutanak',c:'alibi',need:'k2',txt:'Komiserin okumaya bile gerek görmediği bir tutanak, çekmecenin dibinde. Üç imza var.'}
+ ],talk:['tomas','rosa','ramon','ruiz']},
+ square:{t:'Meydan',d:'Doña Inés\'in evi ve estancia bürosu.',art:'square',hs:[
+   {id:'q1',x:87,y:60,l:'Estancia bürosu',c:'ramonalibi',open:[8,18],txt:'Estancia kâhyası nöbet defterini açıyor.'}
+ ],talk:['ines']},
+ well:{t:'Arka bahçedeki kuyu',d:'Evin arkasında, sokaktan görünmüyor.',art:'well',need:'zincir',hs:[
+   {id:'w1',x:50,y:60,l:'Kuyunun dibi',c:'bicak',txt:'Kovayı kancayla değiştirip defalarca indiriyorsun. Sonunda kanca bir şeye takılıyor. Kanlı, büyük bir mutfak bıçağı.'}
+ ]},
+ lab:{t:'Parmak izi masası',d:'Yanınızda getirdiğiniz yeni yöntem: izleri karşılaştırmak.',art:'lab',need:'iz',lab:1}
+};
+const TALK={
+ rosa:{intro:'Gözleri kızarmış, boynunda sargı var. "Müfettiş... Tomás\'ı tuttunuz, değil mi? Lütfen onu asın."',ex:'s',q:[
+   {id:'r1',q:'O gece ne oldu?',a:'"Çocukları yatırmıştım. Tomás kapıyı kırıp içeri daldı, elinde bıçak vardı. Önce yavrularıma... sonra bana saldırdı. Boğazımı kesti ve kaçtı. Bayılmışım."',ex:'s'},
+   {id:'r2',q:'Tomás neden böyle bir şey yapsın?',a:'"Benimle evlenmek istedi, reddettim. \'Pişman olacaksın\' dedi! Bütün sokak duydu."',ex:'a'},
+   {id:'r3',q:'Hayatınızda başka biri var mı?',a:'"Hayır! Ben dul bir kadınım, kimsem yok. Bunun ne ilgisi var?" Gözlerini kaçırıyor.',ex:'w',lie:1},
+   {id:'r5',q:'Bıçağa ne oldu?',need:'eksik',a:'"Tomás götürdü herhalde. Ön kapıdan kaçtı, ben bayılmıştım, bilmiyorum."',ex:'w'},
+   {id:'r4',q:'Parmak izinizi alabilir miyiz?',need:'iz',a:'"Benim mi? Ben kurbanım!" Bir an duraksıyor. "...Peki. Ne isterseniz."',ex:'w',flag:'pr_rosa'}
+ ],cf:{
+   kapi:{a:'"Kapı... Belki sonradan ben sürgüledim. Korkudan! Ne yaptığımı bilmiyordum."',ex:'w'},
+   mektup:{a:'"Ramón sadece bir arkadaş! O mektubu kimseye göstermeyin, rica ederim." Sesi titriyor.',ex:'a'},
+   yara:{a:'"Yani yalan mı söylüyorum? Çocuklarım öldü, siz bana bunu mu soruyorsunuz!" Ağlamaya başlıyor.',ex:'s'},
+   bicak:{a:'"Kuyu mu? Tomás atmıştır, kaçarken!" Ama az önce Tomás\'ın ön kapıdan kaçtığını söylemişti. Kuyu evin arkasında.',ex:'w'},
+   eslesme:{a:'Rosa uzun süre hiçbir şey söylemiyor. Elleri titriyor. Sonra fısıldıyor: "Komisere söyleyecek misiniz?"',ex:'w'},
+   amblem:{a:'Zarfı görünce yüzü bembeyaz oluyor. "Onu nereden buldunuz? O... benim değil." İlk kez gerçekten korkmuş görünüyor.',ex:'w'}
+ }},
+ tomas:{intro:'Gözünün altı morarmış, bilekleri kelepçeli. "Yapmadım. Komiser beni dövdü ama yapmadığım şeyi bana söyletemez."',ex:'a',q:[
+   {id:'t1',q:'O gece neredeydin?',a:'"Pablo\'nun evinde kart oynuyorduk. Gece yarısına kadar. Pablo, Luis, Andrés oradaydı. Sorun onlara!"',ex:'a'},
+   {id:'t2',q:'Rosa\'yla aranız nasıldı?',a:'"Ona evlenme teklif ettim, reddetti. O kadar. Haftalardır konuşmadık bile."',ex:'n',lie:1},
+   {id:'t4',q:'Rosa\'nın görüştüğü başka biri var mıydı?',a:'"Ramón Ortiz. Estancia\'da çalışır. Akşamları Rosa\'nın evine gelirdi. Ramón çocukları hiç sevmezdi, herkes bilir."',ex:'n'},
+   {id:'t3',q:'Parmak izini alabilir miyiz?',need:'iz',a:'"Al, ne istiyorsan al. Saklayacak bir şeyim yok."',ex:'n',flag:'pr_tomas'}
+ ],cf:{
+   ines:{a:'Yumruğunu masaya vuruyor. "Tamam! Kavga ettik. \'Pişman olacaksın\' dedim, sinirliydim. Ama bir çocuğa el kaldırmam, yemin ederim!"',ex:'a',c:'tehdit'},
+   alibi:{a:'"Gördünüz mü? Söyledim size! Şimdi şu komisere de söyleyin."',ex:'n'},
+   iftira:{a:'"Ramón mu söyledi bunu? O gece o evin yakınından bile geçmedim! Ramón kendi pisliğini örtüyor."',ex:'a'},
+   eslesme:{a:'Kartı uzun uzun inceliyor. "Rosa mı? Hayır... Hayır, olamaz." Sesi kırılıyor.',ex:'s'}
+ }},
+ ramon:{intro:'Şapkasını elinde çeviriyor, gözü kapıda. "Beni neden çağırdınız? İşim var benim."',ex:'w',q:[
+   {id:'m1',q:'Rosa\'yı nereden tanıyorsun?',a:'"Küçük kasaba, herkes herkesi tanır. Arada selamlaşırız, o kadar."',ex:'n',lie:1},
+   {id:'m2',q:'O gece neredeydin?',a:'"Estancia\'da, gece nöbetindeydim. Kâhyaya sorun."',ex:'n'},
+   {id:'m3',q:'Sence kim yaptı?',a:'"Tomás tabii! Rosa\'nın peşini hiç bırakmazdı. Hatta... o gece onu Rosa\'nın evinin oralarda gördüm, evet."',ex:'a',flag:'ramon_iftira',lie:1},
+   {id:'m4',q:'Parmak izini alabilir miyiz?',need:'iz',a:'"Neden benim? ...Peki, alın."',ex:'w',flag:'pr_ramon'}
+ ],cf:{
+   mektup:{a:'Uzun bir sessizlik. "Peki, evet. Görüşüyorduk. \'Çocukların olmasa evlenirdim\' dedim. Ama bu laf işte! Öyle demek istemedim..."',ex:'s',c:'iliski'},
+   ramonalibi:{need:'ramon_iftira',a:'Yüzü kızarıyor. "Tamam... Tomás\'ı görmedim. Tomás\'ı suçlarsam kimse bana bakmaz diye düşündüm. Korktum."',ex:'w',c:'iftira'},
+   eslesme:{a:'"Rosa\'nın mı?" Şapkası elinden düşüyor. "Ben ona sadece... Tanrım, ne dedim ben ona."',ex:'s'}
+ }},
+ ines:{intro:'Şalına sarılmış, haç çıkarıyor. "Ah, zavallı yavrular! Size söyleyeyim kim yaptı: Tomás!"',ex:'a',q:[
+   {id:'i1',q:'O gece ne gördünüz?',a:'"Uzun boylu bir adam gördüm, karanlıkta Rosa\'nın evine doğru gidiyordu. Tomás\'tı, eminim!"',ex:'a',lie:1},
+   {id:'i2',q:'Tomás ile Rosa arasında ne oldu?',a:'"İki gün önce kapının önünde bağrıştılar. Tomás \'Pişman olacaksın!\' diye bağırdı. Kendi kulaklarımla duydum."',ex:'n',c:'ines'},
+   {id:'i3',q:'Adamın yüzünü gördünüz mü?',a:'"Yüzünü mü... Yok, o gece ay yoktu, yağmur da yağıyordu. Ama kim olacak, Tomás tabii!"',ex:'w',c:'gormedi'},
+   {id:'i4',q:'Çığlıklardan sonra başka bir ses duydunuz mu?',need:'gormedi',a:'"Şimdi düşünüyorum da... Çığlıklar kesildi. Sonra evin arkasındaki kuyunun zinciri şıngırdadı. Bu saatte kim su çeker diye şaşırdım. Hemen ardından Rosa bağırarak sokağa koştu."',ex:'w',c:'zincir'}
+ ],cf:{
+   alibi:{a:'"Kart mı oynuyormuş? O Pablo da onun gibi bir serseri, yalan söylüyordur!" Ama sesi eskisi kadar emin değil.',ex:'a'},
+   eslesme:{a:'"Rosa mı? Hayır... Ben onu kızım gibi bilirdim." Haç çıkarıp oturuyor.',ex:'s'}
+ }},
+ ruiz:{intro:'Masasında puro tüttürüyor. "La Plata\'dan bilim mi getirdiniz? Burada bilime gerek yok. Katil hücrede. Bir gece daha verin, itiraf eder."',ex:'a',q:[
+   {id:'k1',q:'Neden Tomás?',a:'"Anne onu gösterdi. Bir anne, çocuklarının katili hakkında yalan söyler mi?"',ex:'n'},
+   {id:'k2',flag:'k2',q:'Olay yerini kim inceledi?',a:'"Ben baktım. Kan, kırık eşya, ne olacak? Bir de şu tanık tutanağı var, ama okumadım. Arkadaşları tabii ki onu kollar."',ex:'n'},
+   {id:'k3',q:'Tomás\'a ne yaptınız?',a:'"Biraz sıkıştırdık. Konuşmuyor. İnatçı."',ex:'a'}
+ ],cf:{
+   alibi:{a:'"Üç arkadaşı mı? Üçü de yalan söylüyordur!"',ex:'a'},
+   eslesme:{a:'"Parmak izi mi? Bu bilim değil, büyücülük!" Puroyu söndürüyor. "...Ama annenin izi, kapıda, kanla mı? Hmm."',ex:'w'},
+   yara:{a:'"Doktor da ne bilir? Kadın boğazından kesilmiş, daha ne olsun."',ex:'a'}
+ }}
+};
+const ACCUSE=[
+ {q:'Katil kim?',o:[['tomas','Tomás Varela'],['ramon','Ramón Ortiz'],['rosa','Rosa Medina'],['ines','Doña Inés']],ok:['rosa'],
+  no:{tomas:'Komiser sırıtıyor: "Ben de öyle diyordum!" Ama Tomás\'ın üç tanığı var. Bir şey uymuyor.',ramon:'Ramón bütün gece estancia\'daymış. Kâhya yeminle doğruluyor.',ines:'Yaşlı bir komşu mu? Komiser kahkahayı basıyor.'}},
+ {q:'Neden yaptı?',o:[['kiskanc','Reddedilmenin kıskançlığı'],['ask','Ramón\'la evlenebilmek için'],['para','Para ve miras'],['delilik','Bir anlık delilik']],ok:['ask'],
+  no:{kiskanc:'Bu Tomás\'ın sebebi olurdu, katilinki değil.',para:'Evde ne para var ne miras.',delilik:'Kapıyı sürgülemek, bıçağı kuyuya atmak, bir iftira kurmak... Bu planlı.'}},
+ {q:'Onu olay yerine kesin bağlayan kanıt hangisi?',ev:1,o:[['eslesme','Parmak izi eşleşmesi'],['bicak','Kuyudaki bıçak'],['mektup','Ramón\'un mektubu'],['ines','Inés\'in duyduğu kavga']],ok:['eslesme'],
+  no:{bicak:'Bıçak evin kendi bıçağı. Kimin kullandığını tek başına göstermez.',mektup:'Mektup bir sebep gösterir ama olay yerine bağlamaz.',ines:'Bu Tomás\'la ilgili, katille değil.'}},
+ {q:'Katilin anlattığı hikayeyi hangi kanıt çürütüyor?',ev:1,o:[['kapi','Sürgülü kapı'],['yara','Doktor raporu'],['alibi','Tomás\'ın tanıkları'],['tehdit','Tomás\'ın itirafı']],ok:['kapi','yara','alibi'],
+  no:{tehdit:'Tomás\'ın tehdidi onun aleyhine. Hikayeyi çürütmez, güçlendirir.'}}
+];
+const CINE={
+ intro:[
+  {a:'town',t:'Arjantin kıyısında küçük bir kasaba. Haziran, 1892. Yağmur üç gündür dinmiyor.'},
+  {a:'house',t:'Gece yarısına doğru bir kadın çığlıklar içinde sokağa fırladı. Rosa Medina. Boğazında bir kesik, ellerinde kan.'},
+  {a:'house',t:'Evde iki küçük çocuğu yatıyordu. İkisi de artık nefes almıyordu.'},
+  {a:'station',t:'Rosa tek bir isim verdi: komşusu Tomás Varela. Komiser Ruiz onu o gece tutukladı ve "itiraf edene kadar" sorguya aldı.'},
+  {a:'lab',t:'Başkentten iki müfettiş gönderildi. Yanlarında kimsenin inanmadığı yeni bir yöntem vardı: parmak izleri.'},
+  {a:'town',t:'Dosya artık Aslı ve Kemal\'de. Herkes bir şey saklıyor. Gerçeği bulun.'}
+ ],
+ well:[{a:'well',t:'Kova karanlığa iniyor. Zincir yağmurda şıngırdıyor, tıpkı Inés\'in anlattığı gibi.'},{a:'well',t:'Kanca bir şeye takılıyor. Yukarı çektiğinde, fenerin ışığında çelik parlıyor.'}],
+ match:[{a:'print',t:'Büyüteç izin üzerinde yavaşça kayıyor. Sarmallar, çatallar, kesik bir çizgi...'},{a:'print',t:'Tomás\'ınki değil. Ramón\'unki değil. Kapıdaki kan, annenin parmağından.'}],
+ solved:[
+  {a:'reveal',t:'Rosa\'yı karakola getirdiğinizde ona kanlı izi ve kendi parmak izini yan yana gösteriyorsunuz.'},
+  {a:'reveal',t:'Uzun bir sessizlik. Sonra Rosa konuşuyor: "Ramón beni çocuklarla istemiyordu."'},
+  {a:'house',t:'O gece çocukları kendisi öldürmüş. Bıçağı arka bahçedeki kuyuya atmış, kendi boğazını hafifçe çizmiş, kapıyı sürgüleyip suçu reddettiği adama yıkmış.'},
+  {a:'station',t:'Tomás Varela serbest bırakılıyor. Komiser Ruiz ilk kez susuyor.'},
+  {a:'locked',t:'Ama Rosa\'nın eşyaları arasında açılmamış bir zarf var. Mühründe kanatlı bir yılan. Bu vaka belki bitti. Hikaye bitmedi.'}
+ ],
+ fail:[{a:'station',t:'Üç yanlış suçlamadan sonra Komiser Ruiz dosyayı kendisi kapatıyor.'},{a:'locked',t:'Tomás Varela mahkum edildi. Gerçek katil serbest. Vakayı baştan açıp yeniden deneyebilirsiniz.'}]
+};
+const REAL=`<div class="real"><h3>Gerçek vaka</h3><p>Bu vaka, 1892'de Arjantin'in Necochea kasabasında yaşanan <b>Francisca Rojas</b> vakasından uyarlandı. Rojas iki çocuğunu öldürüp suçu komşusu Pedro Velázquez'e yıktı. Velázquez sert bir sorguya rağmen itiraf etmedi ve bir mazereti vardı. Rojas'ın sevgilisinin çocukları istemediği söyleniyordu ve boğazındaki yara yüzeyseldi.</p><p>Müfettiş Eduardo Álvarez kapı çerçevesinde kanlı bir başparmak izi buldu. İz, Juan Vucetich'in yeni sistemiyle Rojas'ın parmağına eşleşti ve Rojas itiraf etti. Bu, parmak iziyle çözülen ilk cinayet olarak bilinir.</p><p class="mut small">Oyunda kişi adları değiştirildi. Kuyu, mektup, Inés ve Ramón'un iftirası gibi bazı ayrıntılar oyun için eklendi. Mühürlü zarf tamamen kurgudur.</p></div>`;
+
+/* ================= durum ================= */
+let device=ls.get('dz_device',null);
+let nick=ls.get('dz_nick','');
+let S=null;          // açık save
+let view='menu';     // menu, device, controls, new, join, saves, cases, game
+let db=null,user=null,uid=null,roomCap=null,curRoom=null,unsub=null,peers=[];
+let talkLine=null;   // yerel seçili cevap
+let loc='home',homeRoom='bed',homeMsg=null,showBio=false,pendingCase=null;
+const ME=()=>uid||PID;
+const myChar=()=>S&&S.chars?S.chars[ME()]:null;
+const hourOf=()=>S&&S.cs?Math.floor(S.cs.time/60)%24:12;
+const clock=()=>{if(!S||!S.cs)return '';const t=S.cs.time;return `Gün ${S.cs.day} · ${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
+const tintFor=h=>isNight(h)?'rgba(4,6,20,.55)':(h<8||h>=18)?'rgba(60,20,10,.25)':'transparent';
+const TIRED=23*60;
+function spend(m){const c=S.cs;if(c.time>=TIRED){tiredBox();return false}c.time+=m;return true}
+function tiredBox(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box col"><h3>Çok yoruldun</h3><p>Saat geç oldu. Gözlerin kapanıyor, hiçbir şeye odaklanamıyorsun. Eve dönüp uyumalısın.</p><div class="row"><button class="pri" id="tg">Eve dön</button><button id="tn">Kapat</button></div></div>`;document.body.appendChild(m);m.querySelector('#tg').onclick=()=>{m.remove();goHome()};m.querySelector('#tn').onclick=()=>m.remove()}
+function goHome(){loc='home';homeRoom='bed';homeMsg=null;if(S&&S.cs){S.cs.place=null;S.cs.talk=null}render();sendPresence()}
+
+function detect(){
+  const mm=q=>window.matchMedia&&matchMedia(q).matches;
+  const coarse=mm('(pointer:coarse)'),fine=mm('(pointer:fine)'),hover=mm('(hover:hover)');
+  const ua=/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent||'');
+  if(coarse&&!fine&&!hover&&ua)return 'mobil';
+  if(fine&&hover&&!coarse&&!ua)return 'pc';
+  return null;
+}
+function applyDevice(){document.body.classList.toggle('mobil',device==='mobil');document.body.classList.toggle('pc',device==='pc')}
+
+/* ================= kayıt & senkron ================= */
+function blankCase(id){return {id,day:1,time:480,scene:'intro',place:null,talk:null,clues:[],seen:{},asked:{},flags:{},strikes:0,acc:{},newc:[]}}
+function makeSave(name){return {v:1,code:newCode(),name:name||'Yeni dosya',owner:uid||PID,created:Date.now(),updated:Date.now(),by:CID,solved:[],cs:null,log:[]}}
+let writing=false,again=false;
+async function push(){
+  if(!db||!S)return; if(writing){again=true;return} writing=true;
+  try{await timeout(db.doc('rooms/'+S.code).set(clone(S)),12000)}catch(e){toast('Bulut kaydı başarısız, bu cihazda saklandı.')}
+  writing=false; if(again){again=false;push()}
+}
+function commit(){if(!S)return;S.updated=Date.now();S.by=CID;ls.set('dz_save_'+S.code,S);touchRecent();push();render()}
+function subscribe(){
+  try{unsub&&unsub()}catch(e){} unsub=null; if(!db||!S)return;
+  const code=S.code;
+  try{unsub=db.doc('rooms/'+code).onSnapshot(snap=>{
+    if(!snap||!snap.exists||!S||S.code!==code)return;
+    const d=snap.data(); if(!d||typeof d!=='object')return;
+    if(d.by===CID)return;
+    if((d.updated||0)>=(S.updated||0)){S=clone(d);ls.set('dz_save_'+code,S);render()}
+  },()=>{})}catch(e){}
+}
+async function joinLive(){
+  try{
+    roomCap=roomCap||await window.claude?.use?.('room'); if(!roomCap||!S)return;
+    try{curRoom&&await curRoom.leave()}catch(e){}
+    curRoom=await roomCap.join('dz-'+S.code.toLowerCase());
+    sendPresence();
+    curRoom.onPeers(ch=>{peers=ch.peers||[];renderPeers()},()=>{});
+  }catch(e){}
+}
+function sendPresence(){try{curRoom&&curRoom.presence({nick:(nick||'Dedektif').slice(0,24),where:where()})}catch(e){}}
+function where(){if(!S||!S.cs)return 'dosyalar';if(view==='game'&&loc==='home')return 'evde';const c=S.cs;if(c.talk)return P[c.talk]?.name||'sorgu';if(c.place)return PLACES[c.place]?.t||'';return c.scene==='accuse'?'suçlama':'harita'}
+function renderPeers(){const el=$('#peers');if(!el)return;el.innerHTML=(peers||[]).filter(p=>p.kind==='viewer').map(p=>{const pr=p.presence||{};return `<span class="peer">${esc(pr.nick||'Dedektif')}${p.sameTab?' (sen)':''}${pr.where?' · '+esc(pr.where):''}</span>`}).join('')}
+
+/* son oynananlar */
+function addRecent(code,name,kind,from){
+  const r=ls.get('dz_recent',[]).filter(x=>x.code!==code);const e={code,name,kind,from:from||'',at:Date.now()};r.unshift(e);ls.set('dz_recent',r.slice(0,30));
+  if(db&&uid){try{db.doc('data/users/'+uid+'/'+code).set(e).catch(()=>{})}catch(e2){}}
+}
+function touchRecent(){if(!S)return;const r=ls.get('dz_recent',[]);const e=r.find(x=>x.code===S.code);if(e){e.at=Date.now();e.name=S.name;ls.set('dz_recent',r)}}
+async function loadRecents(){
+  let r=ls.get('dz_recent',[]);
+  if(db&&uid){try{const q=await timeout(db.collection('data/users/'+uid).get(),8000);(q.docs||[]).forEach(s=>{const d=s.data();if(d&&d.code&&!r.find(x=>x.code===d.code))r.push(d)})}catch(e){}}
+  return r.sort((a,b)=>(b.at||0)-(a.at||0));
+}
+async function fetchRoom(code){
+  if(db){try{const s=await timeout(db.doc('rooms/'+code).get(),10000);if(s&&s.exists)return clone(s.data())}catch(e){}}
+  return ls.get('dz_save_'+code,null);
+}
+function openSave(d,kind,from){
+  S=d;ls.set('dz_save_'+S.code,S);addRecent(S.code,S.name,kind,from);subscribe();joinLive();go('cases');
+}
+
+/* ================= navigasyon ================= */
+function go(v){view=v;talkLine=null;render();window.scrollTo(0,0);sendPresence()}
+function hotSnap(){try{window.claude?.hot?.snapshot?.(()=>({code:S?S.code:null,view,loc,homeRoom}))}catch(e){}}
+
+/* ================= ekranlar ================= */
+function render(){
+  document.body.classList.toggle('ingame',view==='game');
+  const a=$('#app');
+  if(!device&&view!=='device'){view='device'}
+  a.innerHTML=(SCREENS[view]||SCREENS.menu)();
+  bind[view]&&bind[view]();
+  renderPeers();
+  if($('#nb').classList.contains('on'))renderNb();
+}
+const top=(title,back)=>`<div class="topbar"><button class="ghost" data-go="${back||'menu'}">← Geri</button><span class="t">${esc(title)}</span>${S&&view!=='menu'?`<span class="mut small">Oda kodu</span><span class="code">${esc(S.code)}</span>`:''}<span class="peers" id="peers"></span></div>`;
+const SCREENS={
+device:()=>`<div class="wrap"><h1>Kayıp İzler</h1><h2>Nereden oynuyorsun?</h2><p class="mut">Cihazını otomatik anlayamadık. Seç, kontroller ona göre ayarlansın. Sonradan Ayarlar'dan değiştirebilirsin.</p>
+<div class="dev"><button data-dev="pc"><svg width="90" height="70" viewBox="0 0 90 70"><rect x="6" y="4" width="78" height="48" rx="4" fill="none" stroke="#5fd4c8" stroke-width="4"/><rect x="28" y="56" width="34" height="8" fill="#5fd4c8"/></svg>Bilgisayar</button>
+<button data-dev="mobil"><svg width="90" height="70" viewBox="0 0 90 70"><rect x="28" y="2" width="34" height="66" rx="6" fill="none" stroke="#5fd4c8" stroke-width="4"/><circle cx="45" cy="60" r="3" fill="#5fd4c8"/></svg>Mobil / Tablet</button></div></div>`,
+menu:()=>`<section class="hero">${ART.town()}<div class="in"><h1>Kayıp İzler</h1><p>Gerçek, çözülmüş cinayet vakalarından uyarlanmış bir dedektiflik oyunu. Tek başına ya da bir ortakla, aynı anda.</p>
+<div class="menu"><button class="pri" data-go="new">Yeni oyun</button><button data-go="join">Odaya katıl</button><button data-go="saves">Son oynanan saveler</button><button data-go="controls">Kontroller</button><button data-go="settings">Ayarlar</button></div></div></section>
+<div class="wrap"><p class="mut small">${db?'Bulut kaydı açık. Oda kodunu paylaşarak birlikte oynayabilirsiniz.':'Bulut kaydına bağlanılıyor… Bağlanamazsa oyun bu cihazda kaydedilir.'} Cihaz: ${device==='pc'?'Bilgisayar':'Mobil'}.</p></div>`,
+settings:()=>`${top('Ayarlar')}<div class="wrap col" style="max-width:560px"><label>Dedektif adın<input id="nickIn" maxlength="24" value="${esc(nick)}" placeholder="Örn. Müfettiş Kaya"></label>
+<div><p>Cihaz: <b>${device==='pc'?'Bilgisayar':'Mobil / Tablet'}</b></p><div class="row"><button data-dev="pc">Bilgisayar</button><button data-dev="mobil">Mobil / Tablet</button></div></div></div>`,
+controls:()=>`${top('Kontroller')}<div class="wrap"><div class="ctlgrid">
+<div class="card"><h3>Bilgisayar</h3><table><tbody>
+<tr><td>Fare tıklaması</td><td>İncele, konuş, seç</td></tr><tr><td><span class="kbd">1</span>–<span class="kbd">9</span></td><td>Soru ya da seçenek seç</td></tr>
+<tr><td><span class="kbd">Boşluk</span> / <span class="kbd">Enter</span></td><td>Sinematikte ilerle</td></tr><tr><td><span class="kbd">N</span></td><td>Defteri aç / kapat</td></tr>
+<tr><td><span class="kbd">K</span></td><td>Kanıt göster</td></tr><tr><td><span class="kbd">Esc</span></td><td>Geri / kapat</td></tr></tbody></table></div>
+<div class="card"><h3>Mobil / Tablet</h3><table><tbody>
+<tr><td>Dokun</td><td>İncele, konuş, seç</td></tr><tr><td>Turkuaz halkalar</td><td>Olay yerinde incelenecek noktalar</td></tr>
+<tr><td>Sinematikte ekrana dokun</td><td>İlerle</td></tr><tr><td>Sağ alttaki "Defter"</td><td>Bulduğun ipuçları</td></tr>
+<tr><td>"Kanıt göster"</td><td>Sorguda yalanı kanıtla çürüt</td></tr><tr><td>Sağ alttaki "Menü"</td><td>Haritaya / dosyalara dön</td></tr></tbody></table></div>
+<div class="card"><h3>Birlikte oynama</h3><p>Yeni oyun açınca bir <b>oda kodu</b> verilir. Ortağın "Odaya katıl"dan bu kodu girer. İkiniz de aynı sahneyi görürsünüz, ikiniz de tıklayabilirsiniz. Biri ipucu bulunca diğerinin defterine de düşer.</p><p class="mut small">Ortağının bu sayfayı açabilmesi ve kayıt yapabilmesi için sayfayı onunla Paylaş menüsünden düzenleme izniyle paylaşman gerekir.</p></div>
+</div></div>`,
+new:()=>`${top('Yeni oyun')}<div class="wrap col" style="max-width:560px"><label>Dosya adı<input id="nameIn" maxlength="40" placeholder="Örn. Kaya & Demir Dedektiflik"></label><label>Dedektif adın<input id="nickIn" maxlength="24" value="${esc(nick)}" placeholder="Örn. Müfettiş Kaya"></label><button class="pri" id="mk">Dosyayı oluştur</button><p class="mut small">Oluşturunca sana bir oda kodu verilir. Tek başına da oynayabilirsin.</p></div>`,
+join:()=>`${top('Odaya katıl')}<div class="wrap col" style="max-width:560px"><label>Oda kodu<input id="codeIn" maxlength="6" autocapitalize="characters" placeholder="ABC123" style="font-family:'Special Elite',monospace;letter-spacing:.2em;font-size:22px"></label><label>Dedektif adın<input id="nickIn" maxlength="24" value="${esc(nick)}" placeholder="Örn. Müfettiş Demir"></label><button class="pri" id="jn">Katıl</button><p class="mut small">Katıldığın oda "Son oynanan saveler" listesinde "Katıldığın oda save'i" olarak görünür. İstersen kopyasını kendine alabilirsin.</p></div>`,
+saves:()=>`${top('Son oynanan saveler')}<div class="wrap"><div id="recList" class="grid"><p class="mut">Yükleniyor…</p></div></div>`,
+cases:()=>{
+  const solved=S.solved||[];const all=CASES.every(c=>solved.includes(c.id));const mine=(S.owner===(uid||PID));
+  const card=c=>{const done=solved.includes(c.id),act=S.cs&&S.cs.id===c.id;return `<div class="card col"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span>${done?'<span class="tag f">Çözüldü</span>':''}</div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p>${c.soon?'<button disabled>Yakında</button>':`<div class="row"><button class="pri" data-case="${c.id}">${act?'Devam et':done?'Tekrar oyna':'Vakayı aç'}</button>${act?`<button class="ghost" data-restart="${c.id}">Baştan başla</button>`:''}</div>`}</div>`};
+  return `${top(S.name,'menu')}<div class="wrap"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Vaka dosyaları</h2><p class="mut small">${solved.length}/6 vaka çözüldü${mine?'':' · Katıldığın oda'}</p></div><div class="row">${mine?'':'<button id="copySave">Save\'i kendime al</button>'}<button id="chgChar">${myChar()?'Dedektif: '+esc(CH[myChar()].short):'Dedektif seç'}</button><button id="copyCode">Kodu kopyala</button></div></div>
+  ${all?'<div class="card" style="border-color:#22605a"><h3>Tamamı çözüldü</h3><p class="mut">Bütün vakaları kapattınız. Ya da öyle sanıyorsunuz...</p></div>':''}
+  <div class="grid" style="margin-top:12px">${CASES.map(card).join('')}${all?card(Object.assign({},FINAL,{soon:1})):''}</div></div>`},
+game:()=>gameScreen(),
+char:()=>{const taken=Object.entries(S.chars||{}).filter(([k])=>k!==ME()).map(([,v])=>v);
+  return `${top('Dedektifini seç','cases')}<div class="wrap"><p class="mut">Hangi dedektifi oynayacaksın? Birlikte oynuyorsanız her biriniz farklı birini seçer.</p><div class="chars">${Object.entries(CH).map(([k,c])=>`<div class="card col"><div class="face">${face(c.face,'n')}<div class="fp"></div><div class="plate"><b>${esc(c.name)}</b><span class="small mut">${c.age} yaşında</span></div></div><p>${esc(c.tag)}</p>${taken.includes(k)?'<button disabled>Ortağın bu dedektifi seçti</button>':`<button class="pri" data-char="${k}">${esc(c.short)} olarak oyna</button>`}</div>`).join('')}</div></div>`}
+};
+const bind={
+device(){document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();go('menu')})},
+settings(){const i=$('#nickIn');i.oninput=()=>{nick=i.value.trim();ls.set('dz_nick',nick);sendPresence()};document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();render();toast('Cihaz değiştirildi')})},
+new(){$('#mk').onclick=()=>{nick=$('#nickIn').value.trim()||'Dedektif';ls.set('dz_nick',nick);const s=makeSave($('#nameIn').value.trim());openSave(s,'own');push();toast('Oda kodun: '+s.code)}},
+join(){const ci=$('#codeIn');ci.oninput=()=>{ci.value=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};const f=async()=>{nick=$('#nickIn').value.trim()||'Dedektif';ls.set('dz_nick',nick);const code=ci.value.trim();if(code.length<6)return toast('Kod 6 karakter olmalı');$('#jn').disabled=true;$('#jn').textContent='Aranıyor…';const d=await fetchRoom(code);if(!d){toast('Bu kodla bir oda bulunamadı');$('#jn').disabled=false;$('#jn').textContent='Katıl';return}openSave(d,d.owner===(uid||PID)?'own':'joined')};$('#jn').onclick=f;ci.onkeydown=e=>{if(e.key==='Enter')f()}},
+async saves(){const r=await loadRecents();const el=$('#recList');if(!el)return;if(!r.length){el.innerHTML='<p class="mut">Henüz bir save yok. Yeni oyun aç ya da bir odaya katıl.</p>';return}
+  const lab={own:'Senin save\'in',joined:'Katıldığın oda save\'i',copied:'Kopyaladığın save'};
+  el.innerHTML=r.map(x=>`<div class="card col"><span class="tag ${x.kind==='joined'?'m':x.kind==='copied'?'f':'e'}">${esc(lab[x.kind]||'Save')}</span><h3>${x.kind==='joined'?'Katıldığın oda save\'i: ':''}${esc(x.name||'Dosya')}</h3><p class="mut small">Kod <span class="code" style="font-size:15px">${esc(x.code)}</span>${x.from?' · '+esc(x.from)+' odasından':''}<br>${new Date(x.at||Date.now()).toLocaleString('tr-TR')}</p><button class="pri" data-open="${esc(x.code)}" data-kind="${esc(x.kind)}">Aç</button></div>`).join('');
+  el.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Açılıyor…';const d=await fetchRoom(b.dataset.open);if(!d){toast('Save bulunamadı');b.disabled=false;b.textContent='Aç';return}openSave(d,b.dataset.kind)})},
+cases(){
+  document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>enterCase(b.dataset.case));
+  document.querySelectorAll('[data-restart]').forEach(b=>b.onclick=()=>{confirmBox('Vakayı baştan başlatmak istiyor musun? Bulunan ipuçları silinir, ortağın için de.',()=>{S.cs=blankCase(b.dataset.restart);commit();enterCase(b.dataset.restart)})});
+  const ch=$('#chgChar');ch&&(ch.onclick=()=>go('char'));
+  const cc=$('#copyCode');cc&&(cc.onclick=()=>{navigator.clipboard?.writeText(S.code).then(()=>toast('Kod kopyalandı: '+S.code),()=>toast('Kod: '+S.code))});
+  const cp=$('#copySave');cp&&(cp.onclick=()=>{const n=clone(S);const from=S.code;n.code=newCode();n.owner=uid||PID;n.name=S.name+' (kopya)';n.copiedFrom=from;n.created=Date.now();S=n;ls.set('dz_save_'+S.code,S);addRecent(S.code,S.name,'copied',from);subscribe();joinLive();push();render();toast('Save sana kopyalandı. Yeni kod: '+S.code)});
+},
+game(){bindGame()},
+char(){document.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{S.chars=S.chars||{};S.chars[ME()]=b.dataset.char;commit();if(pendingCase){const id=pendingCase;pendingCase=null;enterCase(id)}else go('cases')})}
+};
+function enterCase(id){
+  if(!myChar()){pendingCase=id;go('char');return}
+  if(!S.cs||S.cs.id!==id){S.cs=blankCase(id);commit()}
+  loc='home';homeRoom='bed';homeMsg=null;showBio=!ls.get('dz_bio_'+S.code+'_'+myChar(),false);go('game');
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const t=g.dataset.go;if(t==='menu'&&view==='cases'){leaveSave()}go(t)}});
+function leaveSave(){try{unsub&&unsub()}catch(e){}unsub=null;try{curRoom&&curRoom.leave()}catch(e){}curRoom=null;peers=[];S=null}
+
+/* ================= oyun ekranı ================= */
+const has=c=>S.cs.clues.includes(c);
+const flag=f=>!!S.cs.flags[f];
+function addClue(id){if(!id||has(id))return;S.cs.clues.push(id);S.cs.newc=(S.cs.newc||[]).concat(id);toast('Yeni ipucu: '+CL[id].t)}
+function gameScreen(){
+  const c=S.cs;if(!c)return SCREENS.cases();
+  const strikes=`<span class="strikes" title="Yanlış suçlama hakkı">${[0,1,2].map(i=>`<i class="${i<c.strikes?'x':''}"></i>`).join('')}</span>`;
+  if(loc==='home')return homeView();
+  const head=`<div class="topbar"><button class="ghost" id="gBack">← ${c.place||c.talk||c.scene==='accuse'?'Harita':'Dosyalar'}</button><span class="t">${esc(CASES.find(x=>x.id===c.id).t)}</span><span class="clock">${clock()}</span>${strikes}<button class="ghost pconly" id="gNb">Defter (N)</button><span class="code" style="font-size:16px">${esc(S.code)}</span><span class="peers" id="peers"></span></div>`;
+  let body='';
+  if(c.scene==='solved')body=`<div class="card col"><h2>Vaka çözüldü</h2><p>Rosa Medina itiraf etti. Tomás Varela serbest.</p>${REAL}<div class="row"><button class="pri" id="toCases">Vaka dosyalarına dön</button><button id="replayEnd">Final sahnesini tekrar izle</button></div></div>`;
+  else if(c.scene==='failed')body=`<div class="card col"><h2>Vaka kapandı</h2><p>Yanlış kişi mahkum edildi. Baştan deneyebilirsiniz.</p><div class="row"><button class="pri" id="retry">Vakayı baştan aç</button><button data-go="cases">Dosyalar</button></div></div>`;
+  else if(c.talk)body=talkView(c.talk);
+  else if(c.place)body=placeView(c.place);
+  else if(c.scene==='accuse')body=accuseView();
+  else body=hubView();
+  return head+`<div class="wrap">${body}</div>`;
+}
+function hubView(){
+  const c=S.cs;const pl=Object.entries(PLACES);
+  const pos={house:[22,58],station:[62,40],square:[80,70],well:[14,82],lab:[44,28]};
+  const can=k=>!PLACES[k].need||has(PLACES[k].need);
+  const ready=has('iz');
+  const late=c.time>=TIRED;
+  return `${late?'<div class="say" style="border-color:var(--red);margin-bottom:12px">Saat çok geç. Yorgunluktan hiçbir şey yapamıyorsun. Eve dönüp uyumalısın.</div>':''}<div class="stage">${ART.town()}<div class="tint" style="background:${tintFor(hourOf())}"></div>${pl.map(([k,p],i)=>can(k)?`<button class="hot" style="left:${pos[k][0]}%;top:${pos[k][1]}%" data-place="${k}" aria-label="${esc(p.t)}">${i+1}</button>`:'').join('')}</div>
+  <div class="list">${pl.map(([k,p],i)=>`<button data-place="${k}" ${can(k)?'':'disabled'}><span class="n">${i+1}</span><span><b>${esc(p.t)}</b><br><span class="mut small">${can(k)?esc(p.d):'Henüz bilinmiyor'}</span></span></button>`).join('')}
+  <button id="goHome"><span class="n">⌂</span><span><b>Eve dön</b><br><span class="mut small">${hourOf()>=20||hourOf()<6?'Dinlen, uyu. Yarın yeni bir gün.':'Evine dön. Uyumak için akşamı bekle.'}</span></span></button>
+  <button id="goAcc" class="${ready?'pri':''}" ${ready&&c.clues.length>=5?'':'disabled'}><span class="n">!</span><span><b>Komisere raporu sun</b><br><span class="small">${ready&&c.clues.length>=5?'Katili, sebebini ve kanıtı söyle.':'Daha fazla ipucu gerekiyor.'}</span></span></button></div>`;
+}
+function placeView(k){
+  const p=PLACES[k],c=S.cs;
+  if(p.lab)return labView();
+  const vis=h=>(!h.hidden||c.seen['rv_'+h.id])&&(!h.need||has(h.need)||flag(h.need));
+  const hs=(p.hs||[]).filter(vis);
+  const hiddenLeft=(p.hs||[]).some(h=>h.hidden&&!c.seen['rv_'+h.id]);
+  const talks=(p.talk||[]);
+  const last=c.seen._last&&hs.find(h=>h.id===c.seen._last);
+  return `<h2>${esc(p.t)}</h2><div class="stage">${ART[p.art]()}<div class="tint" style="background:${tintFor(hourOf())}"></div>${hs.map((h,i)=>`<button class="hot ${c.seen[h.id]?'done':''}" style="left:${h.x}%;top:${h.y}%" data-hs="${h.id}" aria-label="${esc(h.l)}">${i+1}</button>`).join('')}</div>
+  ${c.seen._msg?`<div class="say" style="margin-top:12px">${esc(c.seen._msg)}</div>`:last?`<div class="say" style="margin-top:12px"><div class="who">${esc(last.l)}</div>${esc(last.txt)}${last.c?`<div class="clue" style="margin-top:10px"><b>${esc(CL[last.c].t)}</b>${esc(CL[last.c].x)}</div>`:''}</div>`:''}
+  <div class="list qs">${hs.map((h,i)=>`<button data-hs="${h.id}" class="${c.seen[h.id]?'done':''}"><span class="n">${i+1}</span>${esc(h.l)}${c.seen[h.id]?' <span class="mut small">· incelendi</span>':''}</button>`).join('')}
+  ${(p.hs||[]).some(h=>h.hidden)?`<button id="search" ${hiddenLeft?'':'disabled'}><span class="n">?</span><span><b>Etrafı dikkatlice ara</b><br><span class="mut small">${hiddenLeft?'30 dakika sürer. Gözden kaçan bir şey olabilir.':'Burada aranacak başka yer kalmadı.'}</span></span></button>`:''}
+  ${talks.map((t,i)=>`<button data-talk="${t}"><span class="n">${hs.length+i+1}</span><span><b>Sorgula: ${esc(P[t].name)}</b><br><span class="mut small">${esc(P[t].role)}</span></span></button>`).join('')}</div>`;
+}
+function labView(){
+  const c=S.cs;const sus=[['tomas','pr_tomas'],['ramon','pr_ramon'],['rosa','pr_rosa']];
+  const res=c.seen._lab;
+  return `<h2>Parmak izi masası</h2><div class="stage">${ART.lab()}</div><p class="mut">Olay yerindeki kanlı izi, aldığınız parmak izleriyle karşılaştırın. İz almak için şüpheliye sorguda sorun.</p>
+  ${res?`<div class="say"><div class="who">Karşılaştırma: ${esc(P[res].name)}</div>${res==='rosa'?'Sarmallar, çatallar, sol alttaki kesik çizgi... Birebir aynı. Kapıdaki kanlı iz <b>Rosa Medina\'nın</b>.':'Çizgiler tutmuyor. Sarmalın yönü bile farklı. Bu iz '+esc(P[res].name)+'\'a ait değil.'}</div>`:''}
+  <div class="list qs">${sus.map(([s,f],i)=>`<button data-cmp="${s}" ${flag(f)?'':'disabled'}><span class="n">${i+1}</span><span><b>${esc(P[s].name)}</b> ile karşılaştır<br><span class="mut small">${flag(f)?'İz alındı':'Önce sorguda parmak izini iste'}</span></span></button>`).join('')}</div>`;
+}
+function talkView(w){
+  const t=TALK[w],p=P[w],c=S.cs;
+  const qs=t.q.filter(q=>!q.need||has(q.need)||flag(q.need));
+  const cur=c.seen['_t_'+w]||null; // {q,a,ex,you}
+  const ex=cur?cur.ex:t.ex;
+  return `<div class="talk"><div class="face">${face(p,ex)}<div class="fp"></div><div class="plate"><b>${esc(p.name)}</b><span class="small mut">${esc(p.role)}</span></div></div>
+  <div class="col"><div class="say">${cur?`<div class="you">Sen: ${esc(cur.you)}</div>`:''}<div class="who">${esc(p.name)}</div>${esc(cur?cur.a:t.intro)}</div>
+  <div class="list qs">${qs.map((q,i)=>`<button data-q="${q.id}" class="${c.asked[q.id]?'done':''}"><span class="k">${i+1}</span>${esc(q.q)}${c.asked[q.id]?' <span class="mut small">· soruldu</span>':''}</button>`).join('')}
+  <button id="showEv" class="pri"><span class="k">K</span>Kanıt göster</button></div></div></div>`;
+}
+function accuseView(){
+  const c=S.cs;const a=c.acc||{};
+  return `<h2>Komisere rapor</h2><p class="mut">Her soruyu birlikte cevaplayın. Yanlış bir cevap komiserin sabrını tüketir. Üç hatada vaka kapanır.</p>
+  ${ACCUSE.map((q,i)=>{const opts=q.o.filter(([k])=>!q.ev||has(k));return `<div class="card col" style="margin-bottom:10px"><h3>${i+1}. ${esc(q.q)}</h3>${q.ev&&!opts.length?'<p class="mut small">Bu soru için henüz uygun kanıt bulmadınız.</p>':''}<div class="row">${opts.map(([k,l])=>`<button data-acc="${i}" data-v="${k}" class="${a[i]===k?'pri':''}">${esc(l)}</button>`).join('')}</div></div>`}).join('')}
+  <div id="accMsg"></div><button class="pri" id="accGo" ${ACCUSE.every((_,i)=>a[i])?'':'disabled'}>Suçlamayı yap</button>`;
+}
+function bindGame(){
+  const c=S.cs;if(!c)return;
+  if(loc==='home'){bindHome();return}
+  const back=$('#gBack');back&&(back.onclick=()=>{if(c.talk){c.talk=null}else if(c.place||c.scene==='accuse'){c.place=null;if(c.scene==='accuse')c.scene='hub'}else{go('cases');return}commit()});
+  const nb=$('#gNb');nb&&(nb.onclick=toggleNb);
+  document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{if(!spend(30))return;c.place=b.dataset.place;c.talk=null;c.seen._last=null;c.seen._lab=null;c.seen._msg=null;commit()});
+  const gh=$('#goHome');gh&&(gh.onclick=goHome);
+  const se=$('#search');se&&(se.onclick=()=>{if(!spend(30))return;const h=(PLACES[c.place].hs||[]).find(x=>x.hidden&&!c.seen['rv_'+x.id]);if(h){c.seen['rv_'+h.id]=1;c.seen._msg='Aradıkça bir şey dikkatini çekiyor: '+h.l+'.';toast('Yeni bir yer fark ettin: '+h.l)}commit()});
+  document.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{const h=(PLACES[c.place].hs||[]).find(x=>x.id===b.dataset.hs);if(!h)return;
+    if(!spend(15))return;c.seen._msg=null;const hr=hourOf();
+    if(h.open&&(hr<h.open[0]||hr>=h.open[1])){c.seen._msg=h.l+' şu an kapalı. Açılış saati '+h.open[0]+':00, kapanış '+h.open[1]+':00.';commit();return}
+    if(h.lock&&!flag(h.lock)){c.seen._msg=h.lockTxt;commit();return}
+    if(h.day&&(hr<8||hr>=17)){c.seen._msg=h.dark;commit();return}
+    const first=!c.seen[h.id];c.seen[h.id]=1;c.seen._last=h.id;if(h.flag)c.flags[h.flag]=1;if(h.c)addClue(h.c);
+    if(h.c==='bicak'&&first){commit();playCine('well',()=>{});return}commit()});
+  document.querySelectorAll('[data-talk]').forEach(b=>b.onclick=()=>{c.talk=b.dataset.talk;commit()});
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=TALK[c.talk].q.find(x=>x.id===b.dataset.q);if(!c.asked[q.id]&&!spend(10))return;c.asked[q.id]=1;c.seen['_t_'+c.talk]={you:q.q,a:q.a,ex:q.ex||'n'};if(q.flag)c.flags[q.flag]=1;if(q.c)addClue(q.c);if(q.flag==='ramon_iftira'||q.c==='gormedi'){}commit()});
+  const ev=$('#showEv');ev&&(ev.onclick=evidencePicker);
+  document.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=()=>{const s=b.dataset.cmp;if(!spend(45))return;c.seen._lab=s;if(s==='rosa'&&!has('eslesme')){addClue('eslesme');commit();playCine('match',()=>{});return}commit()});
+  const ga=$('#goAcc');ga&&(ga.onclick=()=>{c.scene='accuse';c.place=null;c.talk=null;commit()});
+  document.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{c.acc=c.acc||{};c.acc[b.dataset.acc]=b.dataset.v;commit()});
+  const ag=$('#accGo');ag&&(ag.onclick=accuse);
+  const tc=$('#toCases');tc&&(tc.onclick=()=>go('cases'));
+  const re=$('#replayEnd');re&&(re.onclick=()=>playCine('solved',()=>{}));
+  const rt=$('#retry');rt&&(rt.onclick=()=>{S.cs=blankCase(c.id);commit();playCine('intro',()=>{S.cs.scene='hub';commit()})});
+}
+function homeView(){
+  const ch=CH[myChar()]||CH.asli,h=hourOf(),c=S.cs;
+  const R={bed:{t:'Yatak odası',spots:[
+      {id:'bed',x:22,y:60,l:'Yatak'},{id:'win',x:49,y:32,l:'Pencere'},{id:'item',x:75,y:60,l:ch.item.l},{id:'pet',x:34,y:52,l:ch===CH.asli?'Pamuk':'Komodin'},{id:'toSalon',x:89,y:50,l:'Salona geç'}]},
+    salon:{t:'Salon',spots:[{id:'win2',x:20,y:33,l:'Pencere'},{id:'files',x:52,y:66,l:'Vaka dosyaları'},{id:'toBed',x:93,y:55,l:'Yatak odasına dön'},{id:'front',x:77,y:48,l:'Ön kapı'}]},
+    door:{t:'Ön kapı',spots:[]}};
+  const r=R[homeRoom];
+  let msg=homeMsg;
+  const body=homeRoom==='door'
+    ?`<div class="stage home">${HOME.door(ch,h)}</div><div class="say" style="margin-top:12px">Kapıyı açıyorsun. ${isNight(h)?'Sokak lambaları yağmurda titriyor. Herkes uyuyor.':'Dışarıda sokak uyanmış, yağmur hafifliyor.'} Dosya seni bekliyor.</div><div class="list"><button class="pri" id="goOut" ${c.time>=TIRED?'disabled':''}><span class="n">→</span><span><b>Sokağa çık</b><br><span class="small">${c.time>=TIRED?'Bu saatte çıkamazsın, önce uyu.':'Vakaya git: '+esc(CASES.find(x=>x.id===c.id).t)}</span></span></button><button id="backIn"><span class="n">←</span>Kapıyı kapat, içeri dön</button></div>`
+    :`<div class="stage home">${HOME[homeRoom](ch,h)}${r.spots.map(s=>`<button class="hot" style="left:${s.x}%;top:${s.y}%" data-home="${s.id}" aria-label="${esc(s.l)}"><span class="lb">${esc(s.l)}</span>•</button>`).join('')}${showBio&&homeRoom==='bed'?`<div class="bio"><p class="mut small">Gözlerini açıyorsun. Yağmurun sesi. Tavan. Kendi odan.</p><h2>${esc(ch.name)}</h2>${ch.bio.map(x=>`<p>${esc(x)}</p>`).join('')}<button class="pri" id="bioOk">Yataktan kalk</button></div>`:''}</div>
+    ${msg?`<div class="say" style="margin-top:12px">${esc(msg)}</div>`:''}
+    <div class="list">${r.spots.map((s,i)=>`<button data-home="${s.id}"><span class="n">${i+1}</span>${esc(s.l)}</button>`).join('')}</div>`;
+  return `<div class="topbar"><button class="ghost" data-go="cases">← Dosyalar</button><span class="t">${esc(ch.short)} · ${esc(r.t)}</span><span class="clock">${clock()}</span><span class="code" style="font-size:16px">${esc(S.code)}</span><span class="peers" id="peers"></span></div><div class="wrap">${body}</div>`;
+}
+function bindHome(){
+  const ch=CH[myChar()]||CH.asli,c=S.cs,h=hourOf();
+  const bo=$('#bioOk');bo&&(bo.onclick=()=>{showBio=false;ls.set('dz_bio_'+S.code+'_'+myChar(),true);homeMsg='Yeni bir gün. Masada açık bir dosya var: '+CASES.find(x=>x.id===c.id).t+'.';render()});
+  const go2=r=>{homeRoom=r;homeMsg=null;render()};
+  const acts={
+    bed(){if(h>=20||h<6){sleep()}else homeMsg='Yatağın dağınık. Daha uyku vakti değil; akşam 20:00\'den sonra uyuyabilirsin.';},
+    win(){homeMsg=isNight(h)?'Pencereden sokağa bakıyorsun. Karanlık, yağmur, birkaç sarı pencere. Şehir uyuyor ama birileri hâlâ uyanık.':h<8?'Gün yeni ağarıyor. Çatıların üstünde turuncu bir ışık.':h>=17?'Akşam iniyor. Sokak lambaları tek tek yanıyor.':'Gün ışığı odaya doluyor. Sokakta insanlar işine gidiyor.'},
+    win2(){acts.win()},
+    item(){homeMsg=ch.item.t},
+    pet(){homeMsg=ch.pet},
+    files(){homeMsg='Masada vaka dosyası açık. Bulduğunuz ipuçları defterde: '+c.clues.length+' ipucu. Gün '+c.day+'.'},
+    toSalon(){go2('salon');return 1},toBed(){go2('bed');return 1},front(){go2('door');return 1}
+  };
+  document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{const a=acts[b.dataset.home];if(a&&!a())render()});
+  const go=$('#goOut');go&&(go.onclick=()=>{loc='case';homeMsg=null;render();sendPresence();if(c.scene==='intro')playCine('intro',()=>{S.cs.scene='hub';commit()})});
+  const bi=$('#backIn');bi&&(bi.onclick=()=>go2('salon'));
+}
+function sleep(){
+  const c=S.cs,ch=CH[myChar()]||CH.asli;const cd=CASES.find(x=>x.id===c.id);
+  c.day++;c.time=8*60;commit();
+  const wake=[{a:'locked',t:'Gece. Yağmur. Uyku.'},{a:'town',t:'Gün '+c.day+'. Sabah 08.00.'}];
+  const fr=cd&&cd.d==='h'?ch.night.concat([{a:'town',t:'Gün '+c.day+'. Sabah 08.00. Kabusun izi hâlâ üzerinde.'}]):wake;
+  homeRoom='bed';homeMsg=cd&&cd.d==='h'?'Kalbin hâlâ hızlı atıyor. Bir süre tavana bakıyorsun.':'Dinlenmiş uyanıyorsun. Yeni bir gün.';
+  playCine(fr,()=>{});
+}
+function evidencePicker(){
+  const c=S.cs;const w=c.talk;
+  if(!c.clues.length){toast('Defterinde henüz kanıt yok');return}
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="box"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Hangi kanıtı göstereceksin?</h3><button class="ghost" id="mx">Kapat</button></div><p class="mut small">${esc(P[w].name)} kanıta nasıl tepki verecek?</p>${c.clues.map(id=>`<div class="clue pick" tabindex="0" data-ev="${id}"><b>${esc(CL[id].t)}</b>${esc(CL[id].x)}</div>`).join('')}</div>`;
+  document.body.appendChild(m);const close=()=>m.remove();m.querySelector('#mx').onclick=close;m.onclick=e=>{if(e.target===m)close()};
+  m.querySelectorAll('[data-ev]').forEach(el=>{const f=()=>{close();if(!spend(10))return;const id=el.dataset.ev;const r=TALK[w].cf[id];
+    let out;if(r&&(!r.need||flag(r.need))){out={you:'('+CL[id].t+' gösteriliyor)',a:r.a,ex:r.ex};if(r.c)addClue(r.c)}else out={you:'('+CL[id].t+' gösteriliyor)',a:'"Bunun benimle ne ilgisi var?" Omuz silkiyor.',ex:'n'};
+    c.seen['_t_'+w]=out;commit()};el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter')f()}});
+  m.querySelector('[data-ev]')?.focus();
+}
+function accuse(){
+  const c=S.cs;const wrong=[];
+  ACCUSE.forEach((q,i)=>{if(!q.ok.includes(c.acc[i]))wrong.push(q.no[c.acc[i]]||'Bu cevap tutmuyor.')});
+  if(!wrong.length){
+    S.cs.scene='solved';if(!S.solved.includes(c.id))S.solved.push(c.id);addClue('amblem');S.log.push({case:c.id,at:Date.now()});commit();playCine('solved',()=>{});return;
+  }
+  c.strikes++;
+  if(c.strikes>=3){c.scene='failed';commit();playCine('fail',()=>{});return}
+  commit();
+  const m=$('#accMsg');if(m)m.innerHTML=`<div class="say" style="border-color:var(--red);margin-bottom:12px"><div class="who">Komiser Ruiz</div>"Bu kadar mı? Hikayeniz tutmuyor, müfettişler." <span class="mut">(${3-c.strikes} hakkınız kaldı)</span><ul>${wrong.slice(0,1).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`;
+}
+
+/* ================= defter ================= */
+function renderNb(){
+  if(!S||!S.cs){$('#nbBody').innerHTML='<p class="mut">Açık bir vaka yok.</p>';return}
+  const c=S.cs;
+  $('#nbBody').innerHTML=`<h3>İpuçları (${c.clues.length})</h3>${c.clues.length?c.clues.slice().reverse().map(id=>`<div class="clue"><b>${esc(CL[id].t)}</b>${esc(CL[id].x)}</div>`).join(''):'<p class="mut">Henüz ipucu yok. Olay yerine git.</p>'}
+  <h3 style="margin-top:16px">Kişiler</h3>${Object.values(P).map(p=>`<p><b>${esc(p.name)}</b> <span class="mut small">· ${esc(p.role)}</span></p>`).join('')}`;
+}
+function toggleNb(){const n=$('#nb');n.classList.toggle('on');if(n.classList.contains('on'))renderNb()}
+$('#nbClose').onclick=toggleNb;$('#fabNb').onclick=toggleNb;
+$('#fabMenu').onclick=()=>{if(!S||!S.cs){go('cases');return}if(loc==='home'){go('cases');return}const c=S.cs;if(c.talk||c.place||c.scene==='accuse'){c.talk=null;c.place=null;if(c.scene==='accuse')c.scene='hub';commit()}else go('cases')};
+
+/* ================= sinematik ================= */
+let cineQ=null;
+function playCine(key,done){
+  const fr=Array.isArray(key)?key:CINE[key];if(!fr)return done&&done();
+  cineQ={fr,i:0,done,timer:null};$('#cine').classList.add('on');showFrame();
+}
+function showFrame(){
+  const q=cineQ;const f=q.fr[q.i];const sc=$('#cineSc');
+  sc.innerHTML=ART[f.a]()+`<div class="txt"><span id="cineT"></span><div class="hint">${device==='mobil'?'Devam etmek için dokun':'Devam: Boşluk / Enter · Atla: Esc'}</div></div>`;
+  const el=$('#cineT');let n=0;clearInterval(q.timer);q.full=false;
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reduce){el.textContent=f.t;q.full=true;return}
+  q.timer=setInterval(()=>{n+=2;el.textContent=f.t.slice(0,n);if(n>=f.t.length){clearInterval(q.timer);q.full=true}},28);
+}
+function nextFrame(){
+  const q=cineQ;if(!q)return;
+  if(!q.full){clearInterval(q.timer);$('#cineT').textContent=q.fr[q.i].t;q.full=true;return}
+  q.i++;if(q.i>=q.fr.length)endCine();else showFrame();
+}
+function endCine(){const q=cineQ;if(!q)return;clearInterval(q.timer);cineQ=null;$('#cine').classList.remove('on');q.done&&q.done();render()}
+$('#cineSc').onclick=nextFrame;$('#cineSkip').onclick=e=>{e.stopPropagation();endCine()};
+
+function confirmBox(t,ok){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box col"><p>${esc(t)}</p><div class="row"><button class="pri" id="cy">Evet</button><button id="cn">Vazgeç</button></div></div>`;document.body.appendChild(m);m.querySelector('#cy').onclick=()=>{m.remove();ok()};m.querySelector('#cn').onclick=()=>m.remove();m.querySelector('#cn').focus()}
+
+/* ================= klavye ================= */
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;
+  if(cineQ){if(e.key===' '||e.key==='Enter'){e.preventDefault();nextFrame()}else if(e.key==='Escape')endCine();return}
+  const modal=document.querySelector('.modal');
+  if(e.key==='Escape'){if(modal){modal.remove();return}if($('#nb').classList.contains('on')){toggleNb();return}const b=$('#gBack')||document.querySelector('[data-go]');b&&b.click();return}
+  if(modal)return;
+  if(view!=='game')return;
+  if(e.key==='n'||e.key==='N'){toggleNb();return}
+  if((e.key==='k'||e.key==='K')&&$('#showEv')){evidencePicker();return}
+  if(/^[1-9]$/.test(e.key)){const btns=[...document.querySelectorAll('.list button:not([disabled])')];const b=btns[+e.key-1];b&&b.click()}
+});
+
+/* ================= başlat ================= */
+function start(data){
+  if(!device){device=detect();if(device)ls.set('dz_device',device)}
+  applyDevice();
+  view=device?'menu':'device';
+  const code=data&&data.code;
+  if(code){const d=ls.get('dz_save_'+code,null);if(d){S=d;view=data.view&&data.view!=='device'?data.view:'cases';loc=data.loc||'home';homeRoom=data.homeRoom||'bed';if(view==='game'&&!myChar())view='cases';subscribe();joinLive()}}
+  render();hotSnap();
+}
+(async()=>{
+  try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  try{user=await window.claude?.use?.('user');uid=user?await user.id():null}catch(e){uid=null}
+  if(S){subscribe();joinLive()}
+  if(view==='menu')render();
+})();
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
