@@ -1,0 +1,45 @@
+"""voice/lines.json içindeki satırları her karakter için ayrı sesle mp3'e çevirir.
+Microsoft'un Türkçe sinir ağı sesleri (Emel: kadın, Ahmet: erkek) kullanılır; her karaktere
+ayrı ton ve hız verilir. Var olan dosyalar atlanır. Sonunda web/voice/manifest.js yazılır."""
+import asyncio, json, os, sys
+import edge_tts
+
+PROFILES = {
+    'asli':  ('tr-TR-EmelNeural',  '+0%',  '+0Hz'),
+    'rosa':  ('tr-TR-EmelNeural',  '+6%',  '+28Hz'),
+    'ines':  ('tr-TR-EmelNeural',  '-14%', '-18Hz'),
+    'kemal': ('tr-TR-AhmetNeural', '-4%',  '-6Hz'),
+    'ruiz':  ('tr-TR-AhmetNeural', '-10%', '-32Hz'),
+    'tomas': ('tr-TR-AhmetNeural', '+2%',  '+14Hz'),
+    'ramon': ('tr-TR-AhmetNeural', '+10%', '+28Hz'),
+}
+OUT = 'web/voice'
+
+async def one(sem, line, done):
+    who = line['who']
+    voice, rate, pitch = PROFILES.get(who, PROFILES['kemal'])
+    path = os.path.join(OUT, line['key'] + '.mp3')
+    if os.path.exists(path) and os.path.getsize(path) > 500:
+        done.append(line['key']); return
+    async with sem:
+        for attempt in range(4):
+            try:
+                await edge_tts.Communicate(line['text'], voice, rate=rate, pitch=pitch).save(path)
+                if os.path.getsize(path) > 500:
+                    done.append(line['key']); return
+            except Exception as e:
+                print('tekrar', line['key'], e, file=sys.stderr)
+                await asyncio.sleep(2 + attempt * 3)
+        if os.path.exists(path): os.remove(path)
+
+async def main():
+    os.makedirs(OUT, exist_ok=True)
+    lines = json.load(open('voice/lines.json', encoding='utf-8'))
+    sem = asyncio.Semaphore(4); done = []
+    await asyncio.gather(*(one(sem, l, done) for l in lines))
+    keys = sorted(set(done))
+    with open(os.path.join(OUT, 'manifest.js'), 'w', encoding='utf-8') as f:
+        f.write('window.KAYIP_VOICES=' + json.dumps({k: 1 for k in keys}) + ';\n')
+    print(f'{len(keys)}/{len(lines)} ses hazır')
+
+asyncio.run(main())

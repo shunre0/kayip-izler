@@ -1,6 +1,6 @@
 // web/ klasöründen dist/ üretir: oyuna sunucusuz çok oyunculu katmanı ekler.
 // Oyun dosyası (web/index.html) claude.ai artifact'inden olduğu gibi kopyalanabilir.
-import { cpSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
+import { cpSync, readFileSync, writeFileSync, rmSync, mkdirSync, existsSync } from 'node:fs';
 import { buildSync } from 'esbuild';
 
 rmSync('dist', { recursive: true, force: true });
@@ -10,7 +10,7 @@ cpSync('web', 'dist', { recursive: true, filter: src => !src.replace(/\\/g, '/')
 buildSync({ entryPoints: ['web/3d/main.js'], bundle: true, format: 'iife', minify: true, target: 'es2020', outfile: 'dist/3d.js', legalComments: 'none' });
 
 let html = readFileSync('web/index.html', 'utf8');
-const tag = '<script src="peerjs.min.js"></script>\n<script src="net.js"></script>\n';
+const tag = '<script src="peerjs.min.js"></script>\n<script src="net.js"></script>\n' + (existsSync('web/voice/manifest.js') ? '<script src="voice/manifest.js"></script>\n' : '');
 if (!html.includes('src="net.js"')) {
   const i = html.indexOf('</head>');
   if (i < 0) throw new Error('index.html içinde </head> yok');

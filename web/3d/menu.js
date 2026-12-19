@@ -47,10 +47,7 @@ export function openMenu() { unlock(); open = true; page = 'main'; draw(); el.cl
 export function closeMenu() { open = false; el.classList.remove('on'); onChange(false); }
 
 function voiceNote() {
-  const v = voiceInfo();
-  if (!canSpeak()) return '<p class="note">Bu cihazda Türkçe ses bulunamadı. Konuşmalar altyazı olarak gösterilecek. Windows\'ta Ayarlar > Zaman ve dil > Konuşma bölümünden Türkçe ses ekleyebilirsin.</p>';
-  if (!v.female || !v.male) return `<p class="note">Bu cihazda tek bir Türkçe ses var (${v.names.join(', ') || 'Türkçe'}). Kadın ve erkek karakterler ses tonuyla ayrılıyor. En iyi sonuç için oyunu Chrome ya da Edge tarayıcısında aç; orada ayrı kadın ve erkek sesleri var.</p>`;
-  return `<p class="note">Sesler: ${v.names.join(' ve ')}.</p>`;
+  return canSpeak() ? '<p class="note">Her karakterin kendi sesi var.</p>' : '<p class="note">Bu sürümde ses dosyaları yok, konuşmalar altyazı olarak gösteriliyor.</p>';
 }
 
 function draw() {
@@ -69,7 +66,7 @@ function draw() {
     el.innerHTML = `<div class="box"><h2>Ayarlar</h2>
       ${rng('music', 'Müzik')}${rng('sfx', 'Ortam ve efekt sesleri')}${rng('voice', 'Konuşmalar')}
       <label class="rng"><span>${mobile ? 'Bakış hassasiyeti' : 'Fare hassasiyeti'}</span><input type="range" min="0.3" max="2.5" step="0.1" value="${settings.sens}" data-k="sens"><span data-v="sens">${settings.sens.toFixed(1)}</span></label>
-      <label class="chk"><input type="checkbox" data-c="tts" ${settings.tts ? 'checked' : ''}> Konuşmaları seslendir</label>
+      <label class="chk"><input type="checkbox" data-c="tts" ${settings.tts ? 'checked' : ''}> Karakter seslerini çal</label>
       <label class="chk"><input type="checkbox" data-c="selfTalk" ${settings.selfTalk ? 'checked' : ''}> Karakter kendi kendine konuşsun</label>
       ${voiceNote()}
       <button data-a="back">← Geri</button></div>`;

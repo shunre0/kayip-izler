@@ -2,6 +2,7 @@
 // karakterin kendi kendine konuşması ve aynı yerdeki iki dedektifin sohbeti.
 import { settings, unlock, setAmbience, startMusic, stopMusic, say, hush, busy, sting } from './audio.js';
 import { SELF, DUO, pick } from './lines.js';
+import { spoken } from './voicekey.js';
 
 const KI = window.KI;
 const $ = s => document.querySelector(s);
@@ -22,11 +23,6 @@ function subtitle(who, text, inner) {
   subs.appendChild(d);
   while (subs.children.length > 2) subs.firstChild.remove();
   setTimeout(() => d.remove(), Math.max(3500, text.length * 75));
-}
-// Cevaplarda tırnak içindeki sözleri oku, anlatım cümlelerini ("Gözlerini kaçırıyor.") okuma
-function spoken(t) {
-  const q = [...String(t).matchAll(/["“]([^"”]+)["”]/g)].map(m => m[1].trim());
-  return q.length ? q.join(' ') : t;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function nameOf(w) {
