@@ -34,6 +34,14 @@ PROFILES = {
     'prior':   ('tr-TR-AhmetNeural', '+14%', '+22Hz'),
     'maud':    ('tr-TR-EmelNeural',  '+6%',  '+30Hz'),
     'neale':   ('tr-TR-AhmetNeural', '-10%', '-4Hz'),
+    # Vaka 5
+    'rook':    ('tr-TR-AhmetNeural', '+8%',  '+4Hz'),
+    'hale':    ('tr-TR-EmelNeural',  '-8%',  '-14Hz'),
+    'holt':    ('tr-TR-EmelNeural',  '-18%', '-24Hz'),
+    'edwards': ('tr-TR-AhmetNeural', '+6%',  '+26Hz'),
+    'rogers':  ('tr-TR-EmelNeural',  '-4%',  '-6Hz'),
+    'vance':   ('tr-TR-AhmetNeural', '-12%', '-18Hz'),
+    'glaston': ('tr-TR-AhmetNeural', '-14%', '-10Hz'),
 }
 OUT = 'web/voice'
 

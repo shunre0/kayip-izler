@@ -12,6 +12,7 @@ import { buildTown, buildStation, buildSquare, buildWell } from './scenes2.js';
 import { buildLondon, buildCollinsHouse, buildOffice, buildGuild, buildPharmacy, buildYard } from './scenes3.js';
 import { buildVillage, buildChateau, buildMill, buildVillagePharmacy, buildCourt, buildCemetery } from './scenes4.js';
 import { buildSeaside, buildLodging, buildSurgery, buildInsurance, buildArchive, buildPolice } from './scenes5.js';
+import { buildLancaster, buildRavine, buildRookHouse, buildHaleHouse, buildTownHall, buildCountyPolice, buildRogersHouse, buildGrange, buildAnatomy } from './scenes6.js';
 import { initMenu, menuOpen, openMenu } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
 import { person } from './kit.js';
@@ -159,7 +160,9 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     lafarge: { town: buildVillage, scenes: { house: buildChateau, mill: buildMill, pharmacy: buildVillagePharmacy, court: buildCourt, cemetery: buildCemetery },
       place: { chateau: 'house', mill: 'mill', pharmacy: 'pharmacy', court: 'court', cemetery: 'cemetery', lab: 'court' } },
     smith: { town: buildSeaside, scenes: { lodging: buildLodging, surgery: buildSurgery, insurance: buildInsurance, archive: buildArchive, police: buildPolice },
-      place: { lodging: 'lodging', surgery: 'surgery', insurance: 'insurance', archive: 'archive', police: 'police', lab: 'police' } }
+      place: { lodging: 'lodging', surgery: 'surgery', insurance: 'insurance', archive: 'archive', police: 'police', lab: 'police' } },
+    ruxton: { town: buildLancaster, scenes: { house: buildRookHouse, ravine: buildRavine, hale: buildHaleHouse, townhall: buildTownHall, police: buildCountyPolice, rogers: buildRogersHouse, grange: buildGrange, lab: buildAnatomy },
+      place: { house: 'house', ravine: 'ravine', hale: 'hale', townhall: 'townhall', police: 'police', rogers: 'rogers', grange: 'grange', lab: 'lab' } }
   };
   let caseNow = null;
   function wantedMode(st) {

@@ -114,11 +114,32 @@ DUO.smith = {
   ]
 };
 
+DUO.ruxton = {
+  ravine: [
+    [['k', 'Yüzleri kesmiş. Parmak uçlarını kesmiş.'], ['a', 'Ne yaptığını bilen biri. Bir cerrah eli.'], ['k', 'Ya da bir doktor.']],
+    [['a', 'Kimlik yoksa dava yok, diyorlar.'], ['k', 'O zaman kimliği biz bulacağız.']]
+  ],
+  house: [
+    [['a', 'Merdivenin halısı yok.'], ['k', 'Badanacı geliyormuş.'], ['a', 'Badanacı gelmeden halı sökülür mü?']],
+    [['k', 'Bu ev fazla temiz.'], ['a', 'Temizlik de bir iz bırakır Kemal.']]
+  ],
+  hale: [
+    [['k', 'Kadın bir şey biliyor.'], ['a', 'Biliyor. Ama bilmek istemiyor.']]
+  ],
+  police: [
+    [['a', 'Rook her gün buraya geliyormuş.'], ['k', 'Masum adam polise bu kadar uğramaz.']]
+  ]
+};
+
 // Vakaya özel kendi kendine konuşmalar (genel satırların yerine)
 export const SELF_CASE = {
   crippen: {
     asli: { map: ['Londra sisi. Her şeyi saklıyor.', 'Ortada ceset yok. Ama yalan çok.', 'Bir kadın böyle iz bırakmadan kaybolmaz.'] },
     kemal: { map: ['Bu sis insanın içine işliyor.', 'Ceset yoksa dava yok derler. Ben öyle demem.', 'Doktorun hikayesi fazla düzgün.'] }
+  },
+  ruxton: {
+    asli: { map: ['Bir doktor ölüleri en iyi bilir. Nasıl saklanacaklarını da.', 'Yüzü olmayan iki kadın. Onlara adlarını geri vereceğim.', 'Babam da bir gün böyle bir dosyada kayboldu.'] },
+    kemal: { map: ['Kasabanın en sevilen adamı. Hep onlar çıkar.', 'Herkes karısının kaçtığına inanmış. Ben inanmıyorum.', 'Bu sefer acele etmeyeceğim. Her parça yerine oturmalı.'] }
   },
   smith: {
     asli: { map: ['Deniz kasabası. Kış. Herkes ya hasta ya yalnız.', 'Üç ayrı şehir, üç ayrı gelin. Aynı küvet.', 'Bu rüzgâr insanın sesini bile götürüyor.'] },
