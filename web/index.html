@@ -377,7 +377,7 @@ join:()=>`${top('Odaya katıl')}<div class="wrap col" style="max-width:560px"><l
 saves:()=>`${top('Son oynanan saveler')}<div class="wrap"><div id="recList" class="grid"><p class="mut">Yükleniyor…</p></div></div>`,
 cases:()=>{
   const solved=S.solved||[];const all=CASES.every(c=>solved.includes(c.id));const mine=(S.owner===(uid||PID));
-  const card=c=>{const done=solved.includes(c.id),act=S.cs&&S.cs.id===c.id;return `<div class="card col"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span>${done?'<span class="tag f">Çözüldü</span>':''}</div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p>${c.soon?'<button disabled>Yakında</button>':`<div class="row"><button class="pri" data-case="${c.id}">${act?'Devam et':done?'Tekrar oyna':'Vakayı aç'}</button>${act?`<button class="ghost" data-restart="${c.id}">Baştan başla</button>`:''}</div>`}</div>`};
+  const card=c=>{const done=solved.includes(c.id),act=S.cs&&S.cs.id===c.id,lk=!done&&!act&&caseLocked(c.id);if(lk)return `<div class="card col" style="opacity:.55"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span></div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p><button disabled>Kilitli: önce "${esc(lk)}" çözülmeli</button></div>`;return `<div class="card col"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span>${done?'<span class="tag f">Çözüldü</span>':''}</div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p>${c.soon?'<button disabled>Yakında</button>':`<div class="row"><button class="pri" data-case="${c.id}">${act?'Devam et':done?'Tekrar oyna':'Vakayı aç'}</button>${act?`<button class="ghost" data-restart="${c.id}">Baştan başla</button>`:''}</div>`}</div>`};
   return `${top(S.name,'menu')}<div class="wrap"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Vaka dosyaları</h2><p class="mut small">${solved.length}/${CASES.length} vaka çözüldü${mine?'':' · Katıldığın oda'}</p></div><div class="row">${mine?'':'<button id="copySave">Save\'i kendime al</button>'}<button id="chgChar">${myChar()?'Dedektif: '+esc(CH[myChar()].short):'Dedektif seç'}</button><button id="copyCode">Kodu kopyala</button></div></div>
   ${all?'<div class="card" style="border-color:#22605a"><h3>Tamamı çözüldü</h3><p class="mut">Bütün vakaları kapattınız. Ya da öyle sanıyorsunuz...</p></div>':''}
   <div class="grid" style="margin-top:12px">${CASES.map(card).join('')}${all?card(Object.assign({},FINAL,{soon:1})):''}</div></div>`},
@@ -404,7 +404,9 @@ cases(){
 game(){bindGame()},
 char(){document.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{S.chars=S.chars||{};S.chars[ME()]=b.dataset.char;commit();if(pendingCase){const id=pendingCase;pendingCase=null;enterCase(id)}else go('cases')})}
 };
+function caseLocked(id){if(window.KAYIP_DEBUG)return null;const L=CASES.concat([FINAL]),i=L.findIndex(c=>c.id===id),sv=(S&&S.solved)||[];if(i<=0)return null;const pv=id==='final'?CASES.find(c=>!sv.includes(c.id)):(sv.includes(L[i-1].id)?null:L[i-1]);return pv?pv.t:null}
 function enterCase(id){
+  if(caseLocked(id)&&!(S.cs&&S.cs.id===id)){toast('Bu vaka kilitli. Önce bir önceki vakayı çöz.');return}
   if(!myChar()){pendingCase=id;go('char');return}
   if(!S.cs||S.cs.id!==id){S.cs=blankCase(id);commit()}
   loc='home';homeRoom='bed';homeMsg=null;showBio=!ls.get('dz_bio_'+S.code+'_'+myChar(),false);go('game');
