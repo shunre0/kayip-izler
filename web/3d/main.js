@@ -14,6 +14,7 @@ import { buildVillage, buildChateau, buildMill, buildVillagePharmacy, buildCourt
 import { buildSeaside, buildLodging, buildSurgery, buildInsurance, buildArchive, buildPolice } from './scenes5.js';
 import { buildLancaster, buildRavine, buildRookHouse, buildHaleHouse, buildTownHall, buildCountyPolice, buildRogersHouse, buildGrange, buildAnatomy } from './scenes6.js';
 import { buildCrumbles, buildBungalow, buildTent, buildWaterloo, buildMalloryHome, buildKennington, buildIronmonger, buildEthelRoom, buildTypistOffice } from './scenes7.js';
+import { buildLambeth, buildStamford, buildCloverRoom, buildCraneRoom, buildBackstage, buildPub, buildChemist, buildHarley, buildLambethPolice, buildHomeOfficeLab } from './scenes8.js';
 import { initMenu, menuOpen, openMenu } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
 import { person } from './kit.js';
@@ -165,7 +166,9 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     ruxton: { town: buildLancaster, scenes: { house: buildRookHouse, ravine: buildRavine, hale: buildHaleHouse, townhall: buildTownHall, police: buildCountyPolice, rogers: buildRogersHouse, grange: buildGrange, lab: buildAnatomy },
       place: { house: 'house', ravine: 'ravine', hale: 'hale', townhall: 'townhall', police: 'police', rogers: 'rogers', grange: 'grange', lab: 'lab' } },
     mahon: { town: buildCrumbles, scenes: { bungalow: buildBungalow, tent: buildTent, station: buildWaterloo, mhome: buildMalloryHome, police: buildKennington, shop: buildIronmonger, ethel: buildEthelRoom, office: buildTypistOffice },
-      place: { bungalow: 'bungalow', lab: 'tent', station: 'station', home: 'mhome', police: 'police', shop: 'shop', ethel: 'ethel', office: 'office' } }
+      place: { bungalow: 'bungalow', lab: 'tent', station: 'station', home: 'mhome', police: 'police', shop: 'shop', ethel: 'ethel', office: 'office' } },
+    cream: { town: buildLambeth, scenes: { stamford: buildStamford, clover: buildCloverRoom, lodging: buildCraneRoom, musichall: buildBackstage, pub: buildPub, pharmacy: buildChemist, surgery: buildHarley, police: buildLambethPolice, lab: buildHomeOfficeLab },
+      place: { stamford: 'stamford', clover: 'clover', lodging: 'lodging', musichall: 'musichall', pub: 'pub', pharmacy: 'pharmacy', surgery: 'surgery', police: 'police', lab: 'lab' } }
   };
   let caseNow = null;
   function wantedMode(st) {

@@ -50,6 +50,15 @@ PROFILES = {
     'sawyer':  ('tr-TR-AhmetNeural', '-8%',  '-14Hz'),
     'pratt':   ('tr-TR-AhmetNeural', '+4%',  '-30Hz'),
     'warren':  ('tr-TR-EmelNeural',  '+2%',  '+4Hz'),
+    # Vaka 7
+    'crane':     ('tr-TR-AhmetNeural', '-4%',  '+2Hz'),
+    'lou':       ('tr-TR-EmelNeural',  '+12%', '+22Hz'),
+    'phelps':    ('tr-TR-EmelNeural',  '-12%', '-22Hz'),
+    'comber':    ('tr-TR-AhmetNeural', '+0%',  '-8Hz'),
+    'haines':    ('tr-TR-AhmetNeural', '-14%', '-28Hz'),
+    'price':     ('tr-TR-AhmetNeural', '+8%',  '+16Hz'),
+    'broadwood': ('tr-TR-AhmetNeural', '+6%',  '-2Hz'),
+    'tolley':    ('tr-TR-AhmetNeural', '-6%',  '-16Hz'),
 }
 OUT = 'web/voice'
 

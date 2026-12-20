@@ -144,11 +144,27 @@ DUO.mahon = {
   ]
 };
 
+DUO.cream = {
+  stamford: [
+    [['a', 'İki genç kadın, aynı gece, aynı acı.'], ['k', 'Ve biri onlara ilaç diye bir şey verdi.'], ['a', 'Nezaketle. Hep nezaketle.']]
+  ],
+  pharmacy: [
+    [['k', 'Bu raflarda bir mahalleyi öldürecek kadar zehir var.'], ['a', 'Ve defter kimin ne aldığını söylüyor. Yeter ki okuyalım.']]
+  ],
+  police: [
+    [['a', 'Kendi suçunu bize anlatmaya gelmiş.'], ['k', 'Katil değil de dedektif rolü oynuyor.'], ['a', 'O zaman ona sahneyi verelim. Kendini ele verene kadar.']]
+  ]
+};
+
 // Vakaya özel kendi kendine konuşmalar (genel satırların yerine)
 export const SELF_CASE = {
   crippen: {
     asli: { map: ['Londra sisi. Her şeyi saklıyor.', 'Ortada ceset yok. Ama yalan çok.', 'Bir kadın böyle iz bırakmadan kaybolmaz.'] },
     kemal: { map: ['Bu sis insanın içine işliyor.', 'Ceset yoksa dava yok derler. Ben öyle demem.', 'Doktorun hikayesi fazla düzgün.'] }
+  },
+  cream: {
+    asli: { map: ['Gaz lambaları, sis, nehir. Bu şehir sırlarını iyi saklar.', 'Mektuplar yazıyor. Katil olmayı oynamaktan zevk alıyor.', 'Bu kadınların adını kimse hatırlamadı. Ben hatırlayacağım.'] },
+    kemal: { map: ['Nehir kokusu ve kömür dumanı. Lambeth hiç değişmemiş.', 'Doktor dediğin can kurtarır. Bu adam kapsül dağıtıyor.', 'Şantaj mektubu yazan katil. Kibri onu yakalatacak.'] }
   },
   mahon: {
     asli: { map: ['Çakıl, rüzgâr, deniz. Burada çığlık atsan kimse duymaz.', 'Ceset yok, kurban yok. Ama bir çanta dolusu yalan var.', 'Bu kumsal bir şey saklıyor.'] },
