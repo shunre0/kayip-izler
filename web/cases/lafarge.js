@@ -158,7 +158,7 @@ ACCUSE:[
 ],
 CINE:{
  intro:[
-  {a:'town',t:'Fransa, Corrèze. Ocak 1840. Kar, ormanların ve yıkık bir manastırın üstüne sessizce yağıyor.'},
+  {a:'town',t:'Fransa, Corrèze. Ocak. Kar, ormanların ve yıkık bir manastırın üstüne sessizce yağıyor.'},
   {a:'house',t:'Charles Ferrand, Paris\'ten eve hasta döndü. İki hafta boyunca kustu, kıvrandı, eridi. 14 Ocak gecesi öldü.'},
   {a:'locked',t:'Annesi bir gün bile beklemedi: "Gelinim oğlumu zehirledi." Gelin Marianne, Paris\'te büyümüş, okumuş, yirmi dört yaşında bir kadın.'},
   {a:'station',t:'Köy doktoru test etti ve zehir bulamadı. Bütün Fransa ikiye bölündü: Marianne bir katil mi, yoksa bir kurban mı?'},

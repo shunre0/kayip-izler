@@ -16,7 +16,7 @@ function sootSky(b, night) {
     if (o.isDirectionalLight) o.intensity *= night ? 0.5 : 0.4;
   });
 }
-function gasLamp(b, x, z, night, light) {
+export function gasLamp(b, x, z, night, light) {
   const iron = M('#0e0f10', { metalness: 0.6, roughness: 0.5 });
   b.cyl(0.05, 0.09, 3.2, x, 1.6, z, iron, { solid: true });
   b.box(0.3, 0.45, 0.3, x, 3.45, z, M('#ffe2a0', { emissive: night ? '#ffb850' : '#000', emissiveIntensity: night ? 2 : 0, transparent: true, opacity: 0.8 }), { cast: false });
@@ -24,7 +24,7 @@ function gasLamp(b, x, z, night, light) {
   if (night && light) b.lamp(x, 3.3, z, '#ffb860', 8, 10);
 }
 /* isli sıra ev, altta dükkân cephesi (ön yüz +z, bina z<zf) */
-function sootRow(b, x, zf, w, h, o = {}) {
+export function sootRow(b, x, zf, w, h, o = {}) {
   const d = 7, cz = zf - d / 2;
   const brick = M('#ffffff', { map: T.brick(o.brick || '#3a2c26', [w / 2.2, h / 2.2]), roughness: 1 });
   b.box(w, h, d, x, h / 2, cz, brick, { solid: true });

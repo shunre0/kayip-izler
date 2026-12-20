@@ -156,11 +156,30 @@ DUO.cream = {
   ]
 };
 
+DUO.final = {
+  police: [
+    [['a', 'Gülümsüyor. Yedi vakadır karşımızda hep bu gülümseme vardı.'], ['k', 'Bu sefer gülümsemenin arkasında ne olduğunu göreceğiz.']]
+  ],
+  upstairs: [
+    [['k', 'Bu kapılar hiçbir yere açılmıyor.'], ['a', 'Açılıyor. Sadece geri dönüşü yok.'], ['k', 'Yakın dur. Ayrılmayalım.']]
+  ],
+  basement: [
+    [['a', 'Bu koku.'], ['k', 'Biliyorum. Bir daha konuşmayalım. Sadece bakalım.']]
+  ],
+  toronto: [
+    [['k', 'Komşu kadın bütün gece pencereden bakmış. Kimse sormamış.'], ['a', 'Biz soruyoruz. Geç ama soruyoruz.']]
+  ]
+};
+
 // Vakaya özel kendi kendine konuşmalar (genel satırların yerine)
 export const SELF_CASE = {
   crippen: {
     asli: { map: ['Londra sisi. Her şeyi saklıyor.', 'Ortada ceset yok. Ama yalan çok.', 'Bir kadın böyle iz bırakmadan kaybolmaz.'] },
     kemal: { map: ['Bu sis insanın içine işliyor.', 'Ceset yoksa dava yok derler. Ben öyle demem.', 'Doktorun hikayesi fazla düzgün.'] }
+  },
+  final: {
+    asli: { map: ['Yedi mühür. Hepsi bu adamın elinden geçmiş.', 'Babam da bu yılanı görmüştü. Rüyalarımdaki dosya bu.', 'Kar her şeyi örtüyor. Ama bu binanın altındakini örtemez.'] },
+    kemal: { map: ['Kibar adam. Hep kibar adamlar.', 'Bu sefer acele yok. Her şeyi üç kez kontrol edeceğim. Dört kez.', 'O tren her geçtiğinde bina titriyor. Sanki içinde bir şey uyanıyor.'] }
   },
   cream: {
     asli: { map: ['Gaz lambaları, sis, nehir. Bu şehir sırlarını iyi saklar.', 'Mektuplar yazıyor. Katil olmayı oynamaktan zevk alıyor.', 'Bu kadınların adını kimse hatırlamadı. Ben hatırlayacağım.'] },

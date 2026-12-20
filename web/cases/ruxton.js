@@ -169,7 +169,7 @@ ACCUSE:[
 ],
 CINE:{
  intro:[
-  {a:'square',t:'İskoçya, 29 Eylül 1935. Moffat yakınlarında bir köprüden aşağı bakan genç bir kadın, derede bir kol görüyor.'},
+  {a:'square',t:'İskoçya, 29 Eylül. Moffat yakınlarında bir köprüden aşağı bakan genç bir kadın, derede bir kol görüyor.'},
   {a:'locked',t:'Gazeteye sarılı paketler. Yetmişten fazla parça. Yüzler kesilmiş, parmak uçları kesilmiş, dişler sökülmüş. Katil, kurbanların kim olduğunu dünyadan silmek istemiş.'},
   {a:'town',t:'Yüz altmış kilometre güneyde, İngiltere\'de Lancaster kasabası. İki kadın iki haftadır kayıp: doktorun karısı Belle Rook ve hizmetçileri Molly Rogers.'},
   {a:'house',t:'Dr. Adrian Rook kasabanın en sevilen doktoru. Fakirlerden para almaz. Karısının onu bırakıp gittiğini söylüyor.'},

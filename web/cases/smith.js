@@ -148,7 +148,7 @@ ACCUSE:[
 ],
 CINE:{
  intro:[
-  {a:'town',t:'İngiltere, Ocak 1915. Kuzeyde bir sahil kasabası. Kış, rüzgâr ve boş pansiyonlar. Denizin ötesinde savaş var.'},
+  {a:'town',t:'İngiltere, Ocak. Kuzeyde bir sahil kasabası. Kış, rüzgâr ve boş pansiyonlar. Denizin ötesinde savaş var.'},
   {a:'house',t:'Aralık\'ın son günlerinde genç bir gelin, Alice Shaw, pansiyonun küvetinde ölü bulundu. Evleneli altı hafta olmuştu.'},
   {a:'station',t:'Soruşturma tek kelimeyle kapandı: kaza. Kocası Henry Shaw sigorta parasını aldı ve kasabadan ayrıldı.'},
   {a:'locked',t:'Ama Alice\'in babası bir Londra gazetesinde başka bir haber okudu: başka bir gelin, başka bir küvet, başka bir koca.'},

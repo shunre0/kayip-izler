@@ -59,6 +59,14 @@ PROFILES = {
     'price':     ('tr-TR-AhmetNeural', '+8%',  '+16Hz'),
     'broadwood': ('tr-TR-AhmetNeural', '+6%',  '-2Hz'),
     'tolley':    ('tr-TR-AhmetNeural', '-6%',  '-16Hz'),
+    'webb':      ('tr-TR-AhmetNeural', '-8%',  '+4Hz'),
+    'gayle':     ('tr-TR-AhmetNeural', '-10%', '-20Hz'),
+    'carrie':    ('tr-TR-EmelNeural',  '-6%',  '-6Hz'),
+    'garrett':   ('tr-TR-AhmetNeural', '+4%',  '+10Hz'),
+    'hedley':    ('tr-TR-AhmetNeural', '+0%',  '-26Hz'),
+    'quill':     ('tr-TR-AhmetNeural', '-4%',  '-12Hz'),
+    'ezra':      ('tr-TR-AhmetNeural', '+8%',  '+14Hz'),
+    'matthews':  ('tr-TR-AhmetNeural', '-12%', '-8Hz'),
 }
 OUT = 'web/voice'
 

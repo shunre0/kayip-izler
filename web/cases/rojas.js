@@ -125,7 +125,7 @@ ACCUSE:[
 ],
 CINE:{
  intro:[
-  {a:'town',t:'Arjantin kıyısında küçük bir kasaba. Haziran, 1892. Yağmur üç gündür dinmiyor.'},
+  {a:'town',t:'Arjantin kıyısında küçük bir kasaba. Haziran. Yağmur üç gündür dinmiyor.'},
   {a:'house',t:'Gece yarısına doğru bir kadın çığlıklar içinde sokağa fırladı. Rosa Medina. Boğazında bir kesik, ellerinde kan.'},
   {a:'house',t:'Evde iki küçük çocuğu yatıyordu. İkisi de artık nefes almıyordu.'},
   {a:'station',t:'Rosa tek bir isim verdi: komşusu Tomás Varela. Komiser Ruiz onu o gece tutukladı ve "itiraf edene kadar" sorguya aldı.'},

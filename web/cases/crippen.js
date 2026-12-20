@@ -146,7 +146,7 @@ ACCUSE:[
 ],
 CINE:{
  intro:[
-  {a:'town',t:'Londra, Temmuz 1910. Kuzey Londra\'da sıra sıra tuğla evler. Sis her gece biraz daha erken iniyor.'},
+  {a:'town',t:'Londra, Temmuz. Kuzey Londra\'da sıra sıra tuğla evler. Sis her gece biraz daha erken iniyor.'},
   {a:'house',t:'Beş ay önce, Şubat başında, bir müzikhol şarkıcısı ortadan kayboldu. Kora Collins. Sahnedeki adıyla Belle Aurora.'},
   {a:'station',t:'Kocası Dr. Harvey Collins herkese aynı şeyi söyledi: Kora Amerika\'ya gitti. Birkaç hafta sonra bir haber daha verdi: Kora orada ölmüş.'},
   {a:'locked',t:'Ama Kora\'nın arkadaşları bir şey fark etti. Doktorun genç daktilografı onun evine taşınmıştı ve Kora\'nın broşunu takıyordu.'},

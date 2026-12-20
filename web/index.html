@@ -139,6 +139,7 @@ body.mobil.ingame .fab{display:flex}
 <script src="cases/ruxton.js"></script>
 <script src="cases/mahon.js"></script>
 <script src="cases/cream.js"></script>
+<script src="cases/final.js"></script>
 <script>
 {
 /* ================= yardımcılar ================= */
@@ -182,15 +183,35 @@ function face(p,ex='n'){
 
 /* ================= VAKALAR ================= */
 const CASES=[
- {id:'rojas',t:'Kapı Çerçevesindeki İz',d:'e',lv:'Kolay',yr:'1892 · Arjantin',sum:'İki çocuk öldürülmüş, anneleri bir komşuyu suçluyor. Komiser itiraf için sıkıştırıyor. Ama herkes bir şey saklıyor.'},
- {id:'crippen',t:'Bodrumdaki Sessizlik',d:'e',lv:'Kolay',yr:'1910 · Londra',sum:'Bir şarkıcı ortadan kayboluyor. Kocası "Amerika\'ya gitti" diyor.'},
- {id:'lafarge',t:'Tatlı Bir Zehir',d:'m',lv:'Orta',yr:'1840 · Fransa',sum:'Genç bir kocanın ölümü, bir pasta ve yeni bir kimya testi.'},
- {id:'smith',t:'Üçüncü Küvet',d:'m',lv:'Orta',yr:'1915 · İngiltere',sum:'Üç kadın, üç şehir, aynı kaza. Gerçekten kaza mı?'},
- {id:'ruxton',t:'Kayıtsız Adam',d:'h',lv:'Zor',yr:'1935 · İskoçya',sum:'Bir derede kimliği belirsiz kalıntılar. Saygın bir doktor, karısının onu terk ettiğini söylüyor.'},
- {id:'mahon',t:'Soğuk İz',d:'h',lv:'Zor',yr:'1924 · İngiltere',sum:'Kanlı bir bavul, kayıp bir kadın ve polisi kendi hikayesine inandıran bir adam.'},
- {id:'cream',t:'Zehirli Mektuplar',d:'h',lv:'Zor',yr:'1892 · Londra',sum:'Genç kadınlar zehirleniyor. Katil, masum insanları suçlayan mektuplar yazıyor.'},
+ {id:'rojas',t:'Kapı Çerçevesindeki İz',d:'e',lv:'Kolay',yr:'Arjantin',sum:'İki çocuk öldürülmüş, anneleri bir komşuyu suçluyor. Komiser itiraf için sıkıştırıyor. Ama herkes bir şey saklıyor.'},
+ {id:'crippen',t:'Bodrumdaki Sessizlik',d:'e',lv:'Kolay',yr:'Londra',sum:'Bir şarkıcı ortadan kayboluyor. Kocası "Amerika\'ya gitti" diyor.'},
+ {id:'lafarge',t:'Tatlı Bir Zehir',d:'m',lv:'Orta',yr:'Fransa',sum:'Genç bir kocanın ölümü, bir pasta ve yeni bir kimya testi.'},
+ {id:'smith',t:'Üçüncü Küvet',d:'m',lv:'Orta',yr:'İngiltere',sum:'Üç kadın, üç şehir, aynı kaza. Gerçekten kaza mı?'},
+ {id:'ruxton',t:'Kayıtsız Adam',d:'h',lv:'Zor',yr:'İskoçya',sum:'Bir derede kimliği belirsiz kalıntılar. Saygın bir doktor, karısının onu terk ettiğini söylüyor.'},
+ {id:'mahon',t:'Soğuk İz',d:'h',lv:'Zor',yr:'İngiltere',sum:'Kanlı bir bavul, kayıp bir kadın ve polisi kendi hikayesine inandıran bir adam.'},
+ {id:'cream',t:'Zehirli Mektuplar',d:'h',lv:'Zor',yr:'Londra',sum:'Genç kadınlar zehirleniyor. Katil, masum insanları suçlayan mektuplar yazıyor.'},
 ];
-const FINAL={id:'final',t:'Kanatlı Yılan',d:'f',lv:'Final',yr:'???',sum:'Bütün iplerin birleştiği yer.'};
+const FINAL={id:'final',t:'Kanatlı Yılan',d:'f',lv:'Final',yr:'Chicago',sum:'Yedi mühür, tek bir el. Bütün iplerin birleştiği yer.'};
+const ALLC=CASES.concat([FINAL]);
+/* 1. Sezon özeti: yalnızca final çözülünce. Gerçekte olanları bizim dedektif(ler) yapmış olarak anlatır. */
+const SEASON1=[
+ {id:'rojas',w:'Necochea, Arjantin · 1892',t:'{D}, Rosa Medina\'nın evinde yatak odası kapısının çerçevesindeki kanlı başparmak izini buldu{lar} ve onu masum sanılan komşuyla değil, Rosa\'nın kendisiyle eşleştirdi{ler}. Dünyada parmak iziyle çözülen ilk cinayet buydu.'},
+ {id:'crippen',w:'Londra · 1910',t:'{D}, "Amerika\'ya gitti" denen Kora Collins\'i Hilltop Sokağı\'ndaki evin bodrum zemininin altında buldu{lar}. Kaçan Dr. Collins\'i yakalamak için okyanusu daha hızlı bir gemiyle geçti{ler}; bir katil ilk kez telsiz telgrafla yakalandı.'},
+ {id:'lafarge',w:'Corrèze, Fransa · 1840',t:'{D}, Charles Ferrand\'ın mezardan alınan örneklerinde, yeni Marsh testiyle arseniği mahkemenin önünde gösterdi{ler}. Bir zehirleme davası ilk kez laboratuvarda kazanıldı.'},
+ {id:'smith',w:'İngiltere · 1912-1915',t:'{D}, üç ayrı şehirde, üç ayrı adla evlenen bir adamın üç "kaza"sını birbirine bağladı{lar}. Küvet deneyiyle, bayılan bir kadının değil, ayaklarından çekilen bir kadının boğulduğunu gösterdi{ler}.'},
+ {id:'ruxton',w:'Lancaster ve Moffat · 1935',t:'{D}, bir derede yüzleri ve parmak uçları yok edilmiş iki kadına adlarını geri verdi{ler}: kafatasını bir fotoğrafın üstüne bindirerek, sarıldıkları gazetenin yalnızca Lancaster\'a dağıtılan baskısından yola çıkarak.'},
+ {id:'mahon',w:'Crumbles, Sussex · 1924',t:'{D}, Waterloo\'daki bir emanet fişinden yola çıkıp ıssız bir kumsaldaki bungalovu buldu{lar}. Bıçağın cinayetten önce alındığını göstererek "kaza" hikâyesini çökertti{ler}.'},
+ {id:'cream',w:'Lambeth, Londra · 1891-1892',t:'{D}, masum insanları suçlayan şantaj mektuplarının, kadınlara "ilaç" diye striknin veren doktorun elinden çıktığını kanıtladı{lar}. Hapları yutmayıp nehre atan Lou Harper\'ı sağ buldu{lar}.'},
+ {id:'final',w:'Philadelphia, Toronto, Chicago · 1894-1896',t:'{D}, postalanmamış çocuk mektuplarının izini şehir şehir sürdü{lar}, Toronto\'daki bodrumu buldu{lar} ve Webb\'in Chicago\'daki "kale"sinin kapılarını açtı{lar}. Yedi mühürlü kart ve siyah defter ilk kez aynı masada yan yana kondu.'}
+];
+function seasonRecap(){
+  const ch=Object.values(S.chars||{}).filter((v,i,a)=>CH[v]&&a.indexOf(v)===i);
+  const two=ch.length>1, me=CH[myChar()]||CH.asli;
+  const D=two?'Aslı ve Kemal':me.short;
+  const fx=t=>t.replace(/\{D\}/g,D).replace(/([ıiuü])\{l[ae]r\}/g,(m,v)=>v+(two?(/[ıu]/.test(v)?'lar':'ler'):'')).replace(/\{l[ae]r\}/g,'');
+  return `<div class="real"><h3>1. Sezon: ${two?'Dedektiflerin':'Dedektifin'} dosyası</h3>${SEASON1.map(x=>`<p><b>${esc(x.w)}</b><br>${esc(fx(x.t))}</p>`).join('')}<p class="mut small">Yedi vaka, yedi mühür ve bir defter. Kanatlı Yılan hâlâ uçuyor. 2. Sezon yakında.</p></div>`;
+}
+
 
 /* ================= DEDEKTİFLER (geçici hikayeler, Fleryo onaylayınca değişecek) ================= */
 const CH={
@@ -378,9 +399,9 @@ saves:()=>`${top('Son oynanan saveler')}<div class="wrap"><div id="recList" clas
 cases:()=>{
   const solved=S.solved||[];const all=CASES.every(c=>solved.includes(c.id));const mine=(S.owner===(uid||PID));
   const card=c=>{const done=solved.includes(c.id),act=S.cs&&S.cs.id===c.id,lk=!done&&!act&&caseLocked(c.id);if(lk)return `<div class="card col" style="opacity:.55"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span></div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p><button disabled>Kilitli: önce "${esc(lk)}" çözülmeli</button></div>`;return `<div class="card col"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span>${done?'<span class="tag f">Çözüldü</span>':''}</div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p>${c.soon?'<button disabled>Yakında</button>':`<div class="row"><button class="pri" data-case="${c.id}">${act?'Devam et':done?'Tekrar oyna':'Vakayı aç'}</button>${act?`<button class="ghost" data-restart="${c.id}">Baştan başla</button>`:''}</div>`}</div>`};
-  return `${top(S.name,'menu')}<div class="wrap"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Vaka dosyaları</h2><p class="mut small">${solved.length}/${CASES.length} vaka çözüldü${mine?'':' · Katıldığın oda'}</p></div><div class="row">${mine?'':'<button id="copySave">Save\'i kendime al</button>'}<button id="chgChar">${myChar()?'Dedektif: '+esc(CH[myChar()].short):'Dedektif seç'}</button><button id="copyCode">Kodu kopyala</button></div></div>
-  ${all?'<div class="card" style="border-color:#22605a"><h3>Tamamı çözüldü</h3><p class="mut">Bütün vakaları kapattınız. Ya da öyle sanıyorsunuz...</p></div>':''}
-  <div class="grid" style="margin-top:12px">${CASES.map(card).join('')}${all?card(Object.assign({},FINAL,{soon:1})):''}</div></div>`},
+  return `${top(S.name,'menu')}<div class="wrap"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Vaka dosyaları</h2><p class="mut small">${CASES.filter(c=>solved.includes(c.id)).length}/${CASES.length} vaka çözüldü${mine?'':' · Katıldığın oda'}</p></div><div class="row">${mine?'':'<button id="copySave">Save\'i kendime al</button>'}<button id="chgChar">${myChar()?'Dedektif: '+esc(CH[myChar()].short):'Dedektif seç'}</button><button id="copyCode">Kodu kopyala</button></div></div>
+  ${solved.includes('final')?'<div class="card" style="border-color:#8b3a4a"><h3>1. Sezon tamamlandı</h3><details><summary class="mut">Sezonun dosyasını oku</summary>'+seasonRecap()+'</details></div>':all?'<div class="card" style="border-color:#22605a"><h3>Tamamı çözüldü</h3><p class="mut">Bütün vakaları kapattınız. Ya da öyle sanıyorsunuz...</p></div>':''}
+  <div class="grid" style="margin-top:12px">${CASES.map(card).join('')}${all||window.KAYIP_DEBUG?card(FINAL):''}</div></div>`},
 game:()=>gameScreen(),
 char:()=>{const taken=Object.entries(S.chars||{}).filter(([k])=>k!==ME()).map(([,v])=>v);
   return `${top('Dedektifini seç','cases')}<div class="wrap"><p class="mut">Hangi dedektifi oynayacaksın? Birlikte oynuyorsanız her biriniz farklı birini seçer.</p><div class="chars">${Object.entries(CH).map(([k,c])=>`<div class="card col"><div class="face">${face(c.face,'n')}<div class="fp"></div><div class="plate"><b>${esc(c.name)}</b><span class="small mut">${c.age} yaşında</span></div></div><p>${esc(c.tag)}</p>${taken.includes(k)?'<button disabled>Ortağın bu dedektifi seçti</button>':`<button class="pri" data-char="${k}">${esc(c.short)} olarak oyna</button>`}</div>`).join('')}</div></div>`}
@@ -423,9 +444,9 @@ function gameScreen(){
   const c=S.cs;if(!c)return SCREENS.cases();
   const strikes=`<span class="strikes" title="Yanlış suçlama hakkı">${[0,1,2].map(i=>`<i class="${i<c.strikes?'x':''}"></i>`).join('')}</span>`;
   if(loc==='home')return homeView();
-  const head=`<div class="topbar"><button class="ghost" id="gBack">← ${c.place||c.talk||c.scene==='accuse'?'Harita':'Dosyalar'}</button><span class="t">${esc(CASES.find(x=>x.id===c.id).t)}</span><span class="clock">${clock()}</span>${strikes}<button class="ghost pconly" id="gNb">Defter (N)</button><span class="code" style="font-size:16px">${esc(S.code)}</span><span class="peers" id="peers"></span></div>`;
+  const head=`<div class="topbar"><button class="ghost" id="gBack">← ${c.place||c.talk||c.scene==='accuse'?'Harita':'Dosyalar'}</button><span class="t">${esc(ALLC.find(x=>x.id===c.id).t)}</span><span class="clock">${clock()}</span>${strikes}<button class="ghost pconly" id="gNb">Defter (N)</button><span class="code" style="font-size:16px">${esc(S.code)}</span><span class="peers" id="peers"></span></div>`;
   let body='';
-  if(c.scene==='solved')body=`<div class="card col"><h2>Vaka çözüldü</h2><p>${esc(CD.solvedTxt)}</p>${REAL}<div class="row"><button class="pri" id="toCases">Vaka dosyalarına dön</button><button id="replayEnd">Final sahnesini tekrar izle</button></div></div>`;
+  if(c.scene==='solved')body=`<div class="card col"><h2>Vaka çözüldü</h2><p>${esc(CD.solvedTxt)}</p>${c.id==='final'?seasonRecap():''}<div class="row"><button class="pri" id="toCases">Vaka dosyalarına dön</button><button id="replayEnd">Final sahnesini tekrar izle</button></div></div>`;
   else if(c.scene==='failed')body=`<div class="card col"><h2>Vaka kapandı</h2><p>Yanlış kişi mahkum edildi. Baştan deneyebilirsiniz.</p><div class="row"><button class="pri" id="retry">Vakayı baştan aç</button><button data-go="cases">Dosyalar</button></div></div>`;
   else if(c.talk)body=talkView(c.talk);
   else if(c.place)body=placeView(c.place);
@@ -517,7 +538,7 @@ function homeView(){
   const r=R[homeRoom];
   let msg=homeMsg;
   const body=homeRoom==='door'
-    ?`<div class="stage home">${HOME.door(ch,h)}</div><div class="say" style="margin-top:12px">Kapıyı açıyorsun. ${isNight(h)?'Sokak lambaları yağmurda titriyor. Herkes uyuyor.':'Dışarıda sokak uyanmış, yağmur hafifliyor.'} Dosya seni bekliyor.</div><div class="list"><button class="pri" id="goOut" ${c.time>=TIRED?'disabled':''}><span class="n">→</span><span><b>Sokağa çık</b><br><span class="small">${c.time>=TIRED?'Bu saatte çıkamazsın, önce uyu.':'Vakaya git: '+esc(CASES.find(x=>x.id===c.id).t)}</span></span></button><button id="backIn"><span class="n">←</span>Kapıyı kapat, içeri dön</button></div>`
+    ?`<div class="stage home">${HOME.door(ch,h)}</div><div class="say" style="margin-top:12px">Kapıyı açıyorsun. ${isNight(h)?'Sokak lambaları yağmurda titriyor. Herkes uyuyor.':'Dışarıda sokak uyanmış, yağmur hafifliyor.'} Dosya seni bekliyor.</div><div class="list"><button class="pri" id="goOut" ${c.time>=TIRED?'disabled':''}><span class="n">→</span><span><b>Sokağa çık</b><br><span class="small">${c.time>=TIRED?'Bu saatte çıkamazsın, önce uyu.':'Vakaya git: '+esc(ALLC.find(x=>x.id===c.id).t)}</span></span></button><button id="backIn"><span class="n">←</span>Kapıyı kapat, içeri dön</button></div>`
     :`<div class="stage home">${HOME[homeRoom](ch,h)}${r.spots.map(s=>`<button class="hot" style="left:${s.x}%;top:${s.y}%" data-home="${s.id}" aria-label="${esc(s.l)}"><span class="lb">${esc(s.l)}</span>•</button>`).join('')}${showBio&&homeRoom==='bed'?`<div class="bio"><p class="mut small">Gözlerini açıyorsun. Yağmurun sesi. Tavan. Kendi odan.</p><h2>${esc(ch.name)}</h2>${ch.bio.map(x=>`<p>${esc(x)}</p>`).join('')}<button class="pri" id="bioOk">Yataktan kalk</button></div>`:''}</div>
     ${msg?`<div class="say" style="margin-top:12px">${esc(msg)}</div>`:''}
     <div class="list">${r.spots.map((s,i)=>`<button data-home="${s.id}"><span class="n">${i+1}</span>${esc(s.l)}</button>`).join('')}</div>`;
@@ -525,7 +546,7 @@ function homeView(){
 }
 function bindHome(){
   const ch=CH[myChar()]||CH.asli,c=S.cs,h=hourOf();
-  const bo=$('#bioOk');bo&&(bo.onclick=()=>{showBio=false;ls.set('dz_bio_'+S.code+'_'+myChar(),true);homeMsg='Yeni bir gün. Masada açık bir dosya var: '+CASES.find(x=>x.id===c.id).t+'.';render()});
+  const bo=$('#bioOk');bo&&(bo.onclick=()=>{showBio=false;ls.set('dz_bio_'+S.code+'_'+myChar(),true);homeMsg='Yeni bir gün. Masada açık bir dosya var: '+ALLC.find(x=>x.id===c.id).t+'.';render()});
   const go2=r=>{homeRoom=r;homeMsg=null;render()};
   const acts={
     bed(){if(h>=20||h<6){sleep()}else homeMsg='Yatağın dağınık. Daha uyku vakti değil; akşam 20:00\'den sonra uyuyabilirsin.';},
@@ -541,11 +562,11 @@ function bindHome(){
   const bi=$('#backIn');bi&&(bi.onclick=()=>go2('salon'));
 }
 function sleep(){
-  const c=S.cs,ch=CH[myChar()]||CH.asli;const cd=CASES.find(x=>x.id===c.id);
+  const c=S.cs,ch=CH[myChar()]||CH.asli;const cd=ALLC.find(x=>x.id===c.id);
   c.day++;c.time=8*60;commit();
   const wake=[{a:'locked',t:'Gece. Yağmur. Uyku.'},{a:'town',t:'Gün '+c.day+'. Sabah 08.00.'}];
-  const fr=cd&&cd.d==='h'?ch.night.concat([{a:'town',t:'Gün '+c.day+'. Sabah 08.00. Kabusun izi hâlâ üzerinde.'}]):wake;
-  homeRoom='bed';homeMsg=cd&&cd.d==='h'?'Kalbin hâlâ hızlı atıyor. Bir süre tavana bakıyorsun.':'Dinlenmiş uyanıyorsun. Yeni bir gün.';
+  const fr=cd&&/[hf]/.test(cd.d)?ch.night.concat([{a:'town',t:'Gün '+c.day+'. Sabah 08.00. Kabusun izi hâlâ üzerinde.'}]):wake;
+  homeRoom='bed';homeMsg=cd&&/[hf]/.test(cd.d)?'Kalbin hâlâ hızlı atıyor. Bir süre tavana bakıyorsun.':'Dinlenmiş uyanıyorsun. Yeni bir gün.';
   playCine(fr,()=>{});
 }
 function evidencePicker(){
@@ -585,7 +606,8 @@ $('#fabMenu').onclick=()=>{if(!S||!S.cs){go('cases');return}if(loc==='home'){go(
 /* ================= sinematik ================= */
 let cineQ=null;
 function playCine(key,done){
-  const fr=Array.isArray(key)?key:CINE[key];if(!fr)return done&&done();
+  let fr=Array.isArray(key)?key:CINE[key];if(!fr)return done&&done();
+  fr=fr.filter(f=>!f.ch||f.ch===(myChar()||'asli'));if(!fr.length)return done&&done();
   cineQ={fr,i:0,done,timer:null};$('#cine').classList.add('on');showFrame();
 }
 function showFrame(){

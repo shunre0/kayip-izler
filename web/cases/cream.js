@@ -147,7 +147,7 @@ ACCUSE:[
 ],
 CINE:{
  intro:[
-  {a:'town',t:'Londra, Nisan 1892. Thames\'in güney yakası, Lambeth. Gaz lambaları, sis, müzikhollerden taşan şarkılar.'},
+  {a:'town',t:'Londra, Nisan. Thames\'in güney yakası, Lambeth. Gaz lambaları, sis, müzikhollerden taşan şarkılar.'},
   {a:'house',t:'Stamford Sokağı\'nda iki genç kadın gece yarısı kasılmalarla can veriyor. Ölmeden önce bir isim söylüyorlar: "Fred."'},
   {a:'locked',t:'Aynı günlerde Londra\'nın saygın adamlarına mektuplar gelmeye başlıyor. Bir lord, bir hekim, bir kitapçı. Hepsi "zehirci" diye suçlanıyor ve para isteniyor.'},
   {a:'station',t:'Kimse para istemeye gelmiyor. Mektuplar sadece... anlatıyor. Sanki yazan, birinin bilmesini istiyor.'},

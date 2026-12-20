@@ -142,7 +142,7 @@ ACCUSE:[
 ],
 CINE:{
  intro:[
-  {a:'station',t:'Londra, 2 Mayıs 1924. Waterloo istasyonu. İyi giyimli bir adam emanet bürosuna bir fiş uzatıyor.'},
+  {a:'station',t:'Londra, 2 Mayıs. Waterloo istasyonu. İyi giyimli bir adam emanet bürosuna bir fiş uzatıyor.'},
   {a:'locked',t:'Görevli çantayı uzatırken arkasından iki sivil polis yaklaşıyor. Çantanın dikişlerinden kahverengi bir leke sızmış.'},
   {a:'station',t:'Adam şaşırmıyor. Gülümsüyor. "Köpekler için et. Bir yanlışlık olmalı."'},
   {a:'town',t:'Peter Mallory. Satış müdürü, evli, sevimli. Gençken bir bankacıyı çekiçle yaralamaktan hapis yatmış.'},
