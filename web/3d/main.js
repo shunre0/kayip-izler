@@ -11,6 +11,7 @@ import { buildHome, buildRosaHouse } from './scenes.js';
 import { buildTown, buildStation, buildSquare, buildWell } from './scenes2.js';
 import { buildLondon, buildCollinsHouse, buildOffice, buildGuild, buildPharmacy, buildYard } from './scenes3.js';
 import { buildVillage, buildChateau, buildMill, buildVillagePharmacy, buildCourt, buildCemetery } from './scenes4.js';
+import { buildSeaside, buildLodging, buildSurgery, buildInsurance, buildArchive, buildPolice } from './scenes5.js';
 import { initMenu, menuOpen, openMenu } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
 import { person } from './kit.js';
@@ -156,7 +157,9 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     crippen: { town: buildLondon, scenes: { house: buildCollinsHouse, office: buildOffice, guild: buildGuild, pharmacy: buildPharmacy, yard: buildYard },
       place: { house: 'house', office: 'office', guild: 'guild', pharmacy: 'pharmacy', yard: 'yard', lab: 'yard' } },
     lafarge: { town: buildVillage, scenes: { house: buildChateau, mill: buildMill, pharmacy: buildVillagePharmacy, court: buildCourt, cemetery: buildCemetery },
-      place: { chateau: 'house', mill: 'mill', pharmacy: 'pharmacy', court: 'court', cemetery: 'cemetery', lab: 'court' } }
+      place: { chateau: 'house', mill: 'mill', pharmacy: 'pharmacy', court: 'court', cemetery: 'cemetery', lab: 'court' } },
+    smith: { town: buildSeaside, scenes: { lodging: buildLodging, surgery: buildSurgery, insurance: buildInsurance, archive: buildArchive, police: buildPolice },
+      place: { lodging: 'lodging', surgery: 'surgery', insurance: 'insurance', archive: 'archive', police: 'police', lab: 'police' } }
   };
   let caseNow = null;
   function wantedMode(st) {

@@ -94,11 +94,35 @@ DUO.lafarge = {
   ]
 };
 
+DUO.smith = {
+  lodging: [
+    [['a', 'Banyonun kapısında kilit yok.'], ['k', 'Yeni evli bir kadın kilitsiz banyoda yıkanmış.'], ['a', 'Ve kocası aşağıda org çalıyormuş.']],
+    [['k', 'Bu küvete bir yetişkin sığmaz.'], ['a', 'Sığmaz. Ama birinin sığdırması gerekmiş.']]
+  ],
+  surgery: [
+    [['a', 'Ölümden bir gün önce doktora gitmişler.'], ['k', 'Kocası "nöbet geçiriyor" demiş.'], ['a', 'Önce hikâyeyi kuruyor, sonra kazayı.']]
+  ],
+  insurance: [
+    [['k', 'Düğünden üç hafta sonra hayat sigortası.'], ['a', 'Âşık bir koca böyle bir şeyi ilk ay düşünür mü?'], ['k', 'Düşünmez.']]
+  ],
+  archive: [
+    [['a', 'İki yıl önce başka bir şehirde, başka bir gelin.'], ['k', 'Aynı küvet hikâyesi.'], ['a', 'Bir kez kaza olur. İki kez olmaz.']]
+  ],
+  police: [
+    [['k', 'Jüri kanıt ister. Duygu değil.'], ['a', 'O zaman ona kanıt götüreceğiz.']],
+    [['a', 'Shaw hiç sesini yükseltmiyor.'], ['k', 'Ezberlemiş adam bağırmaz.']]
+  ]
+};
+
 // Vakaya özel kendi kendine konuşmalar (genel satırların yerine)
 export const SELF_CASE = {
   crippen: {
     asli: { map: ['Londra sisi. Her şeyi saklıyor.', 'Ortada ceset yok. Ama yalan çok.', 'Bir kadın böyle iz bırakmadan kaybolmaz.'] },
     kemal: { map: ['Bu sis insanın içine işliyor.', 'Ceset yoksa dava yok derler. Ben öyle demem.', 'Doktorun hikayesi fazla düzgün.'] }
+  },
+  smith: {
+    asli: { map: ['Deniz kasabası. Kış. Herkes ya hasta ya yalnız.', 'Üç ayrı şehir, üç ayrı gelin. Aynı küvet.', 'Bu rüzgâr insanın sesini bile götürüyor.'] },
+    kemal: { map: ['Tuz kokusu, yağmur. Bir de yalan.', 'Bir kaza bir kazadır. Üç kaza bir plan.', 'Bu adam her seferinde adını değiştirmiş. Yüzünü değiştirememiş.'] }
   },
   lafarge: {
     asli: { map: ['Kar her şeyi örtüyor. İzleri de.', 'Bir köy, bir şato, bir ölü. Ve herkesin bir fikri var.', 'Zehir sessizdir. Ama iz bırakır.'] },
