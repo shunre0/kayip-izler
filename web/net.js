@@ -199,7 +199,9 @@
     else if (this.role === 'client' && this.conn && this.conn.open) this.conn.send({ t: 'set', doc: this.doc });
   };
   Link.prototype.presence = function (p) {
-    p = p || {}; this.myPres = { nick: p.nick, where: p.where };
+    p = p || {};
+    // oyuncunun adı, yeri; 3D'de sahnesi, konumu ve son konuşmaları (yakındakiler duysun diye)
+    this.myPres = { nick: p.nick, where: p.where, ch: p.ch, sc: p.sc, x: p.x, z: p.z, ry: p.ry, sp: p.sp };
     if (this.role === 'host') this.sendPeers();
     else if (this.role === 'client' && this.conn && this.conn.open) this.conn.send({ t: 'pres', id: myId, p: this.myPres });
   };

@@ -13,6 +13,7 @@ import { buildLondon, buildCollinsHouse, buildOffice, buildGuild, buildPharmacy,
 import { buildVillage, buildChateau, buildMill, buildVillagePharmacy, buildCourt, buildCemetery } from './scenes4.js';
 import { initMenu, menuOpen, openMenu } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
+import { person } from './kit.js';
 import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
 
 (function () {
@@ -468,6 +469,31 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
   $('#w3dAct').addEventListener('click', () => activate(focus));
   $('#w3dEnd').addEventListener('click', () => click('#gBack'));
 
+  /* ---------------- ortak oyun: ortağın bedeni ----------------
+     Aynı sahnedeki öteki dedektif, kendi kıyafetiyle orada durur ve yürür: kimin nerede olduğu görünsün. */
+  const mateObjs = new Map();
+  function updateMates(st, sc, dt) {
+    const seen = new Set();
+    for (const p of st.peers || []) {
+      const pr = p.presence;
+      if (p.sameTab || !pr || !sc || pr.sc !== sc || pr.x == null || !KI.CH[pr.ch] || pr.ch === st.ch) continue;
+      seen.add(p.id);
+      let o = mateObjs.get(p.id);
+      if (o && (o.scene !== scene || o.ch !== pr.ch)) { o.g.parent && o.g.parent.remove(o.g); o = null; }
+      if (!o) {
+        const f = KI.CH[pr.ch].face;
+        const look = { skin: f.skin, hair: f.hair, cloth: f.cloth, legs: '#1e1a18', female: !!f.female, hat: pr.ch === 'kemal' ? '#2a2420' : null, mous: !!f.mous };
+        const g = person({ add: x => scene.add(x) }, pr.x, pr.z, (pr.ry || 0) + Math.PI, look);
+        o = { g, scene, ch: pr.ch }; mateObjs.set(p.id, o);
+      }
+      const k = Math.min(1, dt * 6), g = o.g;
+      g.position.x += (pr.x - g.position.x) * k; g.position.z += (pr.z - g.position.z) * k;
+      let dy = (pr.ry || 0) + Math.PI - g.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+      g.rotation.y += dy * k;
+    }
+    for (const [id, o] of mateObjs) if (!seen.has(id)) { o.g.parent && o.g.parent.remove(o.g); mateObjs.delete(id); }
+  }
+
   /* ---------------- ana döngü ---------------- */
   const clock = new THREE.Clock();
   window.KI3 = { P, get mode() { return mode; }, get lying() { return lying; }, get standing() { return !!standTarget; }, activate: () => activate(focus), get focus() { return focus && focus.id; } };
@@ -478,7 +504,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
     const paused = menuOpen();
-    if (!mode || !world) { lifeTick({ paused }); return; }
+    if (!mode || !world) { lifeTick({ paused, pos: null }); return; }
     const st = KI.st();
     const frozen = paused || !!uiNow || st.cine || !!document.querySelector('.modal') || $('#w3dBio').style.display === 'block';
 
@@ -574,7 +600,9 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     $('#w3dCross').classList.toggle('on', !!focus);
     let notice = false;
     if (focus && focus.hidden && !focus.revealed && !noticed.has(focus.id)) { noticed.add(focus.id); notice = true; }
-    lifeTick({ paused, notice });
+    const sc = mode !== 'home' && st.S && st.S.cs ? mode + '|' + st.S.cs.id : null;
+    lifeTick({ paused, notice, pos: sc ? { sc, x: P.x, z: P.z, yaw: P.yaw } : null });
+    updateMates(st, sc, dt);
     if (!helpShown && locked) { helpShown = performance.now(); }
     if (helpShown && performance.now() - helpShown > 12000) $('#w3dHelp').style.opacity = '0';
 

@@ -164,8 +164,11 @@ export const nowSpeaking = () => speakingWho;
 const queue = [];
 let speaking = false, cur = null;
 /** lines: [[kim, metin], ...]; onLine(kim, metin) altyazı için çağrılır */
-export function say(lines, onLine, onDone) {
-  queue.push({ lines: lines.slice(), onLine, onDone });
+let lineHook = null;
+/** yerel her konuşma satırında çağrılır (ortak oyunda yakındaki ortağa duyurmak için) */
+export function setLineHook(f) { lineHook = f; }
+export function say(lines, onLine, onDone, share, mix) {
+  queue.push({ lines: lines.slice(), onLine, onDone, share, mix });
   if (!speaking) next();
 }
 export function hush() {
@@ -181,6 +184,7 @@ function next() {
   speaking = true;
   const [who, text] = ln;
   job.onLine && job.onLine(who, text);
+  if (job.share && lineHook) { try { lineHook(who, text); } catch (e) {} }
   const key = voiceKey(who, text);
   let done = false;
   const fin = () => { if (done) return; done = true; speakingWho = null; cur = null; setTimeout(next, 280); };
@@ -191,8 +195,65 @@ function next() {
   }
   try {
     const a = new Audio('voice/' + key + '.mp3');
-    a.volume = Math.min(1, settings.voice);
+    const lmix = ln[2] || job.mix;   // satırı ortağın karakteri söylüyorsa uzaklığa göre
+    a.volume = Math.min(1, settings.voice * (lmix ? lmix().vol : 1));
+    if (lmix) { const iv = setInterval(() => { if (cur !== a) return clearInterval(iv); a.volume = Math.min(1, settings.voice * lmix().vol); }, 120); }
     cur = a; speakingWho = who;
+    a.onended = fin; a.onerror = fin;
+    setTimeout(fin, 4000 + text.length * 140);
+    const p = a.play(); if (p && p.catch) p.catch(fin);
+  } catch (e) { fin(); }
+}
+
+/* ---------------- ortağın sesi: uzaklığa göre ----------------
+   Ortak oyunda öteki dedektifin (ve onun sorguladığı kişinin) konuşmaları ayrı bir kanaldan çalar.
+   mix() her an { vol 0..1, pan -1..1 } döner: yaklaştıkça yükselir, uzaklaştıkça kısılır ve boğuklaşır,
+   başka bir yerdeyse hiç duyulmaz. Kendi konuşman sürerken ortağınki kısılır, üst üste binmesin. */
+const rq = [];
+let rOn = false, rCur = null;
+export const remoteBusy = () => rOn;
+export function sayRemote(lines, mix, onLine) {
+  rq.push({ lines: lines.slice(), mix, onLine });
+  if (!rOn) rNext();
+}
+export function hushRemote() { rq.length = 0; rOn = false; if (rCur) { try { rCur.stop(); } catch (e) {} rCur = null; } }
+const graphOk = () => !!ctx && location.protocol !== 'file:' && !!ctx.createStereoPanner;
+function rNext() {
+  const job = rq[0];
+  if (!job) { rOn = false; return; }
+  const ln = job.lines.shift();
+  if (!ln) { rq.shift(); rNext(); return; }
+  const [who, text] = ln;
+  const m0 = job.mix();
+  if (m0.vol <= 0.02) { rNext(); return; }   // duyulmayacak kadar uzakta
+  rOn = true;
+  job.onLine && job.onLine(who, text, m0.vol);
+  const key = voiceKey(who, text);
+  let done = false, iv = null;
+  const fin = () => { if (done) return; done = true; clearInterval(iv); if (rCur) { try { rCur.stop(); } catch (e) {} } rCur = null; setTimeout(rNext, 250); };
+  if (!settings.tts || settings.voice <= 0 || !hasVoice(key)) { setTimeout(fin, Math.max(1800, text.length * 60)); return; }
+  try {
+    const a = new Audio('voice/' + key + '.mp3');
+    let g = null, lp = null, pn = null;
+    if (graphOk()) {
+      try {
+        const src = ctx.createMediaElementSource(a);
+        g = gain(0); lp = filt('lowpass', 9000); pn = ctx.createStereoPanner();
+        chain(src, lp, pn, g, master);
+      } catch (e) { g = null; }
+    }
+    const apply = () => {
+      const m = job.mix(), duck = busy() ? 0.4 : 1;
+      const v = Math.min(1, settings.voice * m.vol * duck);
+      if (g) {
+        const t = ctx.currentTime;
+        g.gain.setTargetAtTime(v, t, 0.08);
+        lp.frequency.setTargetAtTime(700 + 8300 * m.vol * m.vol, t, 0.1);   // uzakta boğuk
+        pn.pan.setTargetAtTime(Math.max(-0.85, Math.min(0.85, m.pan || 0)), t, 0.1);
+      } else a.volume = v;
+    };
+    apply(); iv = setInterval(apply, 100);
+    rCur = { stop: () => { try { a.pause(); } catch (e) {} } };
     a.onended = fin; a.onerror = fin;
     setTimeout(fin, 4000 + text.length * 140);
     const p = a.play(); if (p && p.catch) p.catch(fin);

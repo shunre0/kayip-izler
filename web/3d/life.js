@@ -1,6 +1,6 @@
 // Oyunu canlandıran katman: müzik ve ortam sesleri, sorgu konuşmalarının seslendirilmesi,
 // karakterin kendi kendine konuşması ve aynı yerdeki iki dedektifin sohbeti.
-import { settings, unlock, setAmbience, startMusic, stopMusic, say, hush, busy, sting } from './audio.js';
+import { settings, unlock, setAmbience, startMusic, stopMusic, say, hush, busy, sting, setLineHook, sayRemote, remoteBusy } from './audio.js';
 import { SELF, SELF_CASE, DUO, pick } from './lines.js';
 import { spoken } from './voicekey.js';
 
@@ -16,8 +16,9 @@ body.mobil #subs{bottom:auto;top:30%}
 @keyframes subIn{from{opacity:0;transform:translateY(6px)}}`;
 document.head.appendChild(st);
 const subs = document.createElement('div'); subs.id = 'subs'; subs.setAttribute('aria-live', 'polite'); document.body.appendChild(subs);
-function subtitle(who, text, inner) {
+function subtitle(who, text, inner, far) {
   const d = document.createElement('div');
+  if (far != null) d.style.opacity = String(Math.max(0.45, Math.min(1, far * 1.4)));
   const name = who === 'me' ? '' : nameOf(who);
   d.innerHTML = inner ? `<i>${esc(text)}</i>` : `${name ? `<b>${esc(name)}:</b>` : ''}${esc(text)}`;
   subs.appendChild(d);
@@ -35,7 +36,7 @@ function nameOf(w) {
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { unlock(); refreshAudio(); }, { passive: true }));
 
 /* ---------------- durum takibi ---------------- */
-let last = { clues: null, strikes: null, talkKey: '', day: null, msg: '', tired: false, view: '' };
+let last = { finds: null, strikes: null, clues: null, talkKey: '', day: null, msg: '', tired: false, view: '' };
 let lastSelf = 0, nextIdle = performance.now() + 25000, lastLine = null;
 
 function me() { return KI.st().ch; }
@@ -44,12 +45,12 @@ function selfTalk(kind, force) {
   const ch = me(); if (!ch || !SELF[ch]) return;
   const now = performance.now();
   if (!force && now - lastSelf < 4000) return;
-  if (busy() && !force) return;
+  if ((busy() || remoteBusy()) && !force) return;
   const cid = KI.st().S && KI.st().S.cs && KI.st().S.cs.id;
   const own = SELF_CASE[cid] && SELF_CASE[cid][ch] && SELF_CASE[cid][ch][kind];
   const line = pick(own || SELF[ch][kind], lastLine); if (!line) return;
   lastSelf = now; lastLine = line;
-  say([[ch, line]], (w, t) => subtitle(w, t, true));
+  say([[ch, line]], (w, t) => subtitle(w, t, true), null, true);
 }
 
 let mode3d = null;
@@ -71,15 +72,17 @@ export function lifeSync(mode) {
       if (cur && cur.you && !/^\(/.test(cur.you)) lines.push([me() || 'asli', cur.you]);
       const a = cur ? cur.a : (KI.TALK[c.talk] && KI.TALK[c.talk].intro);
       if (a) lines.push([c.talk, spoken(a)]);
-      say(lines, () => {});
+      say(lines, () => {}, null, true);
     }
   } else if (last.talkKey) { last.talkKey = ''; hush(); }
 
   // yeni ipucu, yanlış suçlama, yorgunluk, kilit, karanlık
-  if (last.clues != null && c.clues.length > last.clues) { sting(); setTimeout(() => selfTalk('clue'), 2200); }
-  if (last.strikes != null && c.strikes > last.strikes) setTimeout(() => selfTalk('strike', true), 600);
-  if (last.day != null && c.day > last.day) setTimeout(() => selfTalk('wake'), 4000);
-  last.clues = c.clues.length; last.strikes = c.strikes; last.day = c.day;
+  // sadece ipucunu bulan / yanlış suçlayan dedektif yorum yapar; ortağın bulduğu ipucu sessiz bir işaretle gelir
+  if (last.finds != null && s.myFinds > last.finds) { sting(); setTimeout(() => selfTalk('clue'), 2200); }
+  else if (last.clues != null && c.clues.length > last.clues) { sting(); partnerNote('Ortağın yeni bir ipucu buldu. Not defterine eklendi.'); }
+  if (last.strikes != null && s.myStrikes > last.strikes) setTimeout(() => selfTalk('strike', true), 600);
+  if (last.day != null && c.day > last.day) setTimeout(() => selfTalk('wake'), 4000 + (isFollower() ? 3500 : 0));
+  last.finds = s.myFinds; last.clues = c.clues.length; last.strikes = s.myStrikes; last.day = c.day;
 
   const say3d = [...document.querySelectorAll('#app .wrap .say')].pop();
   const msg = say3d ? say3d.textContent : '';
@@ -113,8 +116,9 @@ function refreshAudio() {
 /* ---------------- her kare: boşta konuşma ve ikili sohbet ---------------- */
 export function lifeTick(info) {
   const s = KI.st();
-  if (s.view !== 'game' || !s.S || !s.S.cs || s.cine || info.paused) return;
   const now = performance.now();
+  share(s.view === 'game' ? info.pos : null, now);
+  if (s.view !== 'game' || !s.S || !s.S.cs || s.cine || info.paused) return;
   if (now > nextIdle) {
     nextIdle = now + 45000 + Math.random() * 60000;
     if (!busy() && !s.S.cs.talk) {
@@ -124,17 +128,76 @@ export function lifeTick(info) {
     }
   }
   if (info.notice) selfTalk('notice');
+  hearMates(s);
   duo(s, now);
 }
 
-// Aynı yerde iki dedektif varsa: her iki dakikada bir, iki cihazda da aynı anda aynı sohbet
+/* ---------------- ortak oyun: konum paylaşımı ve yakındaki sesler ---------------- */
+let myPos = null, sentAt = 0, sentPos = null, spN = 0, spList = [];
+const heard = {};               // ortağın kimliği -> en son duyulan konuşma numarası
+const HEAR_FULL = 2.5, HEAR_MAX = 16;   // metre: bu kadar yakında tam, bu kadar uzakta hiç duyulmaz
+function sendPres() {
+  sentAt = performance.now(); sentPos = myPos && Object.assign({}, myPos);
+  const p = myPos ? { sc: myPos.sc, x: +myPos.x.toFixed(2), z: +myPos.z.toFixed(2), ry: +myPos.yaw.toFixed(2) } : {};
+  if (spList.length) p.sp = spList;
+  KI.pres && KI.pres(p);
+}
+function share(pos, now) {
+  myPos = pos || null;
+  if (!KI.pres) return;
+  const moved = !sentPos !== !myPos || (myPos && (sentPos.sc !== myPos.sc || Math.hypot(sentPos.x - myPos.x, sentPos.z - myPos.z) > 0.25 || Math.abs(sentPos.yaw - myPos.yaw) > 0.35));
+  if ((moved && now - sentAt > 250) || now - sentAt > 3000) sendPres();
+}
+// kendi konuşmalarım: ortağın cihazı yakındaysa duysun
+setLineHook((who, text) => {
+  if (!myPos) return;
+  spList = spList.concat([{ n: ++spN, w: who, t: text }]).slice(-4);
+  sendPres();
+});
+function mates(s) { return (s.peers || []).filter(p => !p.sameTab && p.presence); }
+export function mateMix(id) {
+  return () => {
+    const p = mates(KI.st()).find(m => m.id === id), pr = p && p.presence;
+    if (!pr || !myPos || !pr.sc || pr.sc !== myPos.sc || pr.x == null) return { vol: 0, pan: 0, d: 99 };
+    const dx = pr.x - myPos.x, dz = pr.z - myPos.z, d = Math.hypot(dx, dz);
+    const k = Math.max(0, Math.min(1, (HEAR_MAX - d) / (HEAR_MAX - HEAR_FULL)));
+    const rx = Math.cos(myPos.yaw), rz = -Math.sin(myPos.yaw);   // dinleyenin sağı
+    const pan = d > 0.3 ? ((dx * rx + dz * rz) / d) * Math.min(1, d / 2) : 0;
+    return { vol: d <= HEAR_FULL ? 1 : k * k, pan, d };
+  };
+}
+function hearMates(s) {
+  for (const m of mates(s)) {
+    const sp = m.presence.sp || [];
+    const top = sp.length ? sp[sp.length - 1].n : 0;
+    if (heard[m.id] == null || top < heard[m.id]) { heard[m.id] = top; continue; }   // ilk görüş ya da ortak yeniden başladı
+    const fresh = sp.filter(e => e.n > heard[m.id]);
+    if (!fresh.length) continue;
+    heard[m.id] = top;
+    const mix = mateMix(m.id);
+    if (mix().vol <= 0.02) continue;   // başka yerde: duyulmaz
+    sayRemote(fresh.map(e => [e.w, e.t]), mix, (w, t, v) => { if (v > 0.2) subtitle(w, t, false, v); });
+  }
+}
+function partnerNote(t) {
+  const d = document.createElement('div'); d.innerHTML = `<i>${esc(t)}</i>`; subs.appendChild(d);
+  while (subs.children.length > 2) subs.firstChild.remove();
+  setTimeout(() => d.remove(), 4000);
+}
+// iki dedektif yan yanaysa: biri "önde" (kimliği küçük olan), öteki kısa bir gecikmeyle konuşur, aynı anda başlamasınlar
+function isFollower() {
+  const s = KI.st(), near = mates(s).filter(m => mateMix(m.id)().vol > 0.05);
+  return near.some(m => String(m.id) < String(KI.cid || ''));
+}
+
+// Yan yana iki dedektif varsa: her iki dakikada bir aynı sohbet, iki cihazda aynı anda.
+// Her cihaz kendi dedektifinin satırını tam sesle, ortağınınkini uzaklığa göre çalar.
 let lastDuoSlot = -1;
 function duo(s, now) {
-  if (!settings.selfTalk || busy()) return;
-  const mine = s.ch; if (!mine) return;
-  const where = s.where;
-  if (!where || where === 'evde' || where === 'dosyalar') return;
-  const other = (s.peers || []).find(p => !p.sameTab && p.presence && p.presence.where === where && /^(Aslı|Kemal)$/.test(p.presence.nick || '') && p.presence.nick !== (mine === 'asli' ? 'Aslı' : 'Kemal'));
+  if (!settings.selfTalk || busy() || remoteBusy()) return;
+  const mine = s.ch; if (!mine || !myPos) return;
+  const partner = mine === 'asli' ? 'kemal' : 'asli';
+  const other = mates(s).find(p => p.presence.ch === partner && mateMix(p.id)().d < 9);
   if (!other) return;
   const slot = Math.floor(Date.now() / 120000);
   if (slot === lastDuoSlot) return;
@@ -143,6 +206,7 @@ function duo(s, now) {
   const own = DUO[c.id] || {};
   const set = (c.place && own[c.place]) || DUO.map; if (!set) return;
   const conv = set[slot % set.length];
-  const lines = conv.map(([w, t]) => [w === 'a' ? 'asli' : 'kemal', t]);
+  const mix = mateMix(other.id);
+  const lines = conv.map(([w, t]) => { const who = w === 'a' ? 'asli' : 'kemal'; return who === mine ? [who, t] : [who, t, mix]; });
   say(lines, (w, t) => subtitle(w, t, false));
 }

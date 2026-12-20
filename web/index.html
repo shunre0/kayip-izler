@@ -249,7 +249,7 @@ function detect(){
 function applyDevice(){document.body.classList.toggle('mobil',device==='mobil');document.body.classList.toggle('pc',device==='pc')}
 
 /* ================= kayıt & senkron ================= */
-function blankCase(id){return {id,day:1,time:480,scene:'intro',place:null,talk:null,clues:[],seen:{},asked:{},flags:{},strikes:0,acc:{},newc:[]}}
+function blankCase(id){return {id,run:Date.now(),day:1,time:480,scene:'intro',place:null,talk:null,clues:[],seen:{},asked:{},flags:{},strikes:0,acc:{},newc:[]}}
 function makeSave(name){return {v:1,code:newCode(),name:name||'Yeni dosya',owner:uid||PID,created:Date.now(),updated:Date.now(),by:CID,solved:[],cs:null,log:[]}}
 let writing=false,again=false;
 async function push(){
@@ -257,7 +257,35 @@ async function push(){
   try{await timeout(db.doc('rooms/'+S.code).set(clone(S)),12000)}catch(e){toast('Bulut kaydı başarısız, bu cihazda saklandı.')}
   writing=false; if(again){again=false;push()}
 }
-function commit(){if(!S)return;S.updated=Date.now();S.by=CID;ls.set('dz_save_'+S.code,S);touchRecent();push();render()}
+function commit(){if(!S)return;S.updated=Math.max(Date.now(),(S.updated||0)+1);S.by=CID;ls.set('dz_save_'+S.code,S);touchRecent();push();render()}
+/* Ortak oyunda her dedektif kendi yolunda: nerede durduğu, kiminle konuştuğu (place, talk, sahne, '_' ile başlayan notlar) bu cihazda kalır.
+   Bulunan ipuçları, bayraklar, sorulan sorular ve zaman iki tarafta birleşir; biri bulduğunu öteki kaybetmez. */
+const NAVSC=['hub','accuse'];
+function mergeIn(d){
+  if(!S)return {S:clone(d)};
+  const newer=(d.updated||0)>=(S.updated||0);
+  const a=S.cs,b=d.cs;
+  const chars=Object.assign({},S.chars||{},d.chars||{});
+  if(!a||!b||a.id!==b.id||(a.run||0)!==(b.run||0)){if(!newer)return null;const n=clone(d);n.chars=chars;return {S:n}}
+  const base=clone(newer?d:S),o=newer?S:d,bc=base.cs,oc=o.cs;let extra=false;
+  oc.clues.forEach(x=>{if(!bc.clues.includes(x)){bc.clues.push(x);if(o===S)extra=true}});
+  for(const k in oc.flags||{})if(!bc.flags[k]){bc.flags[k]=oc.flags[k];if(o===S)extra=true}
+  for(const k in oc.asked||{})if(!bc.asked[k]){bc.asked[k]=oc.asked[k];if(o===S)extra=true}
+  for(const k in oc.seen||{})if(k[0]!=='_'&&!bc.seen[k])bc.seen[k]=oc.seen[k];
+  bc.newc=[...new Set((bc.newc||[]).concat(oc.newc||[]))];
+  if(oc.day>bc.day||(oc.day===bc.day&&oc.time>bc.time)){bc.day=oc.day;bc.time=oc.time}
+  bc.strikes=Math.max(bc.strikes||0,oc.strikes||0);
+  base.chars=chars;
+  base.solved=[...new Set((base.solved||[]).concat(o.solved||[]))];
+  // gezinme bu cihazınki
+  for(const k in bc.seen)if(k[0]==='_')delete bc.seen[k];
+  for(const k in a.seen)if(k[0]==='_')bc.seen[k]=a.seen[k];
+  bc.place=a.place;bc.talk=a.talk;
+  if(NAVSC.includes(a.scene)&&NAVSC.includes(bc.scene))bc.scene=a.scene;
+  if(bc.scene!=='hub'&&bc.scene!=='accuse'){bc.place=null;bc.talk=null}
+  if(bc.scene==='intro'&&a.scene==='hub')bc.scene='hub';
+  return {S:base,extra:extra&&newer};
+}
 function subscribe(){
   try{unsub&&unsub()}catch(e){} unsub=null; if(!db||!S)return;
   const code=S.code;
@@ -265,7 +293,9 @@ function subscribe(){
     if(!snap||!snap.exists||!S||S.code!==code)return;
     const d=snap.data(); if(!d||typeof d!=='object')return;
     if(d.by===CID)return;
-    if((d.updated||0)>=(S.updated||0)){S=clone(d);ls.set('dz_save_'+code,S);render()}
+    const m=mergeIn(d);if(!m)return;
+    S=m.S;ls.set('dz_save_'+code,S);render();
+    if(m.extra){S.updated=Math.max(Date.now(),(S.updated||0)+1);S.by=CID;ls.set('dz_save_'+code,S);push()}
   },()=>{})}catch(e){}
 }
 async function joinLive(){
@@ -277,7 +307,8 @@ async function joinLive(){
     curRoom.onPeers(ch=>{peers=ch.peers||[];renderPeers()},()=>{});
   }catch(e){}
 }
-function sendPresence(){try{curRoom&&curRoom.presence({nick:(CH[myChar()]?CH[myChar()].short:'Dedektif seçiyor'),where:where()})}catch(e){}}
+let pres3d={};
+function sendPresence(){try{curRoom&&curRoom.presence(Object.assign({},pres3d,{nick:(CH[myChar()]?CH[myChar()].short:'Dedektif seçiyor'),where:where(),ch:myChar()||''}))}catch(e){}}
 function where(){syncCase();if(!S||!S.cs)return 'dosyalar';if(view==='game'&&loc==='home')return 'evde';const c=S.cs;if(c.talk)return P[c.talk]?.name||'sorgu';if(c.place)return PLACES[c.place]?.t||'';return c.scene==='accuse'?'suçlama':'harita'}
 function renderPeers(){const el=$('#peers');if(!el)return;el.innerHTML=(peers||[]).filter(p=>p.kind==='viewer').map(p=>{const pr=p.presence||{};return `<span class="peer">${esc(pr.nick||'Dedektif')}${p.sameTab?' (sen)':''}${pr.where?' · '+esc(pr.where):''}</span>`}).join('')}
 
@@ -380,7 +411,8 @@ function leaveSave(){try{unsub&&unsub()}catch(e){}unsub=null;try{curRoom&&curRoo
 /* ================= oyun ekranı ================= */
 const has=c=>S.cs.clues.includes(c);
 const flag=f=>!!S.cs.flags[f];
-function addClue(id){if(!id||has(id))return;S.cs.clues.push(id);S.cs.newc=(S.cs.newc||[]).concat(id);toast('Yeni ipucu: '+CL[id].t)}
+let myFinds=0,myStrikes=0;
+function addClue(id){if(!id||has(id))return;myFinds++;S.cs.clues.push(id);S.cs.newc=(S.cs.newc||[]).concat(id);toast('Yeni ipucu: '+CL[id].t)}
 function gameScreen(){
   const c=S.cs;if(!c)return SCREENS.cases();
   const strikes=`<span class="strikes" title="Yanlış suçlama hakkı">${[0,1,2].map(i=>`<i class="${i<c.strikes?'x':''}"></i>`).join('')}</span>`;
@@ -527,7 +559,7 @@ function accuse(){
   if(!wrong.length){
     S.cs.scene='solved';if(!S.solved.includes(c.id))S.solved.push(c.id);CD.endClue&&addClue(CD.endClue);S.log.push({case:c.id,at:Date.now()});commit();playCine('solved',()=>{});return;
   }
-  c.strikes++;
+  c.strikes++;myStrikes++;
   if(c.strikes>=3){c.scene='failed';commit();playCine('fail',()=>{});return}
   commit();
   const m=$('#accMsg');if(m)m.innerHTML=`<div class="say" style="border-color:var(--red);margin-bottom:12px"><div class="who">${esc(CD.chief)}</div>${esc(CD.chiefNo)} <span class="mut">(${3-c.strikes} hakkınız kaldı)</span><ul>${wrong.slice(0,1).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`;
@@ -583,7 +615,8 @@ document.addEventListener('keydown',e=>{
 
 /* ================= 3D katmanı için köprü ================= */
 window.KI={
-  st:()=>({view,loc,homeRoom,S,ch:myChar(),hour:hourOf(),clock:clock(),cine:!!cineQ,device,peers,where:where()}),
+  st:()=>({view,loc,homeRoom,S,ch:myChar(),hour:hourOf(),clock:clock(),cine:!!cineQ,device,peers,where:where(),myFinds,myStrikes}),
+  cid:CID,pres(o){pres3d=o||{};sendPresence()},
   get PLACES(){return PLACES},get CL(){return CL},get P(){return P},get TALK(){return TALK},get CD(){return CD},
   CH,CASES,render,go,leaveSave,toggleNb,
   reveal(id){if(S&&S.cs){S.cs.seen['rv_'+id]=1}}
