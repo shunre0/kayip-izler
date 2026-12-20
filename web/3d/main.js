@@ -332,6 +332,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
   // çevredeki ek ışınlar sadece eşyaların kendisine atılır (her karede bütün sahneyi 9 kez taramak oyunu takıyordu).
   const OFFS = [[0.03, 0], [-0.03, 0], [0, 0.045], [0, -0.045], [0.05, 0.05], [-0.05, -0.05], [0.05, -0.05], [-0.05, 0.05]];
   let pickWall = Infinity;
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   function pick() {
     if (!world) return null;
     center.set(0, 0);
@@ -341,7 +342,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     const wall = pickWall;
     for (const [ox, oy] of OFFS) {
       center.set(ox, oy); ray.setFromCamera(center, camera); ray.far = 2.6;
-      const h = ray.intersectObjects(metas, true)[0];
+      const h = ray.intersectObjects(metas, true).find(x => shown(x.object));
       if (!h || h.distance > wall + 0.15) continue;
       const i2 = h.object.userData.item; if (!i2 || i2.enabled === false) continue;
       const reach = i2.hidden && !i2.revealed ? Math.min(i2.reach, 1.4) : i2.reach;
@@ -358,6 +359,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     let wall = Infinity; pickWall = Infinity;
     for (const h of hits) {
       if (h.object.isLine || h.object.isLineSegments || h.object.isPoints) continue;
+      if (!shown(h.object)) continue;
       const it = h.object.userData.item;
       if (!it) { if (wall === Infinity) { wall = h.distance; pickWall = wall; } if (h.distance > wall + 0.15) break; continue; }
       if (it.enabled === false) continue;
