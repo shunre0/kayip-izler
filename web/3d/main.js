@@ -328,11 +328,26 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
   }
   const ray = new THREE.Raycaster();
   const center = new THREE.Vector2(0, 0);
-  // ince eşyalar (kürek, kâğıt, kapsül) tam ortaya denk gelmese de seçilebilsin: merkezin çevresine birkaç ışın daha
-  const OFFS = [[0, 0], [0.03, 0], [-0.03, 0], [0, 0.045], [0, -0.045], [0.05, 0.05], [-0.05, -0.05], [0.05, -0.05], [-0.05, 0.05]];
+  // ince eşyalar (kürek, kâğıt, kapsül) tam ortaya denk gelmese de seçilebilsin. Merkez ışını bütün sahneye,
+  // çevredeki ek ışınlar sadece eşyaların kendisine atılır (her karede bütün sahneyi 9 kez taramak oyunu takıyordu).
+  const OFFS = [[0.03, 0], [-0.03, 0], [0, 0.045], [0, -0.045], [0.05, 0.05], [-0.05, -0.05], [0.05, -0.05], [-0.05, 0.05]];
+  let pickWall = Infinity;
   function pick() {
     if (!world) return null;
-    for (const [ox, oy] of OFFS) { center.set(ox, oy); const it = pick1(); if (it) { center.set(0, 0); return it; } }
+    center.set(0, 0);
+    const it = pick1(); if (it) return it;
+    const metas = world.items.filter(i => i.enabled !== false && i.mesh).map(i => i.mesh);
+    if (!metas.length) return null;
+    const wall = pickWall;
+    for (const [ox, oy] of OFFS) {
+      center.set(ox, oy); ray.setFromCamera(center, camera); ray.far = 2.6;
+      const h = ray.intersectObjects(metas, true)[0];
+      if (!h || h.distance > wall + 0.15) continue;
+      const i2 = h.object.userData.item; if (!i2 || i2.enabled === false) continue;
+      const reach = i2.hidden && !i2.revealed ? Math.min(i2.reach, 1.4) : i2.reach;
+      const hd = Math.hypot(h.point.x - camera.position.x, h.point.z - camera.position.z);
+      if (Math.min(h.distance, hd + 0.3) <= reach) { center.set(0, 0); return i2; }
+    }
     center.set(0, 0);
     return null;
   }
@@ -340,11 +355,11 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
     ray.setFromCamera(center, camera);
     ray.far = 2.6;
     const hits = ray.intersectObjects(world.g.children, true);
-    let wall = Infinity;
+    let wall = Infinity; pickWall = Infinity;
     for (const h of hits) {
       if (h.object.isLine || h.object.isLineSegments || h.object.isPoints) continue;
       const it = h.object.userData.item;
-      if (!it) { if (wall === Infinity) wall = h.distance; if (h.distance > wall + 0.15) break; continue; }
+      if (!it) { if (wall === Infinity) { wall = h.distance; pickWall = wall; } if (h.distance > wall + 0.15) break; continue; }
       if (it.enabled === false) continue;
       if (h.distance > wall + 0.15) break;
       const reach = it.hidden && !it.revealed ? Math.min(it.reach, 1.4) : it.reach;
