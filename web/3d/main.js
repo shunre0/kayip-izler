@@ -328,8 +328,15 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
   }
   const ray = new THREE.Raycaster();
   const center = new THREE.Vector2(0, 0);
+  // ince eşyalar (kürek, kâğıt, kapsül) tam ortaya denk gelmese de seçilebilsin: merkezin çevresine birkaç ışın daha
+  const OFFS = [[0, 0], [0.03, 0], [-0.03, 0], [0, 0.045], [0, -0.045], [0.05, 0.05], [-0.05, -0.05], [0.05, -0.05], [-0.05, 0.05]];
   function pick() {
     if (!world) return null;
+    for (const [ox, oy] of OFFS) { center.set(ox, oy); const it = pick1(); if (it) { center.set(0, 0); return it; } }
+    center.set(0, 0);
+    return null;
+  }
+  function pick1() {
     ray.setFromCamera(center, camera);
     ray.far = 2.6;
     const hits = ray.intersectObjects(world.g.children, true);
@@ -341,7 +348,9 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
       if (it.enabled === false) continue;
       if (h.distance > wall + 0.15) break;
       const reach = it.hidden && !it.revealed ? Math.min(it.reach, 1.4) : it.reach;
-      return h.distance <= reach ? it : null;
+      // erişim yataydaki uzaklığa göre: yerdeki küçük şeyler (tuğla, kapsül) eğilip bakınca da seçilebilsin
+      const hd = Math.hypot(h.point.x - camera.position.x, h.point.z - camera.position.z);
+      return Math.min(h.distance, hd + 0.3) <= reach ? it : null;
     }
     return null;
   }

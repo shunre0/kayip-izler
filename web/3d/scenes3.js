@@ -293,11 +293,14 @@ export function buildCollinsHouse(scene, o) {
   // kürek
   const shovel = new THREE.Group(); shovel.position.set(24.75, 0, 2.6); shovel.rotation.z = 0.25;
   b.cyl(0.02, 0.02, 1.1, 0, 0.75, 0, M('#ffffff', { map: T.wood('#5a4028') }), { parent: shovel });
-  b.box(0.25, 0.3, 0.03, 0, 0.15, 0, M('#4a4a4e', { metalness: 0.7 }), { parent: shovel });
+  b.box(0.25, 0.3, 0.03, 0, 0.15, 0, M('#4a4a4e', { metalness: 0.7 }), { parent: shovel, ry: Math.PI / 2 });
+  b.box(0.5, 1.4, 0.5, 0, 0.7, 0, new THREE.MeshBasicMaterial({ visible: false }), { parent: shovel, cast: false, recv: false });
   b.add(shovel);
+  b.lamp(24.2, 1.2, 2.6, '#ffcf8a', 1.2, 3);
   // gevşek tuğlalar ve (bulunduktan sonra) çukur
   const loose = new THREE.Group(); loose.position.set(22.6, 0, 1.6);
   for (let i = 0; i < 6; i++) b.box(0.22, 0.04, 0.11, (i % 3) * 0.24 - 0.24, 0.02, Math.floor(i / 3) * 0.13, M('#5a463a'), { parent: loose, cast: false });
+  b.box(0.9, 0.25, 0.5, 0, 0.12, 0.06, new THREE.MeshBasicMaterial({ visible: false }), { parent: loose, cast: false, recv: false });
   b.add(loose);
   const pit = new THREE.Group(); pit.position.set(22.6, 0, 1.6); pit.visible = false;
   b.box(1.4, 0.02, 1.0, 0, 0.012, 0, M('#1a1410'), { parent: pit, cast: false });
