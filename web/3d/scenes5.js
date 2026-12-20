@@ -501,8 +501,8 @@ export function buildPolice(scene, o) {
   b.box(2.2, 0.08, 0.5, 5.6, 0.48, 6.4, dw); b.solid(4.5, 6.7, 6.1, 6.7);
   // nezarethane: parmaklıklar (x 8..12, z 0..3.4)
   const bar = M('#2a2a2a', { metalness: 0.7, roughness: 0.4 });
-  for (let x = 8.1; x <= 12; x += 0.18) b.cyl(0.018, 0.018, H, x, H / 2, 3.4, bar, { cast: false });
-  for (let z = 0.1; z <= 3.4; z += 0.18) b.cyl(0.018, 0.018, H, 8.0, H / 2, z, bar, { cast: false });
+  for (let x = 8.1; x <= 12; x += 0.18) b.cyl(0.018, 0.018, H, x, H / 2, 3.4, bar, { cast: false }).userData.see = 1;
+  for (let z = 0.1; z <= 3.4; z += 0.18) b.cyl(0.018, 0.018, H, 8.0, H / 2, z, bar, { cast: false }).userData.see = 1;
   b.box(4, 0.05, 0.05, 10, 2.1, 3.4, bar); b.solid(7.9, 12, 3.3, 3.5); b.solid(7.9, 8.1, 0, 3.4);
   b.box(1.8, 0.4, 0.7, 10.6, 0.2, 1.0, M('#ffffff', { map: T.fabric('#4a4a3a') }));
   b.lamp(10, 2.6, 1.6, '#ffe2a0', dark ? 1.2 : 0.4, 4);

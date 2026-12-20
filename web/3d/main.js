@@ -18,7 +18,7 @@ import { buildLambeth, buildStamford, buildCloverRoom, buildCraneRoom, buildBack
 import { buildEnglewood, buildCallowhill, buildFidelity, buildCarrieRoom, buildMoyamensing, buildTorontoCellar, buildCastleShop, buildCastleUpstairs, buildCastleBasement, buildMorgue } from './scenes9.js';
 import { initMenu, menuOpen, openMenu } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
-import { person } from './kit.js';
+import { person, glassMat } from './kit.js';
 import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
 
 (function () {
@@ -78,7 +78,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
   const root = document.createElement('div');
   root.id = 'w3d';
   root.innerHTML = `<div id="w3dCross"></div><div id="w3dPrompt"></div><div id="w3dClick">Bakmak için tıkla</div>
-  <div id="w3dHelp"><b>WASD</b> yürü · <b>Fare</b> bak · <b>E</b> / tık incele · <b>Shift</b> koş · <b>N</b> defter · <b>Esc</b> fareyi bırak</div>
+  <div id="w3dHelp"><b>WASD</b> yürü · <b>Fare</b> bak · <b>E</b> / tık incele · <b>Shift</b> koş · <b>N</b> defter · <b>T</b> sohbet · <b>Esc</b> fareyi bırak</div>
   <div id="w3dMsg" role="status"></div><div id="w3dBio"></div>
   <div id="w3dJoy"><i></i></div><button id="w3dAct" disabled>İncele</button><button id="w3dEnd">Konuşmayı bitir ✕</button>`;
   document.body.appendChild(root);
@@ -332,6 +332,8 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
   // çevredeki ek ışınlar sadece eşyaların kendisine atılır (her karede bütün sahneyi 9 kez taramak oyunu takıyordu).
   const OFFS = [[0.03, 0], [-0.03, 0], [0, 0.045], [0, -0.045], [0.05, 0.05], [-0.05, -0.05], [0.05, -0.05], [-0.05, 0.05]];
   let pickWall = Infinity;
+  // sis, ışık huzmesi gibi saydam efektler ve görünmez kutular nişanı kesmez (cam keser)
+  const ghost = (o, m = o.material) => !!o.userData.see || (!!m && !Array.isArray(m) && (m.visible === false || (m.transparent && m.depthWrite === false && m !== glassMat && m.opacity < 0.35)));
   const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   function pick() {
     if (!world) return null;
@@ -361,6 +363,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
       if (h.object.isLine || h.object.isLineSegments || h.object.isPoints) continue;
       if (!shown(h.object)) continue;
       const it = h.object.userData.item;
+      if (!it && ghost(h.object)) continue;
       if (!it) { if (wall === Infinity) { wall = h.distance; pickWall = wall; } if (h.distance > wall + 0.15) break; continue; }
       if (it.enabled === false) continue;
       if (h.distance > wall + 0.15) break;
@@ -538,6 +541,60 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
   /* ---------------- ana döngü ---------------- */
   const clock = new THREE.Clock();
   window.KI3 = { P, get mode() { return mode; }, get lying() { return lying; }, get standing() { return !!standTarget; }, activate: () => activate(focus), get focus() { return focus && focus.id; } };
+  if (window.KAYIP_DEBUG) Object.assign(window.KI3, { probe, aim(x, z, t) { camera.position.set(x, EYE, z); const dx = t[0] - x, dz = t[2] - z; camera.rotation.set(0, 0, 0); camera.rotation.order = "YXZ"; camera.rotation.y = Math.atan2(-dx, -dz); camera.rotation.x = Math.atan2(t[1] - EYE, Math.hypot(dx, dz)); camera.updateMatrixWorld(true); const r = pick(); ray.setFromCamera(center, camera); ray.far = 2.6; return { r: r && r.id, hits: ray.intersectObjects(world.g.children, true).slice(0, 5).map(h => [h.object.userData.item ? h.object.userData.item.id + JSON.stringify([h.object.userData.item.enabled, h.object.userData.item.reach, h.object.userData.item.hidden, h.object.userData.item.revealed, shown(h.object)]) : h.object.type, +h.distance.toFixed(2)]) }; } });
+  // test aracı: her etkileşim noktasına yürünebilen yerlerden bakılınca seçilebiliyor mu?
+  function probe(kinds) {
+    if (!world) return null;
+    kinds = kinds || ['hs'];
+    const S = 0.2, sp = world.spawn || P;
+    let x0 = sp.x, x1 = sp.x, z0 = sp.z, z1 = sp.z;
+    [sp].concat(Object.values(world.spawnAt || {})).forEach(c => { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z); });
+    world.cols.forEach(c => { x0 = Math.min(x0, c.x0); x1 = Math.max(x1, c.x1); z0 = Math.min(z0, c.z0); z1 = Math.max(z1, c.z1); });
+    x0 -= 2; z0 -= 2; x1 += 2; z1 += 2;
+    const W = Math.ceil((x1 - x0) / S), H = Math.ceil((z1 - z0) / S), seen = new Uint8Array(W * H);
+    const cell = (x, z) => [Math.round((x - x0) / S), Math.round((z - z0) / S)];
+    const seeds = [sp].concat(Object.values(world.spawnAt || {}), world.items.filter(i => i.kind === 'tp' && i.to).map(i => i.to)), q = [];
+    seeds.forEach(s => { for (const [ox, oz] of [[0, 0], [S, 0], [-S, 0], [0, S], [0, -S]]) { const [i, j] = cell(s.x + ox, s.z + oz); if (i >= 0 && j >= 0 && i < W && j < H && !seen[j * W + i] && !blocked(x0 + i * S, z0 + j * S)) { seen[j * W + i] = 1; q.push([i, j]); } } });
+    while (q.length) {
+      const [i, j] = q.pop();
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= W || b >= H || seen[b * W + a]) continue;
+        if (blocked(x0 + a * S, z0 + b * S)) { seen[b * W + a] = 2; continue; }
+        seen[b * W + a] = 1; q.push([a, b]);
+      }
+    }
+    const ok = (x, z) => { const [i, j] = cell(x, z); return i >= 0 && j >= 0 && i < W && j < H && seen[j * W + i] === 1; };
+    const box = new THREE.Box3(), tgt = new THREE.Vector3(), out = [];
+    const sv = { x: camera.position.x, y: camera.position.y, z: camera.position.z, ry: camera.rotation.y, rx: camera.rotation.x };
+    world.items.filter(it => kinds.includes(it.kind) && it.enabled !== false).forEach(it => {
+      it.mesh.updateMatrixWorld(true); box.setFromObject(it.mesh); box.getCenter(tgt);
+      const lx = (box.max.x - box.min.x) * 0.3, lz = (box.max.z - box.min.z) * 0.3, ty = box.max.y - 0.02;
+      const aims = [tgt.clone(), new THREE.Vector3(tgt.x, ty, tgt.z), new THREE.Vector3(tgt.x + lx, ty, tgt.z), new THREE.Vector3(tgt.x - lx, ty, tgt.z), new THREE.Vector3(tgt.x, ty, tgt.z + lz), new THREE.Vector3(tgt.x, ty, tgt.z - lz)];
+      let good = 0, tried = 0, best = null; it._why = null;
+      for (const d of [0.5, 0.8, 1.1, 1.4, 1.8]) for (let k = 0; k < 16; k++) {
+        const a = k / 16 * Math.PI * 2, x = tgt.x + Math.cos(a) * d, z = tgt.z + Math.sin(a) * d;
+        if (!ok(x, z)) continue;
+        tried++;
+        let hit = false;
+        for (const t of aims) {
+          camera.position.set(x, EYE, z);
+          const dx = t.x - x, dz = t.z - z, dist = Math.hypot(dx, dz);
+          camera.rotation.set(0, 0, 0); camera.rotation.order = 'YXZ';
+          camera.rotation.y = Math.atan2(-dx, -dz); camera.rotation.x = Math.max(-1.35, Math.atan2(t.y - EYE, dist));
+          camera.updateMatrixWorld(true);
+          const r = pick(); if (r === it) { hit = true; break; }
+        }
+        if (hit) { good++; if (!best) best = { x: +x.toFixed(2), z: +z.toFixed(2) }; }
+        else if (!it._why && d >= 0.8) {
+          ray.setFromCamera(center, camera); ray.far = 2.6;
+          it._why = { from: [+x.toFixed(2), +z.toFixed(2)], hits: ray.intersectObjects(world.g.children, true).slice(0, 4).map(h => [h.object.userData.item ? h.object.userData.item.id : (h.object.type + ':' + (h.object.material && h.object.material.color ? h.object.material.color.getHexString() : '') + (shown(h.object) ? '' : ':gizli')), +h.distance.toFixed(2)]) };
+        }
+      }
+      out.push({ id: it.id, label: it.label, hidden: !!it.hidden, tried, good, best, why: good < 4 ? it._why : undefined, at: [+tgt.x.toFixed(2), +tgt.y.toFixed(2), +tgt.z.toFixed(2)] });
+    });
+    camera.position.set(sv.x, sv.y, sv.z); camera.rotation.y = sv.ry; camera.rotation.x = sv.rx; camera.updateMatrixWorld(true);
+    return out;
+  }
   let bob = 0, helpShown = 0, runTime = 0, breathT = 0, npcT = 0;
   const tmpV = new THREE.Vector3();
   const noticed = new Set();

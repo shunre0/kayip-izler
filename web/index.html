@@ -122,6 +122,18 @@ body.mobil.ingame .fab{display:flex}
 .chars .face{aspect-ratio:1/1}
 .real{border-left:3px solid var(--acc);padding-left:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#chatBtn{position:fixed;z-index:41;display:none;background:rgba(20,8,11,.9);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:5px 11px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+#chatBtn b{display:none;margin-left:6px;background:var(--red);color:#fff;border-radius:9px;padding:0 6px;font-size:12px}
+#chatBtn.new b{display:inline-block}
+#chatBox{position:fixed;z-index:41;display:none;width:min(340px,calc(100vw - 20px));background:rgba(16,6,9,.96);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);flex-direction:column;overflow:hidden}
+#chatBox.on{display:flex}
+#chatLog{max-height:min(42vh,320px);min-height:90px;overflow:auto;padding:10px 12px;font:14px/1.45 Inter,system-ui,sans-serif;color:var(--ink)}
+#chatLog .m{margin:0 0 6px;word-wrap:break-word}#chatLog .m i{font-style:normal;color:var(--mut);font-size:11px;margin-left:4px}
+#chatLog .m b{color:var(--gold)}#chatLog .m.me b{color:var(--acc)}
+#chatLog .e{color:var(--mut);font-size:13px}
+#chatBox form{display:flex;gap:6px;border-top:1px solid var(--line);padding:8px}
+#chatBox input{flex:1;min-width:0;background:#0e0507;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px;font:15px Inter,system-ui,sans-serif}
+#chatBox button{border-radius:8px;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -131,6 +143,8 @@ body.mobil.ingame .fab{display:flex}
 <aside id="nb" aria-label="Defter"><div class="hd"><h3 style="margin:0;flex:1">Dedektif defteri</h3><button class="ghost" id="nbClose" aria-label="Defteri kapat">Kapat</button></div><div class="bd" id="nbBody"></div></aside>
 <div class="fab"><button id="fabNb">Defter</button><button id="fabMenu">Menü</button></div>
 <div id="toast" aria-live="polite"></div>
+<button id="chatBtn" type="button" title="Sohbet (T)">💬 Sohbet<b>0</b></button>
+<div id="chatBox" role="dialog" aria-label="Sohbet"><div id="chatLog"></div><form id="chatF"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Ortağına yaz…"><button class="pri" type="submit">Gönder</button></form></div>
 
 <script src="cases/rojas.js"></script>
 <script src="cases/crippen.js"></script>
@@ -331,11 +345,12 @@ async function joinLive(){
     try{curRoom&&await curRoom.leave()}catch(e){}
     curRoom=await roomCap.join('dz-'+S.code.toLowerCase());
     sendPresence();
-    curRoom.onPeers(ch=>{peers=ch.peers||[];renderPeers()},()=>{});
+    curRoom.onPeers(ch=>{peers=ch.peers||[];renderPeers();chatIngest()},()=>{});
   }catch(e){}
 }
 let pres3d={};
-function sendPresence(){try{curRoom&&curRoom.presence(Object.assign({},pres3d,{nick:(CH[myChar()]?CH[myChar()].short:'Dedektif seçiyor'),where:where(),ch:myChar()||''}))}catch(e){}}
+let chatMine=[],chatLog=[],chatCode=null,chatUnread=0;
+function sendPresence(){try{curRoom&&curRoom.presence(Object.assign({},pres3d,{nick:(CH[myChar()]?CH[myChar()].short:'Dedektif seçiyor'),where:where(),ch:myChar()||'',chat:chatMine.slice(-15)}))}catch(e){}}
 function where(){syncCase();if(!S||!S.cs)return 'dosyalar';if(view==='game'&&loc==='home')return 'evde';const c=S.cs;if(c.talk)return P[c.talk]?.name||'sorgu';if(c.place)return PLACES[c.place]?.t||'';return c.scene==='accuse'?'suçlama':'harita'}
 function renderPeers(){const el=$('#peers');if(!el)return;el.innerHTML=(peers||[]).filter(p=>p.kind==='viewer').map(p=>{const pr=p.presence||{};return `<span class="peer">${esc(pr.nick||'Dedektif')}${p.sameTab?' (sen)':''}${pr.where?' · '+esc(pr.where):''}</span>`}).join('')}
 
@@ -370,7 +385,7 @@ function render(){
   if(!device&&view!=='device'){view='device'}
   a.innerHTML=(SCREENS[view]||SCREENS.menu)();
   bind[view]&&bind[view]();
-  renderPeers();
+  renderPeers();chatLoad();chatPos();
   try{window.KI_after&&window.KI_after()}catch(e){console.error(e)}
   if($('#nb').classList.contains('on'))renderNb();
 }
@@ -387,7 +402,7 @@ settings:()=>`${top('Ayarlar')}<div class="wrap col" style="max-width:560px">
 controls:()=>`${top('Kontroller')}<div class="wrap"><div class="ctlgrid">
 <div class="card"><h3>Bilgisayar</h3><table><tbody>
 <tr><td>Fare tıklaması</td><td>İncele, konuş, seç</td></tr><tr><td><span class="kbd">1</span>–<span class="kbd">9</span></td><td>Soru ya da seçenek seç</td></tr>
-<tr><td><span class="kbd">Boşluk</span> / <span class="kbd">Enter</span></td><td>Sinematikte ilerle</td></tr><tr><td><span class="kbd">N</span></td><td>Defteri aç / kapat</td></tr>
+<tr><td><span class="kbd">Boşluk</span> / <span class="kbd">Enter</span></td><td>Sinematikte ilerle</td></tr><tr><td><span class="kbd">N</span></td><td>Defteri aç / kapat</td></tr><tr><td><span class="kbd">T</span></td><td>Sohbeti aç (ortağına yaz)</td></tr>
 <tr><td><span class="kbd">K</span></td><td>Kanıt göster</td></tr><tr><td><span class="kbd">Esc</span></td><td>Geri / kapat</td></tr></tbody></table></div>
 <div class="card"><h3>Mobil / Tablet</h3><table><tbody>
 <tr><td>Dokun</td><td>İncele, konuş, seç</td></tr><tr><td>Turkuaz halkalar</td><td>Olay yerinde incelenecek noktalar</td></tr>
@@ -642,6 +657,41 @@ document.addEventListener('keydown',e=>{
   if((e.key==='k'||e.key==='K')&&$('#showEv')){evidencePicker();return}
   if(/^[1-9]$/.test(e.key)){const btns=[...document.querySelectorAll('.list button:not([disabled])')];const b=btns[+e.key-1];b&&b.click()}
 });
+
+
+/* ================= yazılı sohbet =================
+   Her oyuncunun son mesajları kendi varlık bilgisinde (presence) gider; öteki taraf bunları birleştirip gösterir.
+   Mesajlar dosyaya (oda koduna) göre cihazda saklanır, yeniden katılınca geçmiş kaybolmaz. */
+function chatLoad(){if(!S||S.code===chatCode)return;chatCode=S.code;chatMine=ls.get('dz_chatme_'+chatCode,[]);chatLog=ls.get('dz_chat_'+chatCode,[]);chatUnread=0;chatDraw()}
+function chatSave(){if(!chatCode)return;ls.set('dz_chatme_'+chatCode,chatMine.slice(-15));ls.set('dz_chat_'+chatCode,chatLog.slice(-80))}
+function chatNick(){return CH[myChar()]?CH[myChar()].short:'Dedektif'}
+function chatAdd(m,mine){if(chatLog.some(x=>x.k===m.k))return false;chatLog.push(Object.assign({},m,{me:!!mine}));if(chatLog.length>80)chatLog=chatLog.slice(-80);return true}
+function chatSend(text){text=String(text||'').trim().slice(0,200);if(!text||!S)return;chatLoad();
+  const m={k:CID+'-'+Date.now().toString(36),n:chatNick(),x:text,t:Date.now()};chatMine.push(m);if(chatMine.length>15)chatMine=chatMine.slice(-15);chatAdd(m,true);chatSave();sendPresence();chatDraw()}
+function chatIngest(){if(!S)return;chatLoad();let got=0,last=null;
+  for(const p of peers||[]){if(p.sameTab)continue;const pr=p.presence||{};for(const m of (Array.isArray(pr.chat)?pr.chat:[])){if(!m||typeof m.k!=='string'||typeof m.x!=='string')continue;if(m.k.startsWith(CID+'-'))continue;
+    if(chatAdd({k:m.k,n:String(m.n||pr.nick||'Dedektif').slice(0,20),x:m.x.slice(0,200),t:+m.t||Date.now()},false)){got++;last=chatLog[chatLog.length-1]}}}
+  if(!got)return;chatSave();
+  if(!$('#chatBox').classList.contains('on')){chatUnread+=got;if(last)toast(last.n+': '+last.x)}
+  chatDraw()}
+function chatDraw(){const lg=$('#chatLog');if(!lg)return;
+  const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  lg.innerHTML=chatLog.length?chatLog.map(m=>`<p class="m${m.me?' me':''}"><b>${esc(m.n)}</b><i>${hm(m.t)}</i><br>${esc(m.x)}</p>`).join(''):'<p class="e">Henüz mesaj yok. Ortağın odadayken yazdıkların ona görünür.</p>';
+  lg.scrollTop=lg.scrollHeight;const b=$('#chatBtn');b.classList.toggle('new',chatUnread>0);b.querySelector('b').textContent=chatUnread>9?'9+':chatUnread}
+function chatPos(){const b=$('#chatBtn'),box=$('#chatBox');const code=document.querySelector('.topbar .code');
+  const show=!!(S&&code&&code.offsetParent&&!cineQ);b.style.display=show?'block':'none';if(!show){box.classList.remove('on');return}
+  const r=code.getBoundingClientRect(),right=Math.max(8,innerWidth-r.right);b.style.top=(r.bottom+8)+'px';b.style.right=right+'px';
+  box.style.top=(r.bottom+8+b.offsetHeight+6)+'px';box.style.right=right+'px'}
+function chatToggle(on){const box=$('#chatBox');on=on==null?!box.classList.contains('on'):on;box.classList.toggle('on',on);
+  if(on){chatLoad();chatUnread=0;chatDraw();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}if(device!=='mobil')setTimeout(()=>$('#chatIn').focus(),30)}else $('#chatIn').blur()}
+$('#chatBtn').onclick=()=>chatToggle();
+$('#chatF').onsubmit=e=>{e.preventDefault();const i=$('#chatIn');chatSend(i.value);i.value='';if(device==='mobil')i.blur()};
+// Esc sohbeti kapatır (oyun menüsünü açmaz), T sohbeti açar
+window.addEventListener('keydown',e=>{const open=$('#chatBox').classList.contains('on');
+  if(e.key==='Escape'&&open){e.stopImmediatePropagation();e.preventDefault();chatToggle(false);return}
+  if(e.target.id==='chatIn'){e.stopImmediatePropagation();return}
+  if((e.key==='t'||e.key==='T')&&!open&&$('#chatBtn').style.display==='block'&&!e.target.matches('input,textarea')&&!document.querySelector('.modal')){e.stopImmediatePropagation();e.preventDefault();chatToggle(true)}},true);
+addEventListener('resize',chatPos);setInterval(chatPos,700);
 
 /* ================= 3D katmanı için köprü ================= */
 window.KI={

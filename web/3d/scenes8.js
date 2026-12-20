@@ -242,6 +242,9 @@ export function buildBackstage(scene, o) {
   // kostüm askısı
   b.box(0.05, 0.05, 2.4, 0.6, 1.8, 3.5, M('#2a2a2a'));
   ['#6a2a3a', '#2a3a6a', '#c8a040', '#3a5a3a', '#8a2a2a'].forEach((c, i) => b.box(0.06, 1.0, 0.4, 0.6, 1.25, 2.5 + i * 0.45, M(c, { roughness: 1 })));
+  // kapının yanında gösteri afişi
+  const poster = b.box(0.04, 1.2, 0.8, 8.96, 1.5, 4.4, M('#ffffff', { map: T.picture('mhp0', 64, 96, (g, w, h) => { g.fillStyle = '#d8c090'; g.fillRect(0, 0, w, h); g.fillStyle = '#4a1a1a'; g.font = 'bold 11px serif'; g.fillText('TONIGHT', 8, 18); g.font = '9px serif'; g.fillText('Miss Lou', 8, 40); g.fillText('Harper', 10, 54); }) }), { cast: false });
+  b.item({ id: 'm0', kind: 'hs', label: 'Kapıdaki afiş', mesh: poster, reach: 2.2 });
   const npcs = {};
   npcs.lou = person(b, 7.4, 1.8, 0, o.P.lou); b.solid(7.15, 7.65, 1.55, 2.05);
   talkItem(b, 'lou', npcs.lou, o.P);

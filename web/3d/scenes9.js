@@ -240,7 +240,7 @@ export function buildMoyamensing(scene, o) {
   for (let i = 0; i < 3; i++) {
     const z0 = 0.2 + i * 2.2;
     b.box(2.2, 3.4, 0.2, 1.1, 1.7, z0 + 2.1, stone, { solid: true });
-    for (let k = 0; k < 9; k++) b.cyl(0.025, 0.025, 3.2, 2.3, 1.6, z0 + 0.1 + k * 0.22, steel);
+    for (let k = 0; k < 9; k++) b.cyl(0.025, 0.025, 3.2, 2.3, 1.6, z0 + 0.1 + k * 0.22, steel).userData.see = 1;
     b.solid(2.2, 2.4, z0, z0 + 2.1);
     b.box(0.8, 0.35, 1.8, 0.5, 0.2, z0 + 1, M('#3a3a34'));
   }

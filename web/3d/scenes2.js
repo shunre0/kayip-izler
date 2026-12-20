@@ -243,8 +243,8 @@ export function buildStation(scene, o) {
   b.plane(0.4, 0.53, 6.0, 1.9, 0.16, M('#ffffff', { map: poster }));
   // hücre (x 7.4..10, z 0.15..3.6)
   const bar = M('#2a2a2e', { metalness: 0.7, roughness: 0.4 });
-  for (let z = 0.3; z < 3.6; z += 0.16) b.cyl(0.018, 0.018, H, 7.4, H / 2, z, bar, { cast: true });
-  for (let x = 7.5; x < 10; x += 0.16) b.cyl(0.018, 0.018, H, x, H / 2, 3.6, bar);
+  for (let z = 0.3; z < 3.6; z += 0.16) b.cyl(0.018, 0.018, H, 7.4, H / 2, z, bar, { cast: true }).userData.see = 1;
+  for (let x = 7.5; x < 10; x += 0.16) b.cyl(0.018, 0.018, H, x, H / 2, 3.6, bar).userData.see = 1;  // parmaklık arasından konuşulur
   b.box(0.06, 0.06, 3.4, 7.4, 2.2, 1.9, bar); b.box(2.6, 0.06, 0.06, 8.7, 2.2, 3.6, bar);
   b.solid(7.3, 10.2, 0.1, 3.7);
   b.box(0.6, 0.45, 2.0, 9.6, 0.22, 1.5, woodL);
@@ -335,9 +335,10 @@ export function buildWell(scene, o) {
   b.solid(-6.2, -5.8, -4, 6.6); b.solid(5.8, 6.2, -4, 6.6); b.solid(-6, -1, 6.4, 6.6); b.solid(1, 6, 6.4, 6.6);
   // kuyu
   const stone = M('#ffffff', { map: T.brick('#7a7064', [3, 1]) });
-  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.8, 0.8, 20, 1, true), stone); ring.position.set(0, 0.4, 0); ring.material.side = THREE.DoubleSide; ring.castShadow = true; b.add(ring);
-  b.cyl(0.85, 0.85, 0.08, 0, 0.82, 0, M('#6a6054'));
-  const inside = b.cyl(0.7, 0.7, 0.02, 0, 0.1, 0, M('#050505'));
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.8, 0.8, 20, 1, true), stone); ring.position.set(0, 0.4, 0); ring.material.side = THREE.DoubleSide; ring.castShadow = true;
+  const well = new THREE.Group(); well.add(ring); b.add(well);   // kuyunun her parçası (ağız taşı, dibi) seçilebilsin
+  b.cyl(0.85, 0.85, 0.08, 0, 0.82, 0, M('#6a6054'), { parent: well });
+  const inside = b.cyl(0.7, 0.7, 0.02, 0, 0.1, 0, M('#050505'), { parent: well });
   b.solid(-0.85, 0.85, -0.85, 0.85);
   const woodD = M('#ffffff', { map: T.wood('#4a3020') });
   b.box(0.1, 1.6, 0.1, -0.8, 1.6, 0, woodD); b.box(0.1, 1.6, 0.1, 0.8, 1.6, 0, woodD);
@@ -351,7 +352,7 @@ export function buildWell(scene, o) {
   const fpm = M('#ffffff', { map: fp, transparent: true, depthWrite: false });
   [[2.3, -2.8], [1.8, -2.0], [1.4, -1.2]].forEach(([x, z], i) => { const m = b.plane(0.14, 0.28, x + (i % 2) * 0.2, 0.004, z, fpm, { rx: -Math.PI / 2 }); m.rotation.z = 0.5; });
   if (dark) b.lamp(2.5, 2.2, -3.3, '#ffb060', 1.5, 6);
-  b.item({ id: 'w1', kind: 'hs', label: 'Kuyunun dibi', mesh: ring, reach: 2.2 });
+  b.item({ id: 'w1', kind: 'hs', label: 'Kuyunun dibi', mesh: well, reach: 2.2 });
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark, spawn: { x: 0, z: 5.2, yaw: 0 }, exit: p => p.z > 6.3 && Math.abs(p.x) < 1.1 });
 }

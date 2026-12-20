@@ -243,7 +243,7 @@ export function buildChateau(scene, o) {
   b.solid(30.1, 31.3, 2.0, 4);
   const dish = M('#8a7a64');
   const bait = new THREE.Group();
-  [[32.2, 0.4], [33.6, 1.2], [33.6, 3.2], [31.8, 1.6]].forEach(([x, z]) => { b.cyl(0.12, 0.1, 0.05, x, 0.03, z, dish, { parent: bait }); b.cyl(0.09, 0.09, 0.03, x, 0.06, z, M('#d8d0b8'), { parent: bait }); });
+  [[32.2, 0.4], [33.6, 1.2], [33.6, 3.2], [31.8, 1.6]].forEach(([x, z]) => { b.cyl(0.12, 0.1, 0.05, x, 0.03, z, dish, { parent: bait }); b.cyl(0.09, 0.09, 0.03, x, 0.06, z, M('#d8d0b8'), { parent: bait }); b.box(0.45, 0.2, 0.45, x, 0.1, z, new THREE.MeshBasicMaterial({ visible: false }), { parent: bait, cast: false }); });
   b.add(bait);
   // fareler (kıpırdayan)
   const rats = [];
@@ -427,7 +427,7 @@ export function buildCemetery(scene, o) {
   b.add(grave); b.solid(1.6, 2.8, -1.8, 1.2);
   // yerde fenerler
   [[0.8, 1.6], [3.8, -0.2]].forEach(([x, z]) => { b.box(0.2, 0.3, 0.2, x, 0.15, z, M('#ffd890', { emissive: '#ff9a30', emissiveIntensity: 1.4, transparent: true, opacity: 0.85 }), { cast: false }); b.lamp(x, 0.5, z, '#ffa040', night ? 3 : 1, 6); });
-  b.item({ id: 'g0', kind: 'hs', label: 'Charles Ferrand\'ın mezarı', mesh: mound, reach: 2.4 });
+  b.item({ id: 'g0', kind: 'hs', label: 'Charles Ferrand\'ın mezarı', mesh: grave, reach: 2.4 });
   scene.add(b.g);
   return Object.assign(b, {
     api: {}, dark: night, spawn: { x: 0, z: 6.2, yaw: 0 }, exit: p => p.z > 7.3 && Math.abs(p.x) < 1.3,
