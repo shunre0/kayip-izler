@@ -131,11 +131,28 @@ DUO.ruxton = {
   ]
 };
 
+DUO.mahon = {
+  bungalow: [
+    [['a', 'Bu evde biri öldü. Duvarlar bile biliyor.'], ['k', 'Ve o adam bir hafta sonra buraya başka bir kadın getirdi.'], ['a', 'Kapının öbür yanında ceset varken.']],
+    [['k', 'Kömürlüğe çarpıp ölmüş, öyle mi?'], ['a', 'Bu teneke bir kediyi bile öldürmez.']]
+  ],
+  station: [
+    [['a', 'Bir fiş. Her şey bir emanet fişiyle başladı.'], ['k', 'Kocasından şüphelenen bir kadın, eski bir polis. Ve bir çanta.']]
+  ],
+  police: [
+    [['k', 'Fazla sakin.'], ['a', 'Prova etmiş. Her cümleyi.'], ['k', 'O zaman onu provasında yakalayacağız.']]
+  ]
+};
+
 // Vakaya özel kendi kendine konuşmalar (genel satırların yerine)
 export const SELF_CASE = {
   crippen: {
     asli: { map: ['Londra sisi. Her şeyi saklıyor.', 'Ortada ceset yok. Ama yalan çok.', 'Bir kadın böyle iz bırakmadan kaybolmaz.'] },
     kemal: { map: ['Bu sis insanın içine işliyor.', 'Ceset yoksa dava yok derler. Ben öyle demem.', 'Doktorun hikayesi fazla düzgün.'] }
+  },
+  mahon: {
+    asli: { map: ['Çakıl, rüzgâr, deniz. Burada çığlık atsan kimse duymaz.', 'Ceset yok, kurban yok. Ama bir çanta dolusu yalan var.', 'Bu kumsal bir şey saklıyor.'] },
+    kemal: { map: ['Gülümseyen katillerden nefret ederim.', 'Kaza diyecek. Hepsi kaza der.', 'Bıçağı ne zaman aldığını bulursam, hikâyesi biter.'] }
   },
   ruxton: {
     asli: { map: ['Bir doktor ölüleri en iyi bilir. Nasıl saklanacaklarını da.', 'Yüzü olmayan iki kadın. Onlara adlarını geri vereceğim.', 'Babam da bir gün böyle bir dosyada kayboldu.'] },
