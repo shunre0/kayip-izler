@@ -61,6 +61,8 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
   body.w3d.mobil #w3dJoy, body.w3d.mobil #w3dAct{display:block}
   body.w3d.mobil #w3dMsg{bottom:auto;top:10px;max-height:38%}
   body.w3d.mobil #w3dHelp{display:none}
+  /* mobilde sağ alttaki Defter/Menü düğmeleri son seçeneklerin üstüne binmesin */
+  body.mobil.w3dtalk #app>.wrap, body.mobil.w3dpanel #app>.wrap{padding-bottom:84px}
   body.w3dtalk #app>.wrap, body.w3dpanel #app>.wrap{display:block!important}
   body.w3dtalk #app>.wrap{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:60vh;overflow:auto;padding:36px 16px 16px;background:linear-gradient(rgba(5,2,3,0),rgba(5,2,3,.92) 44px);max-width:none;margin:0}
   body.w3dpanel #app .stage{display:none}

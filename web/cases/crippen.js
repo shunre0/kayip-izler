@@ -10,7 +10,7 @@ hubPos:{house:[22,58],office:[62,40],guild:[80,70],pharmacy:[40,78],yard:[44,28]
 lab:{t:'Adli tıp masası',art:'lab',d:'Bodrumdan çıkan kalıntıları inceleyin. Bazı testler için önce ne arayacağınızı bilmeniz gerekir.',tests:[
  {id:'zehir',l:'Organlarda zehir ara',need:['kalinti'],ok:'Örnekler hazır',no:'Önce incelenecek bir şey bulmalısın',who:'Zehir testi',res:'Damıtma, kristaller, damla damla ayıraç... Sonunda kaplarda tanıdık bir tepki. Organlarda hiyosin var. Bir insanı birkaç saatte öldürecek kadar.',c:'zehir',min:60},
  {id:'sac',l:'Bigudideki saçı incele',need:['sac'],ok:'Saç tutamı elinde',no:'İncelenecek saç yok',who:'Saç',res:'Saçın kökleri koyu kahverengi, uçları sarıya boyanmış. Kora saçını yıllardır sarıya boyatıyordu. Ama Londra\'da saçını boyatan tek kadın o değil.'},
- {id:'yara',l:'Deri parçasında iz ara',need:['kalinti','ameliyat'],ok:'Neye bakacağını biliyorsun',no:'Ne aradığını bilmiyorsun. Kora\'yı tanıyan birine sor',who:'Deri parçası',res:'Mikroskobun altında karın derisinden bir parça. Ortasında düz, beyazımsı bir çizgi: eski bir ameliyat izi. Tam Lillian\'ın anlattığı yerde. Bu kalıntılar Kora Collins\'e ait.',c:'yaraizi',cine:'lab',min:60}
+ {id:'yara',l:'Deri parçasında iz ara',need:['kalinti'],ok:'Deri parçası elinde',no:'Önce incelenecek bir şey bulmalısın',who:'Deri parçası',res:'Mikroskobun altında karın derisinden bir parça. Ortasında düz, beyazımsı bir çizgi: eski bir ameliyat izi. Bodrumdaki kadın hayattayken karnından ameliyat olmuş. Kora\'yı yakından tanıyan biri, onda böyle bir iz olup olmadığını söyleyebilir.',c:'yaraizi',cine:'lab',min:60}
 ]},
 P:{
  harvey:{id:'harvey',name:'Dr. Harvey Collins',role:'Kora\'nın kocası, homeopat, 48',skin:'#e0bc9c',hair:'#8a6a4a',cloth:'#3a3a34',mous:1,glasses:1,bg:'#2a2a30',collar:'#e8e0d2',eye:'#5a6a7a'},
@@ -37,7 +37,7 @@ CL:{
  sac:{t:'Bigudi ve saç',x:'Kalıntıların arasında bir kadın bigudisi. Etrafına sarılı, sarıya boyanmış bir tutam saç.'},
  ameliyat:{t:'Kora\'nın ameliyatı',x:'Lillian: Kora yıllar önce karın ameliyatı geçirmiş. Karnının altında belirgin bir iz varmış, kostüm provalarında görmüşler.'},
  zehir:{t:'Hiyosin bulundu',x:'Adli tıp testi: Kalıntıların organlarında ölümcül miktarda hiyosin var.'},
- yaraizi:{t:'Ameliyat izi',x:'Kalıntılardan çıkan deri parçasında, Lillian\'ın tarif ettiği yerde eski bir ameliyat izi var. Bodrumdaki ceset Kora Collins.'},
+ yaraizi:{t:'Ameliyat izi',x:'Kalıntılardan çıkan deri parçasında eski bir karın ameliyatı izi var. Lillian\'a göre Kora\'nın karnında da tam böyle bir iz vardı: bodrumdaki ceset Kora Collins.'},
  edithbilmiyor:{t:'Edith\'in şaşkınlığı',x:'Edith, broşun Kora\'ya ait olduğunu bilmiyordu. Collins ona "annemden kaldı" demiş. Kora\'nın Amerika\'da olduğuna da inanıyordu.'},
  yilan2:{t:'İkinci mühür',x:'Collins\'in valizinde, Kora\'nın mücevher kutusundan çıkan küçük bir kart. Mühründe yine kanatlı bir yılan. Tek satır: "Borcun ödendi."'}
 },
@@ -154,7 +154,7 @@ CINE:{
   {a:'town',t:'Ortada bir ceset yok. Bir suç işlendiği bile belli değil. Sadece yalanlar var.'}
  ],
  cellar:[{a:'locked',t:'Kürek tuğlanın kenarına giriyor. Bir tuğla kalkıyor, altında bir başkası. Onun altında toprak ve kireç.'},{a:'locked',t:'Fenerin ışığı titriyor. Koku bodrumu dolduruyor. Kirecin içinde, bir zamanlar bir insan olan şey.'}],
- lab:[{a:'lab',t:'Mikroskobun altında küçük bir deri parçası. Ortasında düz, solgun bir çizgi.'},{a:'print',t:'Eski bir ameliyat izi. Lillian\'ın anlattığı yerde. Belle Aurora hiç Amerika\'ya gitmedi.'}],
+ lab:[{a:'lab',t:'Mikroskobun altında küçük bir deri parçası. Ortasında düz, solgun bir çizgi.'},{a:'print',t:'Eski bir ameliyat izi. Belle Aurora hiç Amerika\'ya gitmedi.'}],
  solved:[
   {a:'reveal',t:'Collins\'in ofisine gittiğinizde masası boş. Edith de yok. İkisi bir gece önce Londra\'dan sessizce ayrılmış.'},
   {a:'town',t:'Birkaç gün sonra Kanada\'ya giden bir gemiden telsiz mesajı geliyor. Kaptan iki yolcudan şüphelenmiş: bir baba ve "oğlu". Oğlan kılığında bir genç kadın.'},
