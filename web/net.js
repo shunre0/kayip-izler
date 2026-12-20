@@ -54,14 +54,16 @@
   Link.prototype.later = function () {
     var self = this; clearTimeout(this.timer);
     if (!this.alive) return;
-    var wait = Math.min(30000, 2000 * Math.pow(2, this.retry++));
+    var wait = Math.min(6000, 1500 * Math.pow(2, this.retry++));
     this.timer = setTimeout(function () { self.connect(); }, wait);
   };
   Link.prototype.kill = function () {
-    clearInterval(this.beat);
+    clearInterval(this.beat); clearTimeout(this.watch);
     try { this.conn && this.conn.close(); } catch (e) {}
     this.conns.forEach(function (c) { try { c.close(); } catch (e) {} });
-    try { this.peer && this.peer.destroy(); } catch (e) {}
+    var p = this.peer;
+    // destroy() bazı sürümlerde sinyal soketini açık bırakıyor; kimlik sunucuda dolu kalıyordu
+    if (p) { try { p.disconnect(); } catch (e) {} try { p.destroy(); } catch (e) {} try { p.socket && p.socket.close && p.socket.close(); } catch (e) {} }
     this.peer = null; this.conn = null; this.conns = [];
   };
   Link.prototype.connect = function () {
@@ -75,18 +77,28 @@
     p.on('connection', function (c) { self.accept(c); });
     p.on('error', function (err) {
       dbg('host-peer error', err && err.type);
-      if (err && err.type === 'unavailable-id') { try { p.destroy(); } catch (e) {} self.joinHost(); }
+      if (err && err.type === 'unavailable-id') { try { p.disconnect(); p.destroy(); } catch (e) {} self.joinHost(); }
       else if (self.role !== 'host') { self.settle('offline'); self.later(); }
     });
-    p.on('disconnected', function () { if (self.role === 'host') { try { p.reconnect(); } catch (e) {} } });
+    p.on('disconnected', function () {
+      if (self.role !== 'host' || self.peer !== p) return;
+      try { p.reconnect(); } catch (e) {}
+      // sinyal sunucusuyla bağ koptu ve geri gelmediyse kimliği kaybetmiş olabiliriz:
+      // sıfırdan bağlan (kimlik boşsa yine ev sahibi oluruz, başkası almışsa ona katılırız)
+      clearTimeout(self.watch);
+      self.watch = setTimeout(function () { if (self.alive && self.peer === p && p.disconnected) self.connect(); }, 6000);
+    });
   };
 
   /* ---------- ev sahibi ---------- */
   Link.prototype.becomeHost = function () {
     var self = this;
     clearInterval(this.beat);
+    var off = 0;
     this.beat = setInterval(function () {
       self.conns.forEach(function (c) { if (c.open) try { c.send({ t: 'ping' }); } catch (e) {} });
+      var p = self.peer;
+      if (p && (p.disconnected || p.destroyed)) { if (++off >= 4 && self.alive) { off = 0; self.connect(); } } else off = 0;
     }, 3000);
     var local = lsGet(LSK + this.code);
     if (local && newer(local, this.doc)) this.doc = local;
@@ -259,6 +271,10 @@
       });
     }
   };
+
+  // uygulama kapanırken kimliği sunucuda hemen bırak (yoksa bir süre "dolu" görünür)
+  window.addEventListener('pagehide', function () { Object.keys(links).forEach(function (k) { try { links[k].kill(); } catch (e) {} }); });
+  if (window.KAYIP_DEBUG) window.__kayipLinks = links;
 
   window.claude = Object.assign(window.claude || {}, {
     use: function (name) {
