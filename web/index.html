@@ -204,12 +204,14 @@ const SEASON1=[
  {id:'cream',w:'Lambeth, Londra · 1891-1892',t:'{D}, masum insanları suçlayan şantaj mektuplarının, kadınlara "ilaç" diye striknin veren doktorun elinden çıktığını kanıtladı{lar}. Hapları yutmayıp nehre atan Lou Harper\'ı sağ buldu{lar}.'},
  {id:'final',w:'Philadelphia, Toronto, Chicago · 1894-1896',t:'{D}, postalanmamış çocuk mektuplarının izini şehir şehir sürdü{lar}, Toronto\'daki bodrumu buldu{lar} ve Webb\'in Chicago\'daki "kale"sinin kapılarını açtı{lar}. Yedi mühürlü kart ve siyah defter ilk kez aynı masada yan yana kondu.'}
 ];
+const REALDET={rojas:'Komiser Eduardo Álvarez, Juan Vucetich\'in parmak izi yöntemiyle.',crippen:'Scotland Yard\'dan Başmüfettiş Walter Dew; gemiyi telsizle haber veren Kaptan Henry Kendall.',lafarge:'Kimyager Mathieu Orfila, Marsh testiyle.',smith:'Dedektif Müfettiş Arthur Neil ve patolog Bernard Spilsbury.',ruxton:'Lancaster ve Dumfriesshire polisi; Prof. John Glaister ve Dr. James Couper Brash.',mahon:'Başmüfettiş Percy Savage, patolog Bernard Spilsbury; çantayı açtıran eski demiryolu polisi John Beard.',cream:'Çavuş Patrick McIntyre ve Müfettiş John Tunbridge; ipucunu veren Amerikalı eski dedektif John Haynes.',final:'Philadelphia polisinden Dedektif Frank Geyer ve Pinkerton dedektifleri.'};
+function detWho(){const ch=Object.values(S.chars||{}).filter((v,i,a)=>CH[v]&&a.indexOf(v)===i);const two=ch.length>1;return {two,D:two?'Aslı ve Kemal':(CH[myChar()]||CH.asli).short}}
+function detFx(t){const {two,D}=detWho();return t.replace(/\{D\}/g,D).replace(/([ıiuü])\{l[ae]r\}/g,(m,v)=>v+(two?(/[ıu]/.test(v)?'lar':'ler'):'')).replace(/\{l[ae]r\}/g,'')}
+/* Vaka sonu: bizim dedektiflerin raporu (yıl yok, gerçek isim yok) */
+function caseReport(id){const x=SEASON1.find(r=>r.id===id);if(!x)return '';const {two}=detWho();return `<div class="real"><h3>${two?'Dedektiflerin':'Dedektifin'} raporu</h3><p>${esc(detFx(x.t))}</p></div>`}
+/* Sezon sonu: gerçek olaylar, tarihler, gerçekte çözen dedektifler */
 function seasonRecap(){
-  const ch=Object.values(S.chars||{}).filter((v,i,a)=>CH[v]&&a.indexOf(v)===i);
-  const two=ch.length>1, me=CH[myChar()]||CH.asli;
-  const D=two?'Aslı ve Kemal':me.short;
-  const fx=t=>t.replace(/\{D\}/g,D).replace(/([ıiuü])\{l[ae]r\}/g,(m,v)=>v+(two?(/[ıu]/.test(v)?'lar':'ler'):'')).replace(/\{l[ae]r\}/g,'');
-  return `<div class="real"><h3>1. Sezon: ${two?'Dedektiflerin':'Dedektifin'} dosyası</h3>${SEASON1.map(x=>`<p><b>${esc(x.w)}</b><br>${esc(fx(x.t))}</p>`).join('')}<p class="mut small">Yedi vaka, yedi mühür ve bir defter. Kanatlı Yılan hâlâ uçuyor. 2. Sezon yakında.</p></div>`;
+  return `<div class="real"><h3>1. Sezon: Gerçekte ne oldu?</h3><p class="mut small">Bu sezondaki sekiz vaka da gerçekte yaşandı. Oyunda adlar değiştirildi, bazı ayrıntılar eklendi; kanatlı yılan, mühürlü kartlar ve defter kurgudur.</p>${SEASON1.map(x=>{const d=window.CASEDATA&&CASEDATA[x.id];const body=d&&d.REAL?d.REAL.replace(/<div class="real">|<\/div>/g,'').replace(/<h3>[^<]*<\/h3>/,'').replace(/<p class="mut small">[^<]*<\/p>/,''):'';const t=ALLC.find(c=>c.id===x.id);return `<h4 style="margin:14px 0 4px">${esc(t?t.t:x.id)} · ${esc(x.w)}</h4>${body}<p class="small"><b>Gerçekte çözenler:</b> ${esc(REALDET[x.id]||'')}</p>`}).join('')}<p class="mut small">Kanatlı Yılan hâlâ uçuyor. 2. Sezon yakında.</p></div>`;
 }
 
 
@@ -400,7 +402,7 @@ cases:()=>{
   const solved=S.solved||[];const all=CASES.every(c=>solved.includes(c.id));const mine=(S.owner===(uid||PID));
   const card=c=>{const done=solved.includes(c.id),act=S.cs&&S.cs.id===c.id,lk=!done&&!act&&caseLocked(c.id);if(lk)return `<div class="card col" style="opacity:.55"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span></div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p><button disabled>Kilitli: önce "${esc(lk)}" çözülmeli</button></div>`;return `<div class="card col"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span>${done?'<span class="tag f">Çözüldü</span>':''}</div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p>${c.soon?'<button disabled>Yakında</button>':`<div class="row"><button class="pri" data-case="${c.id}">${act?'Devam et':done?'Tekrar oyna':'Vakayı aç'}</button>${act?`<button class="ghost" data-restart="${c.id}">Baştan başla</button>`:''}</div>`}</div>`};
   return `${top(S.name,'menu')}<div class="wrap"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Vaka dosyaları</h2><p class="mut small">${CASES.filter(c=>solved.includes(c.id)).length}/${CASES.length} vaka çözüldü${mine?'':' · Katıldığın oda'}</p></div><div class="row">${mine?'':'<button id="copySave">Save\'i kendime al</button>'}<button id="chgChar">${myChar()?'Dedektif: '+esc(CH[myChar()].short):'Dedektif seç'}</button><button id="copyCode">Kodu kopyala</button></div></div>
-  ${solved.includes('final')?'<div class="card" style="border-color:#8b3a4a"><h3>1. Sezon tamamlandı</h3><details><summary class="mut">Sezonun dosyasını oku</summary>'+seasonRecap()+'</details></div>':all?'<div class="card" style="border-color:#22605a"><h3>Tamamı çözüldü</h3><p class="mut">Bütün vakaları kapattınız. Ya da öyle sanıyorsunuz...</p></div>':''}
+  ${solved.includes('final')?'<div class="card" style="border-color:#8b3a4a"><h3>1. Sezon tamamlandı</h3><details><summary class="mut">Gerçekte ne oldu? Sezonun dosyasını oku</summary>'+seasonRecap()+'</details></div>':all?'<div class="card" style="border-color:#22605a"><h3>Tamamı çözüldü</h3><p class="mut">Bütün vakaları kapattınız. Ya da öyle sanıyorsunuz...</p></div>':''}
   <div class="grid" style="margin-top:12px">${CASES.map(card).join('')}${all||window.KAYIP_DEBUG?card(FINAL):''}</div></div>`},
 game:()=>gameScreen(),
 char:()=>{const taken=Object.entries(S.chars||{}).filter(([k])=>k!==ME()).map(([,v])=>v);
@@ -446,7 +448,7 @@ function gameScreen(){
   if(loc==='home')return homeView();
   const head=`<div class="topbar"><button class="ghost" id="gBack">← ${c.place||c.talk||c.scene==='accuse'?'Harita':'Dosyalar'}</button><span class="t">${esc(ALLC.find(x=>x.id===c.id).t)}</span><span class="clock">${clock()}</span>${strikes}<button class="ghost pconly" id="gNb">Defter (N)</button><span class="code" style="font-size:16px">${esc(S.code)}</span><span class="peers" id="peers"></span></div>`;
   let body='';
-  if(c.scene==='solved')body=`<div class="card col"><h2>Vaka çözüldü</h2><p>${esc(CD.solvedTxt)}</p>${c.id==='final'?seasonRecap():''}<div class="row"><button class="pri" id="toCases">Vaka dosyalarına dön</button><button id="replayEnd">Final sahnesini tekrar izle</button></div></div>`;
+  if(c.scene==='solved')body=`<div class="card col"><h2>Vaka çözüldü</h2><p>${esc(CD.solvedTxt)}</p>${caseReport(c.id)}${c.id==='final'?seasonRecap():''}<div class="row"><button class="pri" id="toCases">Vaka dosyalarına dön</button><button id="replayEnd">Final sahnesini tekrar izle</button></div></div>`;
   else if(c.scene==='failed')body=`<div class="card col"><h2>Vaka kapandı</h2><p>Yanlış kişi mahkum edildi. Baştan deneyebilirsiniz.</p><div class="row"><button class="pri" id="retry">Vakayı baştan aç</button><button data-go="cases">Dosyalar</button></div></div>`;
   else if(c.talk)body=talkView(c.talk);
   else if(c.place)body=placeView(c.place);
