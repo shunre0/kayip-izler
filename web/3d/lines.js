@@ -30,145 +30,64 @@ export const SELF = {
   }
 };
 
-// İki dedektif aynı yerdeyse (a: Aslı, k: Kemal)
+// İki dedektif yan yanayken biri bir ipucu bulursa: o ipucu hakkında, sadece o ipucu hakkında konuşurlar.
+// Anahtar ipucu kimliği; ipucu bulunmadan o sohbet asla açılmaz. (a: Aslı, k: Kemal)
 export const DUO = {
   rojas: {
-  house: [
-    [['a', 'Kanın dağılımına bak Kemal. Burada boğuşma olmamış.'], ['k', 'Komiser başka türlü yazmış ama. Her zamanki gibi.'], ['a', 'Komiserin gözleri itiraf görmek istiyor, iz değil.']],
-    [['k', 'Kapı zorlanmamış. Rosa kapıyı kırdı demişti.'], ['a', 'O zaman ya Rosa yanılıyor ya da yalan söylüyor.'], ['k', 'Ya da biri ona öyle söylemesini istedi.']],
-    [['a', 'Çocukların yatağı... Uyurken yakalanmışlar.'], ['k', 'Bunu yapan, buraya ilk kez girmiyordu.'], ['a', 'Evi tanıyan biri. Evet.']],
-    [['k', 'Sen detaylara bak, ben de insanlara. Olur mu?'], ['a', 'İnsanlar yalan söyler, Kemal.'], ['k', 'İşte o yüzden ben bakıyorum.']]
-  ],
-  station: [
-    [['k', 'Tomás\'ı dövmüşler. İtiraf için.'], ['a', 'Dövülerek alınan itiraf, hiçbir şey değildir.'], ['k', 'Bunu bana anlatmana gerek yok. İnan bana.']],
-    [['a', 'Komiser bizi pek sevmedi.'], ['k', 'Dosyasını elinden alıyoruz. Sevmesini beklemiyordum.']]
-  ],
-  square: [
-    [['a', 'Inés her şeyi gördüğünü söylüyor.'], ['k', 'Gece, yağmurda, ay yokken. Her şeyi.'], ['a', 'Bazen insanlar görmek istediklerini görür.']],
-    [['k', 'Ramón bir şeyden korkuyor.'], ['a', 'Korkan insan, başkasını suçlamaya çok hevesli olur.']]
-  ],
+    kapi: [['k', 'Kapı zorlanmamış. Rosa kapıyı kırdı demişti.'], ['a', 'O zaman ya Rosa yanılıyor ya da yalan söylüyor.'], ['k', 'Ya da biri ona öyle söylemesini istedi.']],
+    yara: [['a', 'Boğazındaki kesik yüzeysel. Tek çizgi, hiç tereddüt yok.'], ['k', 'Saldırıya uğrayan biri böyle kesilmez.'], ['a', 'Hayır. Böyle kesilen, kendini keser.']],
+    eksik: [['k', 'Askıda en büyük bıçak yok.'], ['a', 'Bıçak bir yere gitmiş olmalı. Uzağa değil.']],
+    ines: [['a', 'Inés her şeyi gördüğünü söylüyor.'], ['k', 'Gece, yağmurda, ay yokken. Her şeyi.'], ['a', 'Bazen insanlar görmek istediklerini görür.']],
+    iftira: [['k', 'Ramón, Tomás\'ı orada gördüğünü söyledi. Ama o gece nöbetteymiş.'], ['a', 'Korkan insan, başkasını suçlamaya çok hevesli olur.']],
+    zincir: [['a', 'Çığlıklardan sonra kuyu zinciri şıngırdamış.'], ['k', 'Kaçan bir katil kuyuya uğramaz. Evde kalan biri uğrar.']],
+    iz: [['a', 'Kanlı bir başparmak izi. Göğüs hizasında.'], ['k', 'Komiser bunu görmemiş mi?'], ['a', 'Görmek istemedi. İtiraf daha kolay.']]
   },
-  map: [
-    [['a', 'Nereden başlıyoruz?'], ['k', 'Olay yerinden. Her zaman olay yerinden.']],
-    [['k', 'Bir şey söyleyeyim mi? Bu dava bana bir şeyi hatırlatıyor.'], ['a', 'Neyi?'], ['k', 'Boş ver. Sonra anlatırım.']]
-  ]
-};
-
-
-// Vaka 2 (Londra) için yere göre sohbetler
-DUO.crippen = {
-  house: [
-    [['a', 'Kürkler, elbiseler, ayakkabılar... Hiçbirini almamış.'], ['k', 'Amerika\'ya giden bir kadın en az bir valiz alır.'], ['a', 'Ya da hiç gitmemiştir.']],
-    [['k', 'Bu evde bir şey var. Hissediyorum.'], ['a', 'Hisler kanıt değil Kemal.'], ['k', 'Biliyorum. Ama beni hiç yanıltmadılar. Bir kere hariç.']],
-    [['a', 'Bodrumun kokusu... Kireç.'], ['k', 'Kömürlükte kireç ne arar?'], ['a', 'İyi soru.']]
-  ],
-  office: [
-    [['k', 'Doktor çok sakin. Fazla sakin.'], ['a', 'Karısı ölmüş bir adam için, evet.'], ['k', 'Ya da hiç ölmediğini bilen biri için.']],
-    [['a', 'Edith korkuyor.'], ['k', 'Neyden? Bizden mi, ondan mı?']]
-  ],
-  guild: [
-    [['a', 'Lillian çok emin. Edith yaptı diyor.'], ['k', 'Kıskançlık insanı çok emin yapar.'], ['a', 'Ama yine de broşu o gördü.']]
-  ],
-  pharmacy: [
-    [['k', 'Bir hekim zehir alır, kimse sormaz.'], ['a', 'Bu yüzden deftere yazarlar.']]
-  ],
-  yard: [
-    [['a', 'Dale dosyayı kapatmak istiyor.'], ['k', 'Herkes kapatmak ister. Kolay olan bu.'], ['a', 'Biz kolay olanı yapmayacağız.']]
-  ]
-};
-
-DUO.lafarge = {
-  chateau: [
-    [['a', 'Bu ev bir manastırmış. Duvarlar hâlâ dua kokuyor.'], ['k', 'Bana sadece rutubet kokuyor.'], ['a', 'Ve fare.']],
-    [['k', 'Anne gelini suçluyor, gelin kâtibi. Herkes birini suçluyor.'], ['a', 'Biz de kanıta bakacağız. Sadece kanıta.']],
-    [['a', 'Marianne hiç ağlamıyor.'], ['k', 'Herkes farklı yas tutar.'], ['a', 'Ya da hiç tutmaz.']]
-  ],
-  mill: [
-    [['k', 'Bu kâtip fazla gülümsüyor.'], ['a', 'Sahtekârlar hep gülümser. Katiller her zaman değil.']]
-  ],
-  court: [
-    [['a', 'Köy doktoru bir şey bulamamış.'], ['k', 'Bulamamak, olmadığı anlamına gelmez.'], ['a', 'Babam da hep öyle derdi.']]
-  ],
-  cemetery: [
-    [['k', 'Mezar açmaktan nefret ederim.'], ['a', 'Ölüler kızmaz Kemal. Sadece anlatır.'], ['k', 'Yine de nefret ederim.']]
-  ]
-};
-
-DUO.smith = {
-  lodging: [
-    [['a', 'Banyonun kapısında kilit yok.'], ['k', 'Yeni evli bir kadın kilitsiz banyoda yıkanmış.'], ['a', 'Ve kocası aşağıda org çalıyormuş.']],
-    [['k', 'Bu küvete bir yetişkin sığmaz.'], ['a', 'Sığmaz. Ama birinin sığdırması gerekmiş.']]
-  ],
-  surgery: [
-    [['a', 'Ölümden bir gün önce doktora gitmişler.'], ['k', 'Kocası "nöbet geçiriyor" demiş.'], ['a', 'Önce hikâyeyi kuruyor, sonra kazayı.']]
-  ],
-  insurance: [
-    [['k', 'Düğünden üç hafta sonra hayat sigortası.'], ['a', 'Âşık bir koca böyle bir şeyi ilk ay düşünür mü?'], ['k', 'Düşünmez.']]
-  ],
-  archive: [
-    [['a', 'İki yıl önce başka bir şehirde, başka bir gelin.'], ['k', 'Aynı küvet hikâyesi.'], ['a', 'Bir kez kaza olur. İki kez olmaz.']]
-  ],
-  police: [
-    [['k', 'Jüri kanıt ister. Duygu değil.'], ['a', 'O zaman ona kanıt götüreceğiz.']],
-    [['a', 'Shaw hiç sesini yükseltmiyor.'], ['k', 'Ezberlemiş adam bağırmaz.']]
-  ]
-};
-
-DUO.ruxton = {
-  ravine: [
-    [['k', 'Yüzleri kesmiş. Parmak uçlarını kesmiş.'], ['a', 'Ne yaptığını bilen biri. Bir cerrah eli.'], ['k', 'Ya da bir doktor.']],
-    [['a', 'Kimlik yoksa dava yok, diyorlar.'], ['k', 'O zaman kimliği biz bulacağız.']]
-  ],
-  house: [
-    [['a', 'Merdivenin halısı yok.'], ['k', 'Badanacı geliyormuş.'], ['a', 'Badanacı gelmeden halı sökülür mü?']],
-    [['k', 'Bu ev fazla temiz.'], ['a', 'Temizlik de bir iz bırakır Kemal.']]
-  ],
-  hale: [
-    [['k', 'Kadın bir şey biliyor.'], ['a', 'Biliyor. Ama bilmek istemiyor.']]
-  ],
-  police: [
-    [['a', 'Rook her gün buraya geliyormuş.'], ['k', 'Masum adam polise bu kadar uğramaz.']]
-  ]
-};
-
-DUO.mahon = {
-  bungalow: [
-    [['a', 'Bu evde biri öldü. Duvarlar bile biliyor.'], ['k', 'Ve o adam bir hafta sonra buraya başka bir kadın getirdi.'], ['a', 'Kapının öbür yanında ceset varken.']],
-    [['k', 'Kömürlüğe çarpıp ölmüş, öyle mi?'], ['a', 'Bu teneke bir kediyi bile öldürmez.']]
-  ],
-  station: [
-    [['a', 'Bir fiş. Her şey bir emanet fişiyle başladı.'], ['k', 'Kocasından şüphelenen bir kadın, eski bir polis. Ve bir çanta.']]
-  ],
-  police: [
-    [['k', 'Fazla sakin.'], ['a', 'Prova etmiş. Her cümleyi.'], ['k', 'O zaman onu provasında yakalayacağız.']]
-  ]
-};
-
-DUO.cream = {
-  stamford: [
-    [['a', 'İki genç kadın, aynı gece, aynı acı.'], ['k', 'Ve biri onlara ilaç diye bir şey verdi.'], ['a', 'Nezaketle. Hep nezaketle.']]
-  ],
-  pharmacy: [
-    [['k', 'Bu raflarda bir mahalleyi öldürecek kadar zehir var.'], ['a', 'Ve defter kimin ne aldığını söylüyor. Yeter ki okuyalım.']]
-  ],
-  police: [
-    [['a', 'Kendi suçunu bize anlatmaya gelmiş.'], ['k', 'Katil değil de dedektif rolü oynuyor.'], ['a', 'O zaman ona sahneyi verelim. Kendini ele verene kadar.']]
-  ]
-};
-
-DUO.final = {
-  police: [
-    [['a', 'Gülümsüyor. Yedi vakadır karşımızda hep bu gülümseme vardı.'], ['k', 'Bu sefer gülümsemenin arkasında ne olduğunu göreceğiz.']]
-  ],
-  upstairs: [
-    [['k', 'Bu kapılar hiçbir yere açılmıyor.'], ['a', 'Açılıyor. Sadece geri dönüşü yok.'], ['k', 'Yakın dur. Ayrılmayalım.']]
-  ],
-  basement: [
-    [['a', 'Bu koku.'], ['k', 'Biliyorum. Bir daha konuşmayalım. Sadece bakalım.']]
-  ],
-  toronto: [
-    [['k', 'Komşu kadın bütün gece pencereden bakmış. Kimse sormamış.'], ['a', 'Biz soruyoruz. Geç ama soruyoruz.']]
-  ]
+  crippen: {
+    gardirop: [['a', 'Kürkler, elbiseler, ayakkabılar... Hiçbirini almamış.'], ['k', 'Amerika\'ya giden bir kadın en az bir valiz alır.'], ['a', 'Ya da hiç gitmemiştir.']],
+    kalinti: [['a', 'Kömürlüğün altında... kireç.'], ['k', 'Kireç her şeyi yok etsin diye. Ama etmemiş.'], ['a', 'Etmemiş. Bize yetecek kadar bırakmış.']],
+    bros: [['a', 'Lillian broşu Edith\'in göğsünde görmüş.'], ['k', 'Edith\'e kim vermiş peki? Asıl soru bu.']],
+    hiyosin: [['k', 'Bir hekim zehir alır, kimse sormaz.'], ['a', 'Bu yüzden deftere yazarlar. Ve işte yazılmış.']],
+    istifa: [['k', 'Kora adına bir istifa mektubu.'], ['a', 'Kora yazmadı. Kendi adını yanlış yazan kadın olmaz.']]
+  },
+  lafarge: {
+    anne: [['a', 'Hizmetçi süte beyaz bir toz karıştırdığını görmüş.'], ['k', 'Ama hizmetçiler de yanılır. Ve kin tutar.'], ['a', 'O yüzden tozu bulacağız.']],
+    fareornek: [['k', 'Fare yemi dolu. Fareler hiç dokunmamış.'], ['a', 'Belki de o arsenik hiç farelere gitmedi.']],
+    yerlitest: [['a', 'Köy doktoru bir şey bulamamış.'], ['k', 'Bulamamak, olmadığı anlamına gelmez.'], ['a', 'Babam da hep öyle derdi.']],
+    kutu: [['k', 'Yanında taşıdığı küçük bir kutu. İçinde beyaz toz.'], ['a', 'Bir kadın pudrasını böyle saklamaz.']]
+  },
+  smith: {
+    org: [['a', 'O akşam banyodan bir şapırtı, sonra iç çekiş.'], ['k', 'Ve kocası aşağıda org çalıyormuş.'], ['a', 'Biri bir şeyin üstünü sesle örtüyor.']],
+    olcu: [['k', 'Bu küvete bir yetişkin boylu boyunca sığmaz.'], ['a', 'Sığmaz. Bayılan biri suyun altına kaymaz.']],
+    doktor: [['a', 'Ölümden bir gün önce doktora gitmişler.'], ['k', 'Kocası "nöbet geçiriyor" demiş.'], ['a', 'Önce hikâyeyi kuruyor, sonra kazayı.']],
+    sigorta: [['k', 'Düğünden önce hayat sigortası.'], ['a', 'Âşık bir koca bunu ilk ay düşünür mü?'], ['k', 'Düşünmez.']],
+    arsiv: [['a', 'İki yıl önce başka bir şehirde, başka bir gelin.'], ['k', 'Aynı küvet hikâyesi.'], ['a', 'Bir kez kaza olur. İki kez olmaz.']]
+  },
+  ruxton: {
+    kesif: [['k', 'Yüzleri kesmiş. Parmak uçlarını kesmiş.'], ['a', 'Ne yaptığını bilen biri. Bir cerrah eli.']],
+    merdiven: [['a', 'Merdivenin halıları sökülmüş.'], ['k', 'Badanacı geliyormuş.'], ['a', 'Badanacı gelmeden halı sökülür mü?']],
+    ozelbaski: [['k', 'Bu baskı sadece bir bölgeye dağıtılmış.'], ['a', 'Lancaster. Paketleri saran el Lancaster\'dan.']],
+    kuvetleke: [['a', 'Küvette sarı bir halka. Temizlenmeye çalışılmış.'], ['k', 'Temizlik de bir iz bırakır.']]
+  },
+  mahon: {
+    canta: [['a', 'Kan ve dezenfektan. Yeni bir bıçak.'], ['k', 'Köpek eti taşıyan adam dezenfektan taşımaz.']],
+    ethelifade: [['a', 'Bir hafta sonra buraya başka bir kadın getirmiş.'], ['k', 'Kilitli kapının öbür yanında ceset varken.']],
+    komurluk: [['k', 'Kömürlüğe çarpıp ölmüş, öyle mi?'], ['a', 'Bu teneke bir kediyi bile öldürmez.']],
+    fatura: [['a', 'Bıçak ve testere. Emily gelmeden üç gün önce.'], ['k', 'Kavga değil. Plan.']]
+  },
+  cream: {
+    kapsul: [['a', 'Boş bir kapsül. Kimse fark etmemiş.'], ['k', 'Biri onlara ilaç diye bir şey verdi.'], ['a', 'Nezaketle. Hep nezaketle.']],
+    striknin: [['k', 'Striknin. Ve defterde imzası var.'], ['a', 'Saklamaya bile gerek görmemiş.']],
+    santaj: [['a', 'Kendi suçunu başkasına yıkıp şantaj yapıyor.'], ['k', 'Katil değil de dedektif rolü oynuyor.'], ['a', 'O zaman bırakalım oynasın. Kendini ele verene kadar.']],
+    yasiyor: [['k', 'Lou yaşıyor. Hapları yutmamış.'], ['a', 'Bize anlatacak tek kurban o.']]
+  },
+  final: {
+    duzyatis: [['a', 'Kolları iki yanında, dümdüz. Kimse böyle düşmez.'], ['k', 'Biri onu yatırmış. Ölümünden sonra.']],
+    mektuplar: [['k', 'Hepsi pullu. Hiçbiri postalanmamış.'], ['a', 'Annelerine yazmışlar. Ve o okumuş, saklamış.']],
+    labirent: [['k', 'Bu kapılar hiçbir yere açılmıyor.'], ['a', 'Açılıyor. Sadece geri dönüşü yok.'], ['k', 'Yakın dur. Ayrılmayalım.']],
+    firin: [['a', 'Bu koku.'], ['k', 'Biliyorum. Bir daha konuşmayalım. Sadece bakalım.']],
+    kizlar: [['k', 'Komşu kadın bütün gece pencereden bakmış. Kimse sormamış.'], ['a', 'Biz soruyoruz. Geç ama soruyoruz.']],
+    kasa: [['a', 'Küçük bir ayak izi. İçeriden.'], ['k', 'Kapıyı itmiş. Kimse açmamış.']]
+  }
 };
 
 // Vakaya özel kendi kendine konuşmalar (genel satırların yerine)

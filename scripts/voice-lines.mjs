@@ -2,7 +2,7 @@
 // Her satır: { key, who, text }. Ses dosyaları scripts/tts.py ile üretilir.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { voiceKey, spoken } from '../web/3d/voicekey.js';
-import { SELF, DUO } from '../web/3d/lines.js';
+import { SELF, SELF_CASE, DUO } from '../web/3d/lines.js';
 
 // vaka dosyaları (web/cases/*.js) tarayıcı betiği: window.CASEDATA'yı doldurur
 const window = {};
@@ -19,6 +19,7 @@ for (const cd of Object.values(window.CASEDATA)) for (const [w, t] of Object.ent
 for (const [ch, kinds] of Object.entries(SELF)) for (const arr of Object.values(kinds)) arr.forEach(l => add(ch, l));
 const walk = v => Array.isArray(v) ? (Array.isArray(v[0]) && typeof v[0][0] === 'string' && typeof v[0][1] === 'string' ? v.forEach(([w, l]) => add(w === 'a' ? 'asli' : 'kemal', l)) : v.forEach(walk)) : Object.values(v).forEach(walk);
 walk(DUO);
+for (const per of Object.values(SELF_CASE)) for (const [ch, kinds] of Object.entries(per)) for (const arr of Object.values(kinds)) arr.forEach(l => add(ch, l));
 mkdirSync('voice', { recursive: true });
 writeFileSync('voice/lines.json', JSON.stringify([...out.values()], null, 1));
 console.log(out.size + ' satır');

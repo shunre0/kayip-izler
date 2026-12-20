@@ -78,8 +78,11 @@ export function lifeSync(mode) {
 
   // yeni ipucu, yanlış suçlama, yorgunluk, kilit, karanlık
   // sadece ipucunu bulan / yanlış suçlayan dedektif yorum yapar; ortağın bulduğu ipucu sessiz bir işaretle gelir
-  if (last.finds != null && s.myFinds > last.finds) { sting(); setTimeout(() => selfTalk('clue'), 2200); }
-  else if (last.clues != null && c.clues.length > last.clues) { sting(); partnerNote('Ortağın yeni bir ipucu buldu. Not defterine eklendi.'); }
+  const fresh = last.clueSet ? c.clues.filter(x => !last.clueSet.has(x)) : [];
+  const talked = fresh.length && duoClue(s, fresh);
+  if (last.finds != null && s.myFinds > last.finds) { sting(); if (!talked) setTimeout(() => selfTalk('clue'), 2200); }
+  else if (last.clues != null && c.clues.length > last.clues) { sting(); if (!talked) partnerNote('Ortağın yeni bir ipucu buldu. Not defterine eklendi.'); }
+  last.clueSet = new Set(c.clues);
   if (last.strikes != null && s.myStrikes > last.strikes) setTimeout(() => selfTalk('strike', true), 600);
   if (last.day != null && c.day > last.day) setTimeout(() => selfTalk('wake'), 4000 + (isFollower() ? 3500 : 0));
   last.finds = s.myFinds; last.clues = c.clues.length; last.strikes = s.myStrikes; last.day = c.day;
@@ -129,7 +132,6 @@ export function lifeTick(info) {
   }
   if (info.notice) selfTalk('notice');
   hearMates(s);
-  duo(s, now);
 }
 
 /* ---------------- ortak oyun: konum paylaşımı ve yakındaki sesler ---------------- */
@@ -190,23 +192,20 @@ function isFollower() {
   return near.some(m => String(m.id) < String(KI.cid || ''));
 }
 
-// Yan yana iki dedektif varsa: her iki dakikada bir aynı sohbet, iki cihazda aynı anda.
-// Her cihaz kendi dedektifinin satırını tam sesle, ortağınınkini uzaklığa göre çalar.
-let lastDuoSlot = -1;
-function duo(s, now) {
-  if (!settings.selfTalk || busy() || remoteBusy()) return;
-  const mine = s.ch; if (!mine || !myPos) return;
+// Yan yana iki dedektif: biri yeni bir ipucu bulunca, sadece o ipucu hakkında kısa bir sohbet.
+// İki cihaz da aynı ipucunu görür; her cihaz kendi dedektifinin satırını tam sesle, ortağınınkini uzaklığa göre çalar.
+const duoDone = new Set();
+function duoClue(s, fresh) {
+  if (!settings.selfTalk) return false;
+  const mine = s.ch; if (!mine || !myPos) return false;
   const partner = mine === 'asli' ? 'kemal' : 'asli';
   const other = mates(s).find(p => p.presence.ch === partner && mateMix(p.id)().d < 9);
-  if (!other) return;
-  const slot = Math.floor(Date.now() / 120000);
-  if (slot === lastDuoSlot) return;
-  lastDuoSlot = slot;
-  const c = s.S.cs;
-  const own = DUO[c.id] || {};
-  const set = (c.place && own[c.place]) || DUO.map; if (!set) return;
-  const conv = set[slot % set.length];
+  if (!other) return false;
+  const c = s.S.cs, own = DUO[c.id] || {};
+  const id = fresh.find(x => own[x] && !duoDone.has(c.id + c.run + x)); if (!id) return false;
+  duoDone.add(c.id + c.run + id);
   const mix = mateMix(other.id);
-  const lines = conv.map(([w, t]) => { const who = w === 'a' ? 'asli' : 'kemal'; return who === mine ? [who, t] : [who, t, mix]; });
-  say(lines, (w, t) => subtitle(w, t, false));
+  const lines = own[id].map(([w, t]) => { const who = w === 'a' ? 'asli' : 'kemal'; return who === mine ? [who, t] : [who, t, mix]; });
+  setTimeout(() => { if (!busy()) say(lines, (w, t) => subtitle(w, t, false)); }, 1800);
+  return true;
 }
