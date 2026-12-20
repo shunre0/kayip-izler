@@ -19,7 +19,7 @@ import { buildEnglewood, buildCallowhill, buildFidelity, buildCarrieRoom, buildM
 import { initMenu, menuOpen, openMenu } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
 import { person, glassMat } from './kit.js';
-import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
+import { breath, creak, settings, nowSpeaking } from './audio.js';
 
 (function () {
   const KI = window.KI;
@@ -633,7 +633,7 @@ import { footstep, breath, creak, settings, nowSpeaking } from './audio.js';
       const run = keys.shift || keys.ShiftLeft;
       const prev = Math.floor(bob / Math.PI);
       bob += dt * (run ? 12 : 9);
-      if (Math.floor(bob / Math.PI) !== prev) footstep(mode === 'house' ? 'tile' : 'wood');
+      // ayak sesi yok (Fleryo kaldırılmasını istedi)
       runTime = run ? runTime + dt : Math.max(0, runTime - dt * 0.5);
     } else runTime = Math.max(0, runTime - dt * 0.5);
     breathT -= dt;
