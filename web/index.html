@@ -122,6 +122,8 @@ body.mobil.ingame .fab{display:flex}
 .chars .face{aspect-ratio:1/1}
 .real{border-left:3px solid var(--acc);padding-left:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-height:520px){.topbar{padding:4px 10px;gap:6px}.topbar button{padding:5px 10px;min-height:0;font-size:14px}.topbar .t{font-size:14px}.peer{font-size:11px;padding:1px 7px}}
+body.chaton .topbar{padding-right:118px}
 #chatBtn{position:fixed;z-index:41;display:none;background:rgba(20,8,11,.9);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:5px 11px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 #chatBtn b{display:none;margin-left:6px;background:var(--red);color:#fff;border-radius:9px;padding:0 6px;font-size:12px}
 #chatBtn.new b{display:inline-block}
@@ -678,10 +680,11 @@ function chatDraw(){const lg=$('#chatLog');if(!lg)return;
   const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
   lg.innerHTML=chatLog.length?chatLog.map(m=>`<p class="m${m.me?' me':''}"><b>${esc(m.n)}</b><i>${hm(m.t)}</i><br>${esc(m.x)}</p>`).join(''):'<p class="e">Henüz mesaj yok. Ortağın odadayken yazdıkların ona görünür.</p>';
   lg.scrollTop=lg.scrollHeight;const b=$('#chatBtn');b.classList.toggle('new',chatUnread>0);b.querySelector('b').textContent=chatUnread>9?'9+':chatUnread}
-function chatPos(){const b=$('#chatBtn'),box=$('#chatBox');const code=document.querySelector('.topbar .code');
-  const show=!!(S&&code&&code.offsetParent&&!cineQ);b.style.display=show?'block':'none';if(!show){box.classList.remove('on');return}
-  const r=code.getBoundingClientRect(),right=Math.max(8,innerWidth-r.right);b.style.top=(r.bottom+8)+'px';b.style.right=right+'px';
-  box.style.top=(r.bottom+8+b.offsetHeight+6)+'px';box.style.right=right+'px'}
+function chatPos(){const b=$('#chatBtn'),box=$('#chatBox');const bar=document.querySelector('.topbar'),code=bar&&bar.querySelector('.code');
+  const show=!!(S&&view==='game'&&code&&code.offsetParent&&!cineQ);b.style.display=show?'block':'none';document.body.classList.toggle('chaton',show);if(!show){box.classList.remove('on');return}
+  // sağ üst kenar: üst çubuğun en sağında, oda kodunun hizasında (çubuk ona yer bırakır)
+  const r=code.getBoundingClientRect(),br=bar.getBoundingClientRect();b.style.top=Math.round(r.top+r.height/2-b.offsetHeight/2)+'px';b.style.right='10px';
+  box.style.top=(br.bottom+6)+'px';box.style.right='10px'}
 function chatToggle(on){const box=$('#chatBox');on=on==null?!box.classList.contains('on'):on;box.classList.toggle('on',on);
   if(on){chatLoad();chatUnread=0;chatDraw();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}if(device!=='mobil')setTimeout(()=>$('#chatIn').focus(),30)}else $('#chatIn').blur()}
 $('#chatBtn').onclick=()=>chatToggle();
