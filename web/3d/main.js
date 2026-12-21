@@ -47,6 +47,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   #w3dMsg .clue{margin-top:10px;border-left:3px solid #5fd4c8;padding-left:10px}
   #w3dMsg .clue b{display:block;color:#5fd4c8}
   #w3dMsg .x{position:sticky;float:right;top:0;margin:-4px -6px 0 8px;min-height:32px;padding:4px 10px}
+  #w3dMsg .hint{margin-top:8px;font-size:12px;color:#9a8c80;text-align:right}
   #w3dMsg .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   #w3dBio{position:absolute;inset:0;z-index:6;display:none;background:linear-gradient(rgba(5,2,3,.25),rgba(5,2,3,.92) 45%);color:#f2e8dc;overflow:auto;padding:max(80px,12vh) max(18px,6vw) 30px;font-family:"Special Elite",monospace;font-size:clamp(15px,2vw,19px);line-height:1.55}
   #w3dBio .in{max-width:720px;margin:0 auto}
@@ -232,6 +233,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     document.body.classList.toggle('w3dtalk', ui === 'talk');
     document.body.classList.toggle('w3dpanel', ui === 'panel');
     if (ui && ui !== uiNow) exitLock();
+    if (!ui && uiNow && m) setTimeout(relock, 60);
     uiNow = ui;
     talkTarget = null; // sadece sorgu sırasında, o sahnedeki kişiye bakılır
     if (!m) { mode = null; talkTarget = null; exitLock(); lifeSync(null); return; }
@@ -309,13 +311,16 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     if (acts.length) {
       const d = document.createElement('div'); d.className = 'acts';
       acts.forEach(a => { const b = document.createElement('button'); b.textContent = a.querySelector('b') ? a.querySelector('b').textContent : a.textContent.replace('←', '').trim(); b.disabled = a.disabled; if (a.id === 'goOut') b.className = 'pri'; b.onclick = () => a.click(); d.appendChild(b); });
-      box.appendChild(d);
-    }
+      box.appendChild(d); exitLock();   // seçilecek düğme var: fare serbest
+    } else if (!isMobile()) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = 'E ya da tıkla: kapat'; box.appendChild(h); }
     box.querySelector('.x').onclick = hideMsg;
     box.style.display = 'block';
     msgAt = { x: P.x, z: P.z };
   }
   function hideMsg() { $('#w3dMsg').style.display = 'none'; msgAt = null; }
+  function msgOpen() { return $('#w3dMsg').style.display === 'block'; }
+  // konuşma/panel bitince fareyi kendiliğinden yeniden kilitle (son seçeneğe tıklamak kullanıcı hareketi sayılır)
+  function relock() { if (!mode || isMobile() || lying || menuOpen() || document.pointerLockElement || !renderer.domElement.requestPointerLock) return; try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
 
   /* ---------------- etkileşim noktaları ---------------- */
   // bir mekandaki ipuçları: ipucu ya da bayrak veren inceleme noktaları; ortağın bulduğu da sayılır
@@ -609,7 +614,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     const was = locked;
     locked = document.pointerLockElement === renderer.domElement;
     // Esc ile fare bırakıldıysa menüyü aç
-    if (was && !locked && mode && !quietUnlock && !menuOpen()) openMenu();
+    if (was && !locked && mode && !quietUnlock && !menuOpen()) { if (msgOpen()) hideMsg(); else openMenu(); }   // yazı açıkken Esc sadece yazıyı kapatır
     if (!locked) quietUnlock = false;
     updateClickHint();
   });
@@ -624,7 +629,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   renderer.domElement.addEventListener('mousedown', e => {
     if (isMobile()) return;
     if (!locked) { renderer.domElement.requestPointerLock && renderer.domElement.requestPointerLock(); return; }
-    if (e.button === 0) activate(focus);
+    if (e.button === 0) { if (msgOpen() && !focus) { hideMsg(); return; } activate(focus); }   // açık yazı tıkla/E ile kapanır, Esc gerekmez
   });
   document.addEventListener('mousemove', e => {
     if (!locked || !mode || lying) return;
@@ -638,7 +643,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     if (/^[0-9]$/.test(e.key) && !uiNow) { e.stopImmediatePropagation(); e.preventDefault(); return; }
     const k = e.key.toLowerCase();
     keys[k] = true; keys[e.code] = true;
-    if (k === 'e' || (k === 'enter' && !KI.st().cine && !document.querySelector('.modal'))) { activate(focus); e.preventDefault(); }
+    if (k === 'e' || (k === 'enter' && !KI.st().cine && !document.querySelector('.modal'))) { if (msgOpen() && !focus) hideMsg(); else activate(focus); e.preventDefault(); }
   }, true);
   document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; keys[e.code] = false; });
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });

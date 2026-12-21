@@ -382,8 +382,29 @@ export function buildHaleHouse(scene, o) {
   b.cyl(0.12, 0.14, 0.2, 5.4, 1.0, 0.4, M('#6a6a68', { metalness: 0.6 }));
   b.box(0.8, 0.6, 0.4, 0.5, 0.3, 4.5, M('#8a7a6a'), { solid: true });
   // kapının arkasındaki takım
-  const suit = b.box(0.55, 1.0, 0.12, 4.5, 1.4, 4.8, M('#ffffff', { map: T.fabric('#2a2a30') }));
-  b.box(0.3, 0.4, 0.13, 4.5, 1.5, 4.79, M('#3a1a14', { roughness: 1 }));
+  // içeri açık kapı kanadı; arkasında askıda koyu takım elbise (ceketin önünde kurumuş leke)
+  const leaf = b.box(0.05, 2.05, 0.9, 5.15, 1.03, 4.55, M('#ffffff', { map: T.wood('#3a2618') })); leaf.rotation.y = 2.79; b.solid(5.0, 5.32, 4.12, 4.95);
+  b.sphere(0.03, 5.27, 1.0, 4.2, M('#b89a50', { metalness: 0.8, roughness: 0.3 }));
+  const suit = new THREE.Group(); suit.position.set(5.58, 0, 4.9); suit.rotation.y = Math.PI;   // kapının arkasındaki duvarda, odaya dönük
+  const sf = M('#ffffff', { map: T.fabric('#26262c'), roughness: 0.95 }), metal = M('#8a8a88', { metalness: 0.8, roughness: 0.35 });
+  const P = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; suit.add(m); return m; };
+  P(new THREE.TorusGeometry(0.03, 0.006, 6, 12, Math.PI * 1.4), metal, 0, 1.86, -0.07, 0, 0, -0.2);   // kanca
+  P(new THREE.CylinderGeometry(0.006, 0.006, 0.06, 6), metal, 0, 1.8, -0.07);
+  const hg = P(new THREE.TorusGeometry(0.2, 0.012, 6, 20, Math.PI * 0.62), M('#5a3a22', { roughness: 0.6 }), 0, 1.58, -0.07, 0, 0, Math.PI * 0.19);   // ahşap askı
+  P(new THREE.CylinderGeometry(0.008, 0.008, 0.36, 6), metal, 0, 1.6, -0.07, 0, 0, Math.PI / 2);
+  // pantolon askının çubuğuna katlanmış
+  P(new THREE.BoxGeometry(0.3, 0.42, 0.035), sf, 0, 1.39, -0.075);
+  // ceket: omuzlardan aşağı genişleyen gövde, iki kol, yakalar, düğmeler
+  const jk = P(new THREE.CylinderGeometry(0.17, 0.2, 0.72, 16, 1, false), sf, 0, 1.28, -0.02); jk.scale.z = 0.32;
+  P(new THREE.SphereGeometry(0.17, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), sf, 0, 1.63, -0.02).scale.set(1.05, 0.25, 0.34);
+  [-1, 1].forEach(k => {
+    P(new THREE.CapsuleGeometry(0.045, 0.5, 4, 8), sf, k * 0.2, 1.33, -0.03, 0, 0, k * 0.06);
+    P(new THREE.BoxGeometry(0.045, 0.3, 0.008), M('#1c1c22', { roughness: 0.7 }), k * 0.05, 1.5, 0.042, 0, 0, k * 0.3);   // yaka
+  });
+  [1.36, 1.24, 1.12].forEach(y => P(new THREE.SphereGeometry(0.011, 6, 5), M('#0e0e10'), 0.0, y, 0.045));
+  P(new THREE.BoxGeometry(0.1, 0.012, 0.006), M('#e8e0d0'), -0.1, 1.44, 0.044, 0, 0, 0.05);   // göğüs cebi mendil
+  P(new THREE.CircleGeometry(0.075, 14), M('#3a1410', { roughness: 1 }), 0.07, 1.2, 0.044).scale.set(1, 1.4, 1);   // kurumuş leke
+  b.add(suit);
   b.lamp(3, 2.0, 2.4, '#ffd890', dark ? 2.2 : 0.6, 4);
   // avlu (kuzey kapıdan): ipe asılı halılar
   b.plane(6, 4, 2, 0, -2.2, M('#ffffff', { map: T.tiles('#4a4640', '#42403a', [6, 4]) }), { rx: -Math.PI / 2 });
@@ -396,7 +417,7 @@ export function buildHaleHouse(scene, o) {
   const npcs = {};
   npcs.hale = person(b, 2.4, 3.4, Math.PI * 0.9, o.P.hale); b.solid(2.15, 2.65, 3.15, 3.65);
   b.item({ id: 'h0', kind: 'hs', label: 'İpe asılı halılar', mesh: rug, reach: 2.4 });
-  b.item({ id: 'h1', kind: 'hs', label: 'Kapının arkasındaki takım', mesh: suit, reach: 1.8, hidden: true });
+  b.item({ id: 'h1', kind: 'hs', label: 'Kapının arkasındaki takım', mesh: suit, reach: 2.0, hidden: true });
   talkItem(b, 'hale', npcs.hale, o.P);
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark, npcs, spawn: { x: 4.5, z: 4.4, yaw: 0.3 }, exit: p => p.z > 5.25 });
