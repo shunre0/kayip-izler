@@ -361,7 +361,23 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     const h = signRay.intersectObjects(world.g.children, true).find(q => !q.object.isLine && !q.object.isPoints && shown(q.object) && !ghost(q.object));
     return h ? h.distance : null;
   }
+  // kemerden / kapının üst kirişinden zincirle sarkan tabela (sahne it.sign ile yerini verir)
+  function makeHangSign(it) {
+    const o = it.sign, g = new THREE.Group(); g.position.set(o.x, o.y, o.z); g.rotation.y = o.ry || 0;
+    const W = 1.6, H = 0.62, top = (o.hang || o.y + 0.8) - o.y;
+    const faceM = new THREE.MeshStandardMaterial({ roughness: 0.85 }), faceM2 = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+    const board = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.05), [signWood, signWood, signWood, signWood, faceM, faceM2]); board.castShadow = true; g.add(board);
+    [-W / 2 + 0.12, W / 2 - 0.12].forEach(x => {
+      const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, top - H / 2, 5), signIron); ch.position.set(x, H / 2 + (top - H / 2) / 2, 0); g.add(ch);
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 4, 8), signIron); hook.position.set(x, top - 0.02, 0); g.add(hook);
+    });
+    g.traverse(q => { q.raycast = () => {}; });
+    world.g.add(g);
+    let t = Math.random() * 6; world.anim.push(dt => { t += dt; g.rotation.z = Math.sin(t * 1.3) * 0.025; });   // rüzgârda hafifçe sallanır
+    return { g, faceM, faceM2 };
+  }
   function makeSign(it) {
+    if (it.sign) return makeHangSign(it);
     world.g.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(it.mesh), ctr = box.getCenter(new THREE.Vector3());
     if (placedSigns.length && placedSigns[0].w !== world) placedSigns = [];

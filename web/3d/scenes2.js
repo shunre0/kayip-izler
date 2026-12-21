@@ -190,7 +190,7 @@ export function buildTown(scene, o) {
   L('well', 'Arka bahçeye geç (kuyu)', [-15, 0.8, -6.1]);
   L('station', 'Karakola gir', [st.doorX, 1.1, -7.4]);
   L('lab', 'Parmak izi odasına gir', [3.2, 1.1, -7.4]);
-  L('square', 'Meydana git', [18.5, 1.6, 0], { r: 1.6, reach: 3 });
+  L('square', 'Meydana git', [18.5, 1.6, 0], { r: 1.6, reach: 3, sign: { x: 18.5, y: 2.55, z: 0, ry: -Math.PI / 2, hang: 3.3 } });   // tabela kemerden sarkar
   b.item({ id: 'acc', kind: 'acc', label: 'Komisere raporu sun', pos: new THREE.Vector3(-1.3, 1.5, -7.35), r: 0.3 });
   b.item({ id: 'home', kind: 'goHome', label: 'Eve dön', pos: new THREE.Vector3(-33, 1, 1.5), r: 1.2, reach: 3 });
 
