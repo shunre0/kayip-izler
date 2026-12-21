@@ -58,6 +58,7 @@ function terrace(b, x, zf, w, h, dir, o = {}) {
   const lit = o.lit;
   const win = (wx, wy) => {
     if (Math.abs(wx - (o.doorOff || 0)) < 1.0 && wy < 2) return;
+    if (wy < 2 && (o.skipWin || []).some(sx => Math.abs(x + wx - sx) < 0.9)) return;   // yan kapının çevresi boş kalsın
     const on = lit && Math.random() < 0.55;
     b.box(0.85, 1.25, 0.05, x + wx, wy, zf + dir * 0.03, M(on ? '#ffcf80' : '#151820', on ? { emissive: '#ffa040', emissiveIntensity: 0.9 } : { roughness: 0.2, metalness: 0.3 }), { cast: false });
     b.box(0.95, 0.06, 0.08, x + wx, wy, zf + dir * 0.06, M('#e0d8c8'), { cast: false });
@@ -149,7 +150,7 @@ export function buildLondon(scene, o) {
   [['#3a7a5a', -2.2], ['#8a2a3a', -1.6], ['#2a4a8a', 2.0]].forEach(([c, dx]) => b.box(0.35, 0.6, 0.3, 13 + dx, 1.3, -5.9, M(c, { emissive: c, emissiveIntensity: night ? 0.8 : 0.2, transparent: true, opacity: 0.85 }), { cast: false }));
   // güney sıra (ön yüz -z'ye bakar, z=6)
   doors.guild = S(-8, 10, 6.2, { lit: true, sign: "MUSIC HALL LADIES' GUILD", signW: 4.2, signBg: '#3a1a2a', signFg: '#f0d8b0', brick: '#5a3a30' });
-  doors.yard = S(19, 14, 8.4, { lit: true, sign: 'METROPOLITAN POLICE', signW: 4.2, signBg: '#1a2238', signFg: '#e8e8f0', brick: '#4a4440', doorOff: -3 });
+  doors.yard = S(19, 14, 8.4, { lit: true, sign: 'METROPOLITAN POLICE', signW: 4.2, signBg: '#1a2238', signFg: '#e8e8f0', brick: '#4a4440', doorOff: -3, skipWin: [19.9, 21.6, 23.3, 25.0] });   // adli tıp kapısının iki yanında pencere yok
   // boşlukları sıradan evlerle doldur
   const bricks = ['#5a3428', '#62382a', '#4a3026', '#6a3e30', '#553a32'];
   const fill = (row, put) => {
@@ -172,7 +173,11 @@ export function buildLondon(scene, o) {
   const wanted = T.picture('lwanted', 128, 176, (g, w, h) => { g.fillStyle = '#d8ccb0'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a1a1a'; g.font = 'bold 15px Georgia'; g.textAlign = 'center'; g.fillText('MISSING', w / 2, 22); g.fillStyle = '#4a3a30'; g.beginPath(); g.ellipse(w / 2, 78, 26, 32, 0, 0, 7); g.fill(); g.fillStyle = '#2a2020'; for (let i = 0; i < 5; i++) g.fillRect(14, 124 + i * 9, 100, 2); });
   [[-6.5, -5.96, 0], [9.5, 5.96, Math.PI], [-28.5, 5.96, Math.PI]].forEach(([x, z, r]) => b.plane(0.45, 0.62, x, 1.7, z, M('#ffffff', { map: wanted }), { ry: r }));
   // mavi polis lambası
-  b.box(0.3, 0.4, 0.3, 16, 2.9, 5.55, M('#4a7aff', { emissive: '#3060ff', emissiveIntensity: night ? 2 : 0.6, transparent: true, opacity: 0.9 }), { cast: false });
+  // mavi polis lambaları: yazıyı kesmesin diye levhanın iki yanında, duvardan çıkan demir kolda
+  [13.4, 18.6].forEach(lx => {
+    b.box(0.05, 0.05, 0.45, lx, 3.2, 5.75, M('#1a1a1a'), { cast: false });
+    b.box(0.26, 0.36, 0.26, lx, 2.98, 5.5, M('#4a7aff', { emissive: '#3060ff', emissiveIntensity: night ? 2 : 0.6, transparent: true, opacity: 0.9 }), { cast: false });
+  });
   if (night) b.lamp(16, 2.7, 5.2, '#6090ff', 3, 5);
   // adli tıp kapısı ve rapor zili
   b.box(1.0, 2.2, 0.08, 22.5, 1.1, 5.96, M('#ffffff', { map: T.wood('#2a2a2a') }));

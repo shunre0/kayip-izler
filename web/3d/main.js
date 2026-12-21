@@ -363,9 +363,11 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   const signIron = new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.5, metalness: 0.6 });
   // duvara, kapının yanına (yer yoksa üstüne) düz çakılmış levha. Pencereye, başka tabelaya binmeyen düz bir duvar parçası aranır.
   const signRay = new THREE.Raycaster(); let placedSigns = [];
+  let lastWallObj = null; const tmpS = new THREE.Vector3();
   function wallDepth(x, y, z, nx, nz) {
     signRay.set(new THREE.Vector3(x + nx * 1.6, y, z + nz * 1.6), new THREE.Vector3(-nx, 0, -nz)); signRay.far = 4.4;
-    const h = signRay.intersectObjects(world.g.children, true).find(q => !q.object.isLine && !q.object.isPoints && shown(q.object) && !ghost(q.object));
+    const h = signRay.intersectObjects(world.g.children, true).find(q => !q.object.isLine && !q.object.isPoints && shown(q.object) && !ghost(q.object) && !q.object.userData.item);
+    lastWallObj = h ? h.object : null;
     return h ? h.distance : null;
   }
   // kemerden / kapının üst kirişinden zincirle sarkan tabela (sahne it.sign ile yerini verir)
@@ -412,23 +414,23 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     const half = Math.min(0.75, Math.max(0.45, Math.abs(sx) * (box.max.x - box.min.x) / 2 + Math.abs(sz) * (box.max.z - box.min.z) / 2));
     const top = Math.max(box.max.y, 2.0);
     const W = 1.1, H = 0.48;
-    const cands = [[half + 0.75, 1.75], [-(half + 0.75), 1.75], [0, top + 0.38], [half + 1.25, 1.75], [-(half + 1.25), 1.75], [half + 0.75, 2.35], [-(half + 0.75), 2.35], [0, top + 0.95]];
+    const cands = [[half + 0.75, 1.75], [-(half + 0.75), 1.75], [0, top + 0.38], [half + 1.25, 1.75], [-(half + 1.25), 1.75], [half + 0.75, 2.35], [-(half + 0.75), 2.35], [0, top + 0.95],
+      [half + 1.7, 1.75], [-(half + 1.7), 1.75], [half + 0.75, 1.2], [-(half + 0.75), 1.2], [half + 1.25, 2.35], [-(half + 1.25), 2.35], [0.9, top + 0.4], [-0.9, top + 0.4], [half + 2.2, 1.75], [-(half + 2.2), 1.75]];
     let pick = null;
     for (const [a, y] of cands) {
       const cx = ctr.x + sx * a, cz = ctr.z + sz * a;
       if (placedSigns.some(q => Math.hypot(q.x - cx, q.z - cz) < W + 0.15 && Math.abs(q.y - y) < H + 0.1)) continue;
       const grid = []; for (const u of [-0.55, -0.27, 0, 0.27, 0.55]) for (const v of [-0.28, 0, 0.28]) grid.push([u, v]);
-      const ds = grid.map(([u, v]) => wallDepth(cx + sx * u, y + v, cz + sz * u, nx, nz));
+      const objs = [];
+      const ds = grid.map(([u, v]) => { const d = wallDepth(cx + sx * u, y + v, cz + sz * u, nx, nz); objs.push(lastWallObj); return d; });
       if (ds.some(d => d == null)) continue;
+      // levhanın arkası büyük bir duvar parçası olmalı: cam, pencere kasası, kapı, tokmak, lamba gibi küçük parçalar olmaz
+      if (objs.some(o2 => { const gm = o2.geometry; if (!gm) return true; if (!gm.boundingSphere) gm.computeBoundingSphere(); const sc = o2.getWorldScale(tmpS); return gm.boundingSphere.radius * Math.max(sc.x, sc.y, sc.z) < 1.3; })) continue;
       const mn = Math.min(...ds), mx = Math.max(...ds);
       if (mx - mn > 0.02) continue;    // pencere, kapı kasası ya da çıkıntı var
       pick = { x: cx, y, z: cz, d: mn }; break;
     }
-    if (!pick) {
-      const d0 = wallDepth(ctr.x + sx * (half + 0.75), 1.75, ctr.z + sz * (half + 0.75), nx, nz);
-      if (d0 == null) return makePostSign(it, ctr, nx, nz);   // duvarsız açık yer (meydan, kuyu): direkli tabela
-      pick = { x: ctr.x + sx * (half + 0.75), y: 1.75, z: ctr.z + sz * (half + 0.75), d: d0 };
-    }
+    if (!pick) return wallDepth(ctr.x + sx * (half + 0.75), 1.75, ctr.z + sz * (half + 0.75), nx, nz) == null ? makePostSign(it, ctr, nx, nz) : makePostSign(it, ctr, nx, nz, sx, sz, half);   // temiz duvar yoksa (ya da açık yerse) kapının önünde direkli tabela
     placedSigns.push({ x: pick.x, y: pick.y, z: pick.z, w: world });
     const g = new THREE.Group();
     const off = 1.6 - pick.d + 0.025;   // duvar yüzeyinin hemen önü
@@ -443,11 +445,21 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     return { g, faceM, faceM2: faceM };
   }
   // açık alanda: yerin önüne dikilmiş direkli tabela, yüzü yaklaşan oyuncuya (sokağın girişine) dönük
-  function makePostSign(it, ctr, nx, nz) {
-    let px = ctr.x + nx * 1.4, pz = ctr.z + nz * 1.4;
-    if (blocked(px, pz)) { px = ctr.x + nx * 2.0; pz = ctr.z + nz * 2.0; }
-    const sp = world.spawn || { x: px + nx, z: pz + nz };
-    const g = new THREE.Group(); g.position.set(px, 0, pz); g.rotation.y = Math.atan2(sp.x - px, sp.z - pz);
+  function makePostSign(it, ctr, nx, nz, sx, sz, half) {
+    let px, pz, face;
+    if (sx != null) {
+      // duvarlı kapı ama temiz duvar yok: kapının yanında, kaldırımda, yüzü sokağa dönük
+      const cand = [[half + 0.7, 0.9], [-(half + 0.7), 0.9], [half + 0.7, 1.4], [-(half + 0.7), 1.4], [0, 2.0]];
+      const c = cand.find(([a, f]) => !blocked(ctr.x + sx * a + nx * f, ctr.z + sz * a + nz * f) && !placedSigns.some(q => Math.hypot(q.x - (ctr.x + sx * a + nx * f), q.z - (ctr.z + sz * a + nz * f)) < 1.3)) || cand[0];
+      px = ctr.x + sx * c[0] + nx * c[1]; pz = ctr.z + sz * c[0] + nz * c[1]; face = Math.atan2(nx, nz);
+      placedSigns.push({ x: px, y: 1.75, z: pz, w: world });
+    } else {
+      px = ctr.x + nx * 1.4; pz = ctr.z + nz * 1.4;
+      if (blocked(px, pz)) { px = ctr.x + nx * 2.0; pz = ctr.z + nz * 2.0; }
+      const sp = world.spawn || { x: px + nx, z: pz + nz };
+      face = Math.atan2(sp.x - px, sp.z - pz);
+    }
+    const g = new THREE.Group(); g.position.set(px, 0, pz); g.rotation.y = face;
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.9, 8), signWood); post.position.y = 0.95; post.castShadow = true; g.add(post);
     const faceM = new THREE.MeshStandardMaterial({ roughness: 0.85 }), faceM2 = new THREE.MeshStandardMaterial({ roughness: 0.85 });
     const board = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.48, 0.05), [signWood, signWood, signWood, signWood, faceM, faceM2]);
