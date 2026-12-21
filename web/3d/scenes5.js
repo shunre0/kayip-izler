@@ -231,14 +231,14 @@ export function buildSeaside(scene, o) {
   [[-36, 4.2], [-24, -4.6], [-12, 4.2], [-2, -4.6], [6, 4.2], [18, -4.6], [24, 4.2], [36, -4.6]].forEach(([x, z], i) => promLamp(b, x, z, night, !o.mobile || i % 2 === 0));
 
   // tramvay (eve dönüş)
-  const tram = new THREE.Group(); tram.position.set(-34, 0, 0.27);
+  const tram = new THREE.Group(); tram.position.set(-38.3, 0, 0.27);   // haritanın batı ucunda, evlerin önünü kapatmaz
   const cream = M('#e8dcc0', { roughness: 0.6 }), green = M('#2e4a46', { roughness: 0.5 });
   b.box(7, 1.2, 2.2, 0, 0.95, 0, green, { parent: tram }); b.box(7, 1.0, 2.2, 0, 2.05, 0, cream, { parent: tram });
   b.box(7.2, 0.12, 2.3, 0, 2.6, 0, M('#3a3a3a'), { parent: tram }); b.box(5, 0.9, 2.0, 0, 3.1, 0, cream, { parent: tram });
   for (let i = -3; i <= 3; i++) [1.11, -1.11].forEach(z => b.box(0.7, 0.7, 0.03, i * 0.9, 2.05, z, M(night ? '#ffd080' : '#2a3036', night ? { emissive: '#ffa040', emissiveIntensity: 0.8 } : { roughness: 0.1 }), { parent: tram, cast: false }));
   b.box(3, 0.35, 0.03, 0, 1.0, 1.12, sign('PROMENADE', 3, 0.35, '#2e4a46', '#e8dcc0'), { parent: tram });
   b.cyl(0.03, 0.03, 2.4, 0, 4.4, 0, M('#222'), { parent: tram, rz: 0.5 });
-  b.add(tram); b.solid(-37.6, -30.4, -0.9, 1.4);
+  b.add(tram); b.solid(-41.9, -34.7, -0.9, 1.4);
 
   // martılar
   const gullM = M('#e8e8e8', { roughness: 0.8, side: THREE.DoubleSide });
@@ -268,7 +268,7 @@ export function buildSeaside(scene, o) {
   L('police', 'Karakola gir', doors.police);
   L('lab', 'Karakolun arka odasına gir (küvetler)', doors.lab);
   b.item({ id: 'acc', kind: 'acc', label: 'Müfettiş Neale\'e raporu sun', pos: new THREE.Vector3(30.2, 1.5, ZF + 0.1), r: 0.3 });
-  b.item({ id: 'home', kind: 'goHome', label: 'Tramvaya bin, eve dön', pos: new THREE.Vector3(-34, 1.3, 0.27), r: 1.4, reach: 3 });
+  b.item({ id: 'home', kind: 'goHome', label: 'Tramvaya bin, eve dön', pos: new THREE.Vector3(-38.3, 1.3, 0.27), r: 1.4, reach: 3 });
 
   scene.add(b.g);
   const at = d => ({ x: d.doorX, z: d.doorZ + 1.4, yaw: Math.PI });
