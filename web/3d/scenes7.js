@@ -25,6 +25,7 @@ function shingleTex(rep) { const m = shingle(rep); m.map.wrapS = m.map.wrapT = T
 
 /* alçak, beyaz boyalı tahta bungalov (ön yüz +z) */
 function bungalowHut(b, x, z, w, d, o = {}) {
+  const f = o.face || 1;   // 1: ön yüz güneye (+z), -1: kuzeye, yola dönük
   const wall = M('#ffffff', { map: T.wood(o.color || '#c8c4b4', [w / 2, 1]), roughness: 0.9 });
   b.box(w, 2.6, d, x, 1.3 + 0.3, z, wall, { solid: true });
   b.box(w + 0.2, 0.3, d + 0.2, x, 0.15, z, M('#4a4844'));
@@ -32,17 +33,17 @@ function bungalowHut(b, x, z, w, d, o = {}) {
   [-1, 1].forEach(sd => { const r = b.box(w + 0.6, 0.12, d / 2 + 0.6, x, 3.4, z + sd * d / 4, roof); r.rotation.x = -sd * 0.42; });
   b.box(0.6, 1.2, 0.6, x + w / 3, 4.0, z, M('#6a4a3a'));
   // veranda
-  b.box(w, 0.12, 1.6, x, 0.5, z + d / 2 + 0.8, M('#ffffff', { map: T.wood('#6a5a48') }));
-  [-w / 2 + 0.2, w / 2 - 0.2, 0].forEach(px => b.cyl(0.06, 0.06, 2.4, x + px, 1.7, z + d / 2 + 1.5, M('#e8e4d8')));
-  b.box(w + 0.3, 0.1, 1.9, x, 2.9, z + d / 2 + 0.8, roof);
-  b.box(1.0, 2.1, 0.06, x + (o.doorOff || 0), 1.65, z + d / 2 + 0.03, M('#ffffff', { map: T.wood('#2a3a3a') }));
+  b.box(w, 0.12, 1.6, x, 0.5, z + f * (d / 2 + 0.8), M('#ffffff', { map: T.wood('#6a5a48') }));
+  [-w / 2 + 0.2, w / 2 - 0.2].forEach(px => b.cyl(0.06, 0.06, 2.4, x + px, 1.7, z + f * (d / 2 + 1.5), M('#e8e4d8')));
+  b.box(w + 0.3, 0.1, 1.9, x, 2.9, z + f * (d / 2 + 0.8), roof);
+  b.box(1.0, 2.1, 0.06, x + (o.doorOff || 0), 1.65, z + f * (d / 2 + 0.03), M('#ffffff', { map: T.wood('#2a3a3a') }));
   for (const wx of [-w / 2 + 1.2, w / 2 - 1.2]) {
     const on = o.lit && Math.random() < 0.7;
-    b.box(1.0, 1.1, 0.05, x + wx, 1.9, z + d / 2 + 0.03, M(on ? '#ffc880' : '#1a1e22', on ? { emissive: '#ff9a40', emissiveIntensity: 0.7 } : { roughness: 0.1 }), { cast: false });
-    if (o.curtains) b.box(1.0, 1.1, 0.02, x + wx, 1.9, z + d / 2 + 0.06, M('#6a2a2a', { roughness: 1 }), { cast: false });
+    b.box(1.0, 1.1, 0.05, x + wx, 1.9, z + f * (d / 2 + 0.03), M(on ? '#ffc880' : '#1a1e22', on ? { emissive: '#ff9a40', emissiveIntensity: 0.7 } : { roughness: 0.1 }), { cast: false });
+    if (o.curtains) b.box(1.0, 1.1, 0.02, x + wx, 1.9, z + f * (d / 2 + 0.06), M('#6a2a2a', { roughness: 1 }), { cast: false });
   }
-  if (o.name) b.box(1.6, 0.3, 0.04, x, 2.7, z + d / 2 + 0.05, sign(o.name, 1.6, 0.3, '#e8e4d8', '#2a2a2a'));
-  return { doorX: x + (o.doorOff || 0), doorZ: z + d / 2 + 1.0 };
+  if (o.name) b.box(1.6, 0.3, 0.04, x, 2.7, z + f * (d / 2 + 0.05), sign(o.name, 1.6, 0.3, '#e8e4d8', '#2a2a2a'), { ry: f < 0 ? Math.PI : 0 });
+  return { doorX: x + (o.doorOff || 0), doorZ: z + f * (d / 2 + 1.0) };
 }
 
 /* ======================================================================
@@ -58,7 +59,12 @@ export function buildCrumbles(scene, o) {
   b.plane(160, 120, 0, -0.02, 0, shingleTex(40), { rx: -Math.PI / 2 });
   // toprak yol
   b.plane(90, 3.2, 0, -0.01, -2, M('#ffffff', { map: T.dirt('#6a5e4a', [40, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
-  b.plane(3, 14, 12, -0.008, 5, M('#ffffff', { map: T.dirt('#6a5e4a', [2, 6]), roughness: 1 }), { rx: -Math.PI / 2 });
+  // yoldan bungalova ve çadıra giden patikalar
+  b.plane(2.2, 4.2, 12, -0.008, 1.3, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
+  b.plane(1.6, 4.4, 19.5, -0.008, 1.4, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
+  b.plane(1.6, 3.6, -12, -0.008, 1.0, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
+  b.plane(1.6, 5.4, -26, -0.008, 1.9, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
+  b.plane(1.6, 4.4, 28, -0.008, 1.4, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
   // deniz (güneyde): dalgalar, köpük
   const seaGeo = new THREE.PlaneGeometry(240, 120, 80, 40); seaGeo.rotateX(-Math.PI / 2);
   const sea = new THREE.Mesh(seaGeo, M(night ? '#0a1014' : '#4a5654', { roughness: 0.3, metalness: 0.3, flatShading: true })); sea.position.set(0, -0.9, 82); b.add(sea);
@@ -75,50 +81,59 @@ export function buildCrumbles(scene, o) {
   const grass = M('#6a6a48', { roughness: 1, side: THREE.DoubleSide });
   for (let i = 0; i < (o.mobile ? 60 : 180); i++) { const g = new THREE.Mesh(new THREE.ConeGeometry(rnd(0.1, 0.3), rnd(0.3, 0.7), 4), grass); g.position.set(rnd(-34, 36), 0.15, rnd(-13, 14)); if (Math.abs(g.position.z + 2) < 2) continue; b.add(g); }
   // telgraf direkleri
-  for (let x = -34; x <= 34; x += 9) { b.cyl(0.08, 0.1, 6, x, 3, -4.2, M('#3a2a1e')); b.box(1.2, 0.08, 0.08, x, 5.6, -4.2, M('#3a2a1e')); }
-  b.box(70, 0.015, 0.015, 0, 5.62, -3.7, M('#111'), { cast: false }); b.box(70, 0.015, 0.015, 0, 5.62, -4.7, M('#111'), { cast: false });
+  // telgraf direkleri yolun güney kenarında, kapıların ve peronun önünü kesmez
+  for (const x of [-30, -21, -15.6, -5, 4.5, 15.8, 24, 33]) { b.cyl(0.08, 0.1, 6, x, 3, 0.2, M('#3a2a1e')); b.box(0.08, 0.08, 1.2, x, 5.6, 0.2, M('#3a2a1e')); }
+  b.box(70, 0.015, 0.015, 2, 5.62, -0.3, M('#111'), { cast: false }); b.box(70, 0.015, 0.015, 2, 5.62, 0.7, M('#111'), { cast: false });
 
   // BUNGALOV ("Officer's House"): yol sonunda, tek başına, perdeleri kapalı
   const doors = {};
-  doors.bungalow = bungalowHut(b, 12, 8, 8, 6, { name: "OFFICER'S HOUSE", curtains: true, lit: night });
-  // bahçe çiti ve çadır (laboratuvar)
+  doors.bungalow = bungalowHut(b, 12, 8, 8, 6, { name: "OFFICER'S HOUSE", curtains: true, lit: night, face: -1 });
+  // ön bahçe çiti (yola bakan), ortada bahçe kapısı; çadır (laboratuvar) yan bahçede
   const fence = M('#ffffff', { map: T.wood('#7a6a54') });
-  for (let x = 6.5; x <= 17.5; x += 0.5) b.box(0.08, 0.9, 0.05, x, 0.45, 13.4, fence, { cast: false });
-  b.box(11, 0.06, 0.04, 12, 0.7, 13.4, fence); b.solid(6.5, 10.7, 13.3, 13.5); b.solid(13.3, 17.5, 13.3, 13.5);
+  for (let x = 6.5; x <= 17.5; x += 0.5) if (x < 10.8 || x > 13.2) b.box(0.08, 0.9, 0.05, x, 0.45, 1.6, fence, { cast: false });
+  b.box(4.3, 0.06, 0.04, 8.65, 0.7, 1.6, fence); b.box(4.3, 0.06, 0.04, 15.35, 0.7, 1.6, fence); b.solid(6.5, 10.8, 1.5, 1.7); b.solid(13.2, 17.5, 1.5, 1.7);
+  [10.9, 13.1].forEach(x => b.box(0.14, 1.2, 0.14, x, 0.6, 1.6, fence));
   const canvas = M('#d8d0b8', { roughness: 1, side: THREE.DoubleSide });
-  const tent = new THREE.Mesh(new THREE.ConeGeometry(2.2, 2.6, 4, 1, true), canvas); tent.position.set(19.5, 1.3, 9.5); tent.rotation.y = Math.PI / 4; b.add(tent); b.solid(18, 21, 8, 11);
-  b.lamp(19.5, 1.2, 9.5, '#ffd080', night ? 3 : 0.8, 5);
-  // polis memuru kapıda
-  person(b, 13.6, 13.0, Math.PI, { skin: '#d8b090', hair: '#2a2018', cloth: '#1a1e2a', legs: '#1a1e2a', hat: '#1a1e2a' }); b.solid(13.35, 13.85, 12.75, 13.25);
+  const tent = new THREE.Mesh(new THREE.ConeGeometry(2.2, 2.6, 4, 1, true), canvas); tent.position.set(19.5, 1.3, 5.2); tent.rotation.y = Math.PI / 4; b.add(tent); b.solid(18, 21, 3.7, 6.7);
+  b.box(0.9, 1.5, 0.02, 19.5, 0.75, 3.68, M('#3a3428', { roughness: 1 }), { cast: false });   // çadırın açık kapısı
+  b.lamp(19.5, 1.2, 5.2, '#ffd080', night ? 3 : 0.8, 5);
+  // polis memuru bahçe kapısında, yola bakıyor
+  person(b, 13.7, 1.1, Math.PI, { skin: '#d8b090', hair: '#2a2018', cloth: '#1a1e2a', legs: '#1a1e2a', hat: '#1a1e2a' }); b.solid(13.45, 13.95, 0.85, 1.35);
   // diğer bungalovlar ve sahil muhafızı kulübeleri (uzakta)
-  bungalowHut(b, -12, 7, 7, 5, { color: '#b8b4a4', lit: night }); bungalowHut(b, -26, 9, 6, 5, { color: '#a8a494' });
-  bungalowHut(b, 28, 10, 6, 5, { color: '#c0b8a8', lit: night });
+  bungalowHut(b, -12, 7, 7, 5, { color: '#b8b4a4', lit: night, face: -1 }); bungalowHut(b, -26, 9, 6, 5, { color: '#a8a494', face: -1 });
+  bungalowHut(b, 28, 8, 6, 5, { color: '#c0b8a8', lit: night, face: -1 });
   for (let i = 0; i < 4; i++) { const cx = -20 + i * 5; b.box(4.6, 3, 5, cx, 1.5, -11, M('#ffffff', { map: T.brick('#5a4a40', [2, 1]) }), { solid: true }); b.box(4.8, 0.15, 5.4, cx, 3.1, -11, M('#2a2a2a')); b.box(0.8, 1.0, 0.05, cx, 1.8, -8.47, M(night && i % 2 ? '#ffc070' : '#14161a', night && i % 2 ? { emissive: '#ff9a30', emissiveIntensity: 0.8 } : {}), { cast: false }); }
   b.box(5, 0.4, 0.06, -12.5, 3.5, -8.45, sign('COASTGUARD COTTAGES', 5, 0.4, '#e8e4d8', '#2a2a2a'));
   // çakıl ocağı: dar hat, devrik vagon, çakıl yığınları
-  [-0.35, 0.35].forEach(dz => b.box(30, 0.05, 0.08, -20, 0.03, 4 + dz, M('#4a4440', { metalness: 0.6 }), { cast: false }));
-  for (let x = -34; x <= -6; x += 0.7) b.box(0.15, 0.06, 1.1, x, 0.01, 4, M('#3a2a1e'), { cast: false });
-  const wag = b.box(2.2, 1.0, 1.3, -24, 0.7, 3.5, M('#5a3a2a', { roughness: 0.8, metalness: 0.4 }), { solid: true }); wag.rotation.z = 0.35;
-  [[-30, 9, 3], [-18, 12, 2.4], [-33, -6, 2]].forEach(([x, z, r]) => { const h = new THREE.Mesh(new THREE.ConeGeometry(r, r * 0.7, 8), shingleTex(3)); h.position.set(x, r * 0.35, z); b.add(h); b.solid(x - r * 0.7, x + r * 0.7, z - r * 0.7, z + r * 0.7); });
-  // TREN DURAĞI (Langney Halt): peron, bekleme kulübesi, sinyal, tabelalar = Londra'daki mekanlara gidiş
+  [-0.35, 0.35].forEach(dz => b.box(30, 0.05, 0.08, -20, 0.03, 13 + dz, M('#4a4440', { metalness: 0.6 }), { cast: false }));
+  for (let x = -34; x <= -6; x += 0.7) b.box(0.15, 0.06, 1.1, x, 0.01, 13, M('#3a2a1e'), { cast: false });
+  const wag = b.box(2.2, 1.0, 1.3, -20, 0.7, 12.4, M('#5a3a2a', { roughness: 0.8, metalness: 0.4 }), { solid: true }); wag.rotation.z = 0.35;
+  [[-33, 8, 2.4], [-8, 12.6, 2], [-33, -6, 2]].forEach(([x, z, r]) => { const h = new THREE.Mesh(new THREE.ConeGeometry(r, r * 0.7, 8), shingleTex(3)); h.position.set(x, r * 0.35, z); b.add(h); b.solid(x - r * 0.7, x + r * 0.7, z - r * 0.7, z + r * 0.7); });
+  // TREN DURAĞI (Langney Halt): peron, saçak, saçaktan sarkan altı sefer tabelası = Londra'daki mekanlara gidiş
   b.box(18, 0.25, 3, -10, 0.12, -6.5, M('#6a6660'), { cast: false });
   b.solid(-19, -1, -8.4, -8.1);
   [-0.4, 0.4].forEach(dz => b.box(60, 0.06, 0.08, -5, 0.03, -9.4 + dz, M('#5a5450', { metalness: 0.6 }), { cast: false }));
-  b.box(3, 2.4, 1.8, -14, 1.8, -7.2, M('#ffffff', { map: T.wood('#4a5a4a') }), { solid: true }); b.box(3.4, 0.12, 2.2, -14, 3.05, -7.2, M('#2a2a2a'));
-  b.box(3.4, 0.45, 0.05, -10, 3.0, -5.0, sign('LANGNEY HALT', 3.4, 0.45, '#2a3a2a', '#e8e4d8'));
-  [-11.6, -8.4].forEach(x => b.cyl(0.05, 0.05, 3.0, x, 1.5, -5.0, M('#2a2a2a')));
-  b.cyl(0.08, 0.1, 5, -1, 2.5, -9, M('#2a2a2a')); const arm = b.box(0.9, 0.18, 0.05, -0.6, 4.6, -9, M('#a8201a')); arm.rotation.z = night ? 0 : 0.6;
-  b.sphere(0.07, -1, 4.4, -8.95, M('#ff3020', { emissive: '#ff2010', emissiveIntensity: night ? 2 : 0.5 }), { cast: false });
-  const boards = [['station', 'Waterloo (emanet bürosu)'], ['police', 'Kennington (karakol)'], ['home', 'Richmond (Mallory\'lerin evi)'], ['ethel', 'Richmond (Ethel Dunn)'], ['office', 'Şehir (Emily\'nin bürosu)'], ['shop', 'Victoria Caddesi (hırdavatçı)']];
+  const iron = M('#2a2a2a', { roughness: 0.5, metalness: 0.4 });
+  b.box(16, 0.12, 3.0, -11.5, 3.15, -6.6, M('#3a3634'));   // saçak
+  b.box(16, 0.3, 0.06, -11.5, 3.3, -5.08, M('#ffffff', { map: T.wood('#3a4a3a') }));
+  for (let x = -19.2; x <= -3.7; x += 3.1) [-5.4, -7.8].forEach(z => b.cyl(0.06, 0.07, 3.1, x, 1.55, z, iron, { solid: true }));
+  b.box(15.6, 0.08, 0.08, -11.5, 3.02, -5.4, iron);
+  b.box(4.2, 0.5, 0.05, -11.5, 3.75, -5.06, sign('LANGNEY HALT', 4.2, 0.5, '#2a3a2a', '#e8e4d8'));
+  b.box(0.06, 0.45, 0.06, -12.9, 3.48, -5.06, iron); b.box(0.06, 0.45, 0.06, -10.1, 3.48, -5.06, iron);
+  b.box(2.2, 0.36, 0.05, -11.5, 0.8, -7.95, sign('TRAINS TO LONDON', 2.2, 0.36, '#1a2a22', '#e8e0c8'));   // arkadaki çit
+  b.box(16, 0.9, 0.05, -11.5, 0.7, -8.0, M('#ffffff', { map: T.wood('#4a4038') }), { cast: false });
+  const boards = [['station', 'Waterloo · emanet bürosu'], ['police', 'Kennington · karakol'], ['home', 'Richmond · Mallory evi'], ['ethel', 'Richmond · Ethel Dunn'], ['office', 'Şehir · Emily\'nin bürosu'], ['shop', 'Victoria Cd. · hırdavatçı']];
   boards.forEach(([id, l], i) => {
-    const x = -17.5 + i * 2.6;
-    b.cyl(0.04, 0.04, 1.6, x, 0.8 + 0.6, -7.6, M('#2a2a2a'));
-    const bd = b.box(1.1, 0.6, 0.05, x, 1.9 + 0.3, -7.6, M('#ffffff', { map: T.picture('tt' + id, 128, 70, (g, w, h) => { g.fillStyle = '#1a2a22'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c8c0a8'; g.lineWidth = 3; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#e8e0c8'; g.font = 'bold 13px serif'; g.fillText('LONDON', 34, 26); g.font = '10px serif'; g.fillText(l.split(' (')[0], 12, 46); }) }));
-    b.item({ id, kind: 'place', label: 'Trene bin: ' + l, mesh: bd, reach: 2.6 });
+    const x = -17.7 + i * 2.48;
+    b.item({ id, kind: 'place', label: 'Trene bin: ' + l, pos: new THREE.Vector3(x, 2.25, -5.4), r: 0.6, reach: 3.0,
+      sign: { x, y: 2.35, z: -5.38, ry: 0, hang: 3.0, w: 2.1, h: 0.72, title: l } });
   });
-  // eve dönüş: peronun ucundaki taksi tabelası
-  b.cyl(0.04, 0.04, 2, -1.5, 1.0, -6.0, M('#2a2a2a')); b.box(0.9, 0.3, 0.05, -1.5, 2.0, -6.0, sign('TAXI', 0.9, 0.3, '#e8e4d8', '#1a1a1a'));
-  b.item({ id: 'home', kind: 'goHome', label: 'Taksiye bin, eve dön', pos: new THREE.Vector3(-1.5, 1.6, -6.0), r: 0.5, reach: 2.4 });
+  b.cyl(0.08, 0.1, 5, -0.6, 2.5, -9, M('#2a2a2a')); const arm = b.box(0.9, 0.18, 0.05, -0.2, 4.6, -9, M('#a8201a')); arm.rotation.z = night ? 0 : 0.6;
+  b.sphere(0.07, -0.6, 4.4, -8.95, M('#ff3020', { emissive: '#ff2010', emissiveIntensity: night ? 2 : 0.5 }), { cast: false });
+  // peronun doğu ucu: telgraf (rapor) ve taksi (eve dönüş), ayrı direklerde
+  b.item({ id: 'acc', kind: 'acc', label: 'Başmüfettiş Sawyer\'a telgraf çek (rapor)', pos: new THREE.Vector3(-2.0, 1.3, -5.6), r: 0.45, reach: 2.6, sign: { x: -2.0, y: 1.3, z: -5.6, ry: 0, post: 1 } });
+  b.cyl(0.05, 0.05, 2.4, 1.4, 1.2, -5.6, iron, { solid: true }); b.box(1.0, 0.34, 0.05, 1.4, 2.25, -5.57, sign('TAXI', 1.0, 0.34, '#e8e4d8', '#1a1a1a'));
+  b.item({ id: 'home', kind: 'goHome', label: 'Taksiye bin, eve dön', pos: new THREE.Vector3(1.4, 1.6, -5.6), r: 0.5, reach: 2.4 });
   // rüzgârla savrulan ince yağmur, yerde sis, martılar
   const rn = rain([{ x0: -34, x1: 36, z0: -14, z1: 16 }], o.mobile ? 300 : 900);
   b.add(rn.obj); b.anim.push(rn.update);
@@ -126,13 +141,12 @@ export function buildCrumbles(scene, o) {
   const mists = []; for (let i = 0; i < 9; i++) mists.push(b.plane(rnd(14, 22), rnd(5, 8), rnd(-34, 34), 0.3 + i * 0.12, rnd(-12, 14), mistM, { rx: -Math.PI / 2, recv: false }));
   b.anim.push(dt => mists.forEach((m, i) => { m.position.x += dt * (0.8 + i * 0.06); if (m.position.x > 40) m.position.x = -40; }));
   const lampL = (x, z) => { b.cyl(0.05, 0.08, 3, x, 1.5, z, M('#1a1a1a')); b.box(0.3, 0.4, 0.3, x, 3.1, z, M('#ffe2a0', { emissive: night ? '#ffb050' : '#000', emissiveIntensity: night ? 1.8 : 0, transparent: true, opacity: 0.85 }), { cast: false }); if (night) b.lamp(x, 3, z, '#ffbb66', 7, 10); };
-  lampL(-10, -5.3); lampL(10.5, 2.5);
-  b.item({ id: 'bungalow', kind: 'place', label: 'Bungalova gir (Officer\'s House)', pos: new THREE.Vector3(doors.bungalow.doorX, 1.4, 11.2), r: 0.7, reach: 2.6 });
-  b.item({ id: 'lab', kind: 'place', label: 'Bahçedeki çadıra gir (Sir Bernard Spencer)', pos: new THREE.Vector3(19.5, 1.2, 11.2), r: 0.7, reach: 2.6 });
-  b.item({ id: 'acc', kind: 'acc', label: 'Başmüfettiş Sawyer\'a telgraf çek (rapor)', pos: new THREE.Vector3(-14, 1.6, -6.25), r: 0.4, reach: 2.4 });
+  lampL(-0.4, -4.6); lampL(9.8, 0.9);
+  b.item({ id: 'bungalow', kind: 'place', label: 'Bungalova gir (Officer\'s House)', pos: new THREE.Vector3(doors.bungalow.doorX, 1.4, 4.4), r: 0.7, reach: 2.6, sign: { x: 10.3, y: 1.3, z: 0.95, ry: Math.PI, post: 1 } });
+  b.item({ id: 'lab', kind: 'place', label: 'Bahçedeki çadıra gir (Sir Bernard Spencer)', pos: new THREE.Vector3(19.5, 1.2, 3.4), r: 0.7, reach: 2.6, sign: { x: 21.2, y: 1.3, z: 1.0, ry: Math.PI, post: 1 } });
   scene.add(b.g);
-  const st = { x: -10, z: -3.2, yaw: Math.PI };
-  const spawnAt = { bungalow: { x: 12, z: 6 + 7.8, yaw: Math.PI }, lab: { x: 19.5, z: 13, yaw: Math.PI }, station: st, police: st, home: st, ethel: st, office: st, shop: st };
+  const st = { x: -10, z: -3.0, yaw: Math.PI };
+  const spawnAt = { bungalow: { x: 12, z: 2.6, yaw: 0 }, lab: { x: 19.5, z: 2.2, yaw: 0 }, station: st, police: st, home: st, ethel: st, office: st, shop: st };
   return Object.assign(b, { api: {}, dark: night, spawn: { x: -10, z: -3.2, yaw: -Math.PI / 2 }, spawnAt, exit: () => false });
 }
 

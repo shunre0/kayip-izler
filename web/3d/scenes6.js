@@ -191,7 +191,7 @@ export function buildLancaster(scene, o) {
   L('house', 'Dalton Meydanı 2\'ye gir (Dr. Rook)', [doors.house.doorX, -8.4]);
   L('police', 'Karakola gir', [doors.police.doorX, 8.4]);
   L('hale', 'Dar geçitten Chapel Street\'e git (Mrs. Hale)', [5.0, 8.6]);
-  L('townhall', 'Belediye binasına gir', [14.9, 0], 0.9, 3.2).sign = { x: 12.7, y: 1.3, z: 1.7, ry: -Math.PI / 2, post: 1 };   // basamakların önünde, sütunlara sıkışmasın
+  L('townhall', 'Belediye binasına gir', [14.9, 0], 0.9, 3.2).sign = { x: 12.7, y: 1.3, z: 1.7, ry: -Math.PI / 2, post: 1, click: 1 };   // basamakların önünde, sütunlara sıkışmasın
   const S = (id, label, pos, sg, r = 0.7, reach = 2.6) => Object.assign(L(id, label, pos, r, reach), { sign: sg });
   S('ravine', 'Arabaya bin: İskoçya, Moffat (dere)', [-20.2, -4], { x: -18.6, y: 1.25, z: -4, ry: Math.PI / 2, post: 1, title: 'Araba: Moffat deresi' }, 1.3, 3);
   S('grange', 'Otobüsle Grange\'a git (Mrs. Holt)', [-16.6, 5.0], { x: -16.34, y: 1.75, z: 5.0, ry: Math.PI / 2, mount: 1, w: 1.2, h: 0.5, title: 'Otobüs: Grange' }, 0.7, 2.6);
@@ -322,7 +322,7 @@ export function buildRookHouse(scene, o) {
   npcs.rook = person(b, 6.2, 3.6, Math.PI * 0.8, o.P.rook); b.solid(5.95, 6.45, 3.35, 3.85);
   b.item({ id: 'r0', kind: 'hs', label: 'Merdiven', mesh: stair, reach: 2.2 });
   b.item({ id: 'r3', kind: 'hs', label: 'Randevu defteri', mesh: book, reach: 2.0 });
-  const upIt = b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(8.9, 1.2, 3.4), r: 0.5, reach: 2.6, to: { x: 22, z: 4.8, yaw: 0 } });
+  const upIt = b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(8.9, 1.2, 3.4), r: 0.5, reach: 2.6, to: { x: 20.3, z: 4.6, yaw: -Math.PI / 2 } });
   steps.forEach(m => { m.userData.item = upIt; });   // ilk basamak dışında bütün merdiven (basamaklar, korkuluk) tıklanır
   b.item({ id: 'yard', kind: 'tp', label: 'Arka bahçeye çık', pos: new THREE.Vector3(1.8, 1.1, 0.2), r: 0.5, reach: 2.0, to: { x: -6, z: 1.2, yaw: Math.PI } });
 
@@ -350,7 +350,20 @@ export function buildRookHouse(scene, o) {
   lampHang(b, UX + 5, 2.2, 4.5, dark, false, 3);
   b.item({ id: 'r1', kind: 'hs', label: 'Banyo küveti', mesh: tub, reach: 2.0, hidden: true });
   b.item({ id: 'r4', kind: 'hs', label: 'Kilitli kapı', mesh: ldoor, reach: 2.0 });
-  b.item({ id: 'down', kind: 'tp', label: 'Merdivenden aşağı in', pos: new THREE.Vector3(UX + 0.6, 1.0, 5.2), r: 0.5, reach: 2.0, to: { x: 8.0, z: 4.6, yaw: Math.PI / 2 } });
+  // merdiven boşluğu: koridorun batı ucunda aşağı inen basamaklar, üç yanı korkuluklu
+  const well = new THREE.Group(); b.add(well);
+  const wd2 = M('#ffffff', { map: T.wood('#5a3a24') });
+  const addW = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; well.add(m); return m; };
+  addW(new THREE.BoxGeometry(1.2, 0.02, 2.6), M('#0a0806', { roughness: 1 }), UX + 0.7, 0.006, 4.6);   // boşluğun karanlığı
+  for (let i = 0; i < 5; i++) addW(new THREE.BoxGeometry(1.1, 0.04, 0.3), M('#ffffff', { map: T.wood('#6a5038') }), UX + 0.7, 0.03 - i * 0.002, 3.5 + i * 0.32).scale.y = 1;
+  for (let i = 0; i < 5; i++) addW(new THREE.BoxGeometry(1.1, 0.012, 0.04), M('#1a1410'), UX + 0.7, 0.05, 3.66 + i * 0.32);   // basamak kenarlarının gölgesi
+  addW(new THREE.BoxGeometry(0.07, 0.07, 2.7), wd2, UX + 1.36, 0.95, 4.6);   // korkuluk
+  addW(new THREE.BoxGeometry(1.3, 0.07, 0.07), wd2, UX + 0.7, 0.95, 3.26);
+  for (let i = 0; i < 9; i++) addW(new THREE.BoxGeometry(0.035, 0.92, 0.035), wd2, UX + 1.36, 0.46, 3.35 + i * 0.32);
+  for (let i = 0; i < 4; i++) addW(new THREE.BoxGeometry(0.035, 0.92, 0.035), wd2, UX + 0.15 + i * 0.32, 0.46, 3.26);
+  addW(new THREE.BoxGeometry(0.12, 1.1, 0.12), wd2, UX + 1.36, 0.55, 3.26); addW(new THREE.SphereGeometry(0.08, 10, 8), wd2, UX + 1.36, 1.15, 3.26);
+  b.solid(UX, UX + 1.4, 3.2, 5.9);
+  const downIt = b.item({ id: 'down', kind: 'tp', label: 'Merdivenden aşağı in', mesh: well, reach: 2.6, to: { x: 8.0, z: 4.6, yaw: Math.PI / 2 } });
 
   // ARKA BAHÇE (x -10..-2, z -6..2): duvarla çevrili, ateş çukuru
   const yw = sand('#6a6050', [3, 1]);

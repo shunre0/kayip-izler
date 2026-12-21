@@ -382,7 +382,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       }
       [-1, 1].forEach(k => { const band = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.14), signIron); band.position.set(0, k * H * 0.3, -0.05); g.add(band); });
       board.position.z = 0.01;
-      g.traverse(q => { q.raycast = () => {}; });
+      g.traverse(q => { if (o.click) q.userData.item = it; else q.raycast = () => {}; });   // click: tabelaya tıklamak da mekana götürür
       world.g.add(g);
       return { g, faceM, faceM2 };
     }
