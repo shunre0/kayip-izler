@@ -60,7 +60,7 @@ PLACES:{
    {id:'m3',x:40,y:40,l:'Kalıntıların üstündeki larvalar',c:'kurtcuk',day:1,dark:'Hava kararmış. Feneriniz larvaları görmeye yetmiyor. Gün ışığında gelmelisiniz.',txt:'Kalıntıların üzerinde beyaz larvalar. Bir kavanoza topluyorsunuz. Midenize rağmen.'},
    {id:'m4',x:76,y:46,l:'Bir sol el',c:'el',hidden:1,wait:2,waitTxt:'Dere gece yağan yağmurla taşmış. Kayaların arasına ancak su çekilince, yarın inebilirsiniz.',txt:'Diğer ellerin parmak uçları kesilmiş. Bu elinki değil. Derisi suda kalıp sertleşmiş. Katil bunu gözden kaçırmış.'}
  ],talk:['glaston']},
- house:{t:'Rook\'un evi, Dalton Meydanı 2',d:'Üç katlı, taş bir ev. Alt katta muayenehane, üstte aile. Çocuklar akrabalarda. Dr. Rook evde, kapıyı kendisi açıyor.',art:'house',hs:[
+ house:{crime:1,t:'Rook\'un evi, Dalton Meydanı 2',d:'Üç katlı, taş bir ev. Alt katta muayenehane, üstte aile. Çocuklar akrabalarda. Dr. Rook evde, kapıyı kendisi açıyor.',art:'house',hs:[
    {id:'r0',x:40,y:50,l:'Merdiven',c:'merdiven',txt:'Halılar sökülmüş. Basamakların kenarlarında çivi izleri. Korkuluğun alt kısmı yeni zımparalanmış ama tahtaya işlemiş kahverengi lekeler çıkmamış.'},
    {id:'r1',x:60,y:56,l:'Banyo küveti',c:'kuvetleke',hidden:1,txt:'Küvet pırıl pırıl. Fazla pırıl pırıl. Eğiliyorsun: emayenin iç kenarında, gidere doğru inen sarımsı kahverengi bir halka.'},
    {id:'r2',x:20,y:60,l:'Arka bahçe',c:'yanik',day:1,dark:'Bahçe zifiri karanlık. Gündüz bakmalısınız.',txt:'Bahçenin köşesinde bir ateş çukuru. Küllerin arasında yanmamış kumaş parçaları, bir bluz yakası, kan lekeli gazete kâğıtları.'},

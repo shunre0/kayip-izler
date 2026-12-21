@@ -43,7 +43,7 @@ CL:{
  yilan3:{t:'Üçüncü mühür',x:'Marianne\'ın mücevher kutusunda, kadifenin altında bir kart. Mühründe kanatlı bir yılan. "Kendini kurtar. Biz de seni."'}
 },
 PLACES:{
- chateau:{t:'Glandier Şatosu',d:'Ferrand ailesinin yıkık manastırdan bozma evi. Charles burada öldü.',art:'house',hs:[
+ chateau:{crime:1,t:'Glandier Şatosu',d:'Ferrand ailesinin yıkık manastırdan bozma evi. Charles burada öldü.',art:'house',hs:[
    {id:'l0',x:20,y:50,l:'Charles\'ın yatağı',txt:'Ölüm döşeği hâlâ toplanmamış. Yastıkta sarımsı lekeler. Başucunda ilaç şişeleri, bir kaşık, kurumuş mum.'},
    {id:'l1',x:30,y:60,l:'Komodinin arkası',c:'bardak',hidden:1,txt:'Komodini çekiyorsun. Duvara dayanmış, unutulmuş bir bardak. Dibinde kurumuş beyaz bir tortu var.'},
    {id:'l2',x:60,y:55,l:'Marianne\'ın çalışma masası',c:'pasta',txt:'Masada Paris\'teki otelden gelen bir mektup: "Mösyö Ferrand, hanımefendinin gönderdiği pastadan yedikten sonra bütün gece hastalandı."'},

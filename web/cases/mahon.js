@@ -58,7 +58,7 @@ PLACES:{
    {id:'p0',x:40,y:55,l:'Mallory\'nin cüzdanı',c:'kira',need:'canta',txt:'Cüzdanın içinde katlanmış bir kira makbuzu: "Officer\'s House, Crumbles, Langney. Nisan. Mr. Waller." Mallory\'nin el yazısı.'},
    {id:'p1',x:60,y:55,l:'Paltosunun iç cebi',c:'telgraf',hidden:1,need:'kira',txt:'İç cepte buruşturulmuş bir telgraf kopyası. 17 Nisan. "Paskalya\'da sahilde beklerim. Pat." Alıcı: Miss Ethel Dunn.'}
  ],talk:['sawyer','mallory']},
- bungalow:{t:'Crumbles bungalovu',d:'Çakıllı, rüzgârlı, ıssız bir kumsalın ortasında tek başına duran bir bungalov. Perdeler kapalı. Polis kapıda bekliyor.',art:'house',need:'kira',hs:[
+ bungalow:{crime:1,t:'Crumbles bungalovu',d:'Çakıllı, rüzgârlı, ıssız bir kumsalın ortasında tek başına duran bir bungalov. Perdeler kapalı. Polis kapıda bekliyor.',art:'house',need:'kira',hs:[
    {id:'b0',x:30,y:50,l:'Şömine',c:'yanik',txt:'Külleri karıştırıyorsunuz. Küçük, beyaz, kırık parçalar. Kemik. Ve erimiş bir ayakkabı tokası.'},
    {id:'b1',x:50,y:55,l:'Kömürlük',c:'komurluk',txt:'Şöminenin yanında teneke bir kömürlük. Elinize alıyorsunuz: hafif, ince. Ve tertemiz. Mallory\'nin hikâyesindeki "demir kömürlük" bu mu?'},
    {id:'b2',x:70,y:50,l:'Kilitli yatak odası',c:'sandik',lock:'anahtar',lockTxt:'Kapı kilitli. Anahtar Mallory\'nin üzerinden çıkan anahtarlıkta olmalı.',txt:'Oda soğuk. Köşede büyük, kilitli bir sandık. Kapağını kaldırıyorsunuz ve geri çekiliyorsunuz. İçinde E.B.C. harfli bir valiz ve...'},

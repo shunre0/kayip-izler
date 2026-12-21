@@ -56,7 +56,7 @@ CL:{
  yilandefter:{t:'Yılanın defteri',x:'Kasa odasının duvarına gömülü bir çekmecede ince, siyah, deri bir defter. Kapağında kanatlı bir yılan. İçinde yedi vakanın yedi ismi, tarihleri ve tek bir kelime: "Ödendi."'}
 },
 PLACES:{
- callowhill:{t:'Callowhill Sokağı 1316, Philadelphia',d:'Dar bir sokakta, kapısında "B. F. Barry, Patentler, Alınır Satılır" yazan iki katlı bir bina. Üst kattaki odada hâlâ yanık kokusu var.',art:'house',hs:[
+ callowhill:{crime:1,t:'Callowhill Sokağı 1316, Philadelphia',d:'Dar bir sokakta, kapısında "B. F. Barry, Patentler, Alınır Satılır" yazan iki katlı bir bina. Üst kattaki odada hâlâ yanık kokusu var.',art:'house',hs:[
    {id:'c0',x:40,y:55,l:'Cesedin bulunduğu yer',c:'duzyatis',txt:'Tahtaların üstünde tebeşirle çizilmiş bir insan silüeti. Kolları iki yanında, bacakları bitişik. Dümdüz. Sanki biri onu yatırmış.'},
    {id:'c1',x:58,y:60,l:'Kırık şişe',c:'kloroform',txt:'Kırık camların kenarında hâlâ tatlımsı, baş döndüren bir koku. Kloroform. Duvarlarda, tavanda tek bir is lekesi yok.'},
    {id:'c2',x:70,y:45,l:'Masanın altı',c:'sahnelenmis',hidden:1,need:'kloroform',txt:'Masanın altında yanmış bir kibrit, ağzı açık bir benzin şişesi ve dolu bir pipo. Pipoyu koklayın: hiç yakılmamış.'}
@@ -72,7 +72,7 @@ PLACES:{
    {id:'p0',x:42,y:55,l:'Webb\'in teneke kutusu',c:'mektuplar',need:'cocuklar',txt:'Kutunun içinde bir deste mektup. Çocuk el yazısı. Pulları yapıştırılmış ama hiçbiri postalanmamış. Webb onları saklamış. Neden?'},
    {id:'p1',x:62,y:50,l:'Webb\'in cebinden çıkanlar',txt:'Bir saat, birkaç kartvizit: "Dr. H. Webb", "H. M. Howard", "A. E. Holt". Dört farklı şehir, dört farklı ad.'}
  ],talk:['gayle','webb']},
- toronto:{t:'St. Vincent Sokağı 16, Toronto',d:'Karlı, sessiz bir sokakta boş bir kiralık ev. Pencerelerinde perde yok. Komşu kadın kapısının önünden izliyor.',art:'house',need:'rota',hs:[
+ toronto:{crime:1,t:'St. Vincent Sokağı 16, Toronto',d:'Karlı, sessiz bir sokakta boş bir kiralık ev. Pencerelerinde perde yok. Komşu kadın kapısının önünden izliyor.',art:'house',need:'rota',hs:[
    {id:'t0',x:35,y:55,l:'Komşunun küreği',c:'kurek',txt:'Komşu kadın küreği gösteriyor: "Kiracı bunu istedi. Patates için bodruma çukur kazacağım dedi. Kibar adamdı. İki gün sonra geri getirdi, tertemiz yıkamıştı."'},
    {id:'t1',x:55,y:65,l:'Bodrumun zemini',c:'kizlar',hidden:1,need:'kurek',txt:'Bir köşede toprak ötekilerden daha koyu, daha gevşek. Kazıyorsunuz. Bir metre değil, yarım metre bile değil. Önce bir saç örgüsü.',cine:'bodrum'},
    {id:'t2',x:72,y:50,l:'Büyük sandık',c:'hortum',hidden:1,need:'kizlar',txt:'Bodrumun öbür köşesinde büyük, boş bir sandık. Kapağında el yapımı küçük, yuvarlak bir delik. Yerde kesik bir lastik gaz hortumu.'}

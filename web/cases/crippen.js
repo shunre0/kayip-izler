@@ -42,7 +42,7 @@ CL:{
  yilan2:{t:'İkinci mühür',x:'Collins\'in valizinde, Kora\'nın mücevher kutusundan çıkan küçük bir kart. Mühründe yine kanatlı bir yılan. Tek satır: "Borcun ödendi."'}
 },
 PLACES:{
- house:{t:'Collins\'lerin evi',d:'Hilltop Sokağı 39. Yatak odası, salon ve bodrumdaki kömürlük.',art:'house',hs:[
+ house:{crime:1,t:'Collins\'lerin evi',d:'Hilltop Sokağı 39. Yatak odası, salon ve bodrumdaki kömürlük.',art:'house',hs:[
    {id:'c0',x:20,y:50,l:'Kora\'nın gardırobu',c:'gardirop',txt:'Kapağı açıyorsun. Naftalin kokusu. Kürkler, payetli sahne elbiseleri, en az otuz çift ayakkabı. Hepsi yerli yerinde.'},
    {id:'c1',x:45,y:58,l:'Tuvalet masası',c:'mucevher',txt:'Aynanın önünde kadife bir mücevher kutusu. Açıyorsun. İçi bomboş, kadifenin üstünde yüzüklerin bıraktığı izler duruyor.'},
    {id:'c2',x:60,y:66,l:'Komodin çekmecesi',c:'pijamaalt',hidden:1,txt:'Çekmecede katlanmış pijamalar. Hepsi aynı mağazadan: Jones Kardeşler. Üç alt var, iki üst. Bir takımın üstü yok.'},

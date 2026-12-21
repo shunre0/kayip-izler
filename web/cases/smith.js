@@ -42,7 +42,7 @@ CL:{
  yilan4:{t:'Dördüncü mühür',x:'Shaw\'un pansiyondaki valizinde, İncil\'in kapağının iç tarafına yapıştırılmış bir kart. Mühründe kanatlı bir yılan. "Sigorta şirketindeki dostumuza selam."'}
 },
 PLACES:{
- lodging:{t:'Croft Pansiyonu',d:'Sahil yolunda, Alice\'in öldüğü pansiyon. Banyo üst katta.',art:'house',hs:[
+ lodging:{crime:1,t:'Croft Pansiyonu',d:'Sahil yolunda, Alice\'in öldüğü pansiyon. Banyo üst katta.',art:'house',hs:[
    {id:'b0',x:30,y:60,l:'Küvet',txt:'Küçük, demir ayaklı, beyaz emaye bir küvet. Kenarında hâlâ sabun izi. İnsan uzanırsa ayakları öbür kenara değer.'},
    {id:'b1',x:50,y:50,l:'Banyo kapısı',txt:'Kapının kilidi yok, sürgüsü de yok. Merdivenin hemen başında. İçeriden ses dışarıya rahatça duyulur.'},
    {id:'b2',x:70,y:58,l:'Salondaki org',txt:'Eski bir ayaklı org. Nota sehpasında açık bir ilahi kitabı: "Sana Daha Yakın, Tanrım."'},

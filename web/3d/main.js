@@ -341,13 +341,15 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     // ahşap zemin
     g.fillStyle = '#3a2414'; g.fillRect(0, 0, 512, 220);
     for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(${i % 2 ? '20,10,4' : '90,60,30'},.35)`; g.lineWidth = 1 + (i % 3); g.beginPath(); const y = 8 + i * 8.2 + Math.sin(i) * 3; g.moveTo(0, y); g.bezierCurveTo(170, y + 4, 340, y - 4, 512, y + 2); g.stroke(); }
-    const col = kind === 'lock' ? '#9a8c7c' : '#e8c27a';
+    const col = kind.startsWith('lock') ? '#9a8c7c' : '#e8c27a';
     g.strokeStyle = col; g.lineWidth = 5; g.strokeRect(14, 14, 484, 192);
     g.fillStyle = col; g.textAlign = 'center'; g.font = 'bold 46px Georgia, "Times New Roman", serif';
     let t = txt; while (g.measureText(t).width > 460 && t.length > 4) t = t.slice(0, -2) + '…';
     g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowOffsetY = 2;
-    g.fillText(t, 256, sub ? 96 : 125);
-    if (sub) { g.font = '30px Georgia, "Times New Roman", serif'; g.fillStyle = kind === 'done' ? '#a8e8a0' : '#e8dcc4'; g.fillText(sub, 256, 160); }
+    const crime = kind.endsWith('!'); if (crime) kind = kind.slice(0, -1);
+    g.fillText(t, 256, crime ? 74 : sub ? 96 : 125);
+    if (crime) { g.font = 'bold 30px Georgia, "Times New Roman", serif'; g.fillStyle = '#e8564f'; g.fillText('CİNAYET MAHALLİ', 256, 122); }
+    if (sub) { g.font = '28px Georgia, "Times New Roman", serif'; g.fillStyle = kind === 'done' ? '#a8e8a0' : '#e8dcc4'; g.fillText(sub, 256, crime ? 172 : 160); }
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; markTex.set(key, tx); return tx;
   }
   const signWood = new THREE.MeshStandardMaterial({ color: '#2a1a0e', roughness: 0.9 });
@@ -395,7 +397,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
         if (P2.lab || it.id === 'lab') parts.push('laboratuvar');
         sub = parts.join(' · '); if (k.n && k.f >= k.n) kind = 'done';
       }
-      const tx = markTexture(name, sub, kind);
+      const tx = markTexture(name, sub, kind + (P2 && P2.crime ? '!' : ''));
       it.marker.g.visible = true;
       for (const m of [it.marker.faceM, it.marker.faceM2]) if (m.map !== tx) { m.map = tx; m.needsUpdate = true; }
     });

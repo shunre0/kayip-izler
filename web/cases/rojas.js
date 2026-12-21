@@ -38,7 +38,7 @@ CL:{
  amblem:{t:'Mühürlü zarf',x:'Rosa\'nın eşyaları arasında açılmamış bir zarf. Mühründe kanatlı bir yılan var. İçinde para ve tek satır: "Söz verdiğimiz gibi." Kimden geldiği belli değil.'}
 },
 PLACES:{
- house:{t:'Rosa\'nın evi',d:'Olay yeri. Kapı, mutfak ve yatak odası.',art:'house',hs:[
+ house:{crime:1,t:'Rosa\'nın evi',d:'Olay yeri. Kapı, mutfak ve yatak odası.',art:'house',hs:[
    {id:'h0',x:22,y:66,l:'Çocukların yatağı',txt:'Küçük, dağınık bir yatak. Kan lekeleri, devrilmiş bir oyuncak at. Boğuşma izi yok denecek kadar az. Çocuklar uyurken yakalanmış.'},
    {id:'h2',x:88,y:51,l:'Ön kapının sürgüsü',c:'kapi',txt:'Kapıda hiçbir zorlama izi yok. Rosa "kapıyı kırdı" demişti.'},
    {id:'h4',x:43,y:62,l:'Çekmece',c:'mektup',lock:'anahtar',lockTxt:'Çekmece kilitli. Anahtarı evde bir yerde olmalı.',txt:'Küçük pirinç anahtar kilide tam oturuyor. Çekmecenin dibinde, mendile sarılı bir mektup.'},

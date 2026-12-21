@@ -45,11 +45,11 @@ CL:{
  yilan7:{t:'Yedinci mühür',x:'Crane\'in defterinin arka kapağına yapıştırılmış bir kart. Mühürde kanatlı bir yılan. Altında tek satır: "Yedi oldu. Sıra sende, dedektif." Kart sana yazılmış.'}
 },
 PLACES:{
- stamford:{t:'Stamford Sokağı 118',d:'Lambeth\'te, dar bir sokakta pansiyon. Alice ve Emma\'nın odası polis tarafından kapatılmış. Kapıda polis memuru Comber bekliyor.',art:'house',hs:[
+ stamford:{crime:1,t:'Stamford Sokağı 118',d:'Lambeth\'te, dar bir sokakta pansiyon. Alice ve Emma\'nın odası polis tarafından kapatılmış. Kapıda polis memuru Comber bekliyor.',art:'house',hs:[
    {id:'t0',x:40,y:50,l:'İki yatak',c:'stamford',txt:'Yan yana iki dar yatak. Çarşaflar kasılırken yırtılmış. Komodinin üstünde iki boş bardak.'},
    {id:'t1',x:60,y:62,l:'Yerdeki parlak şey',c:'kapsul',hidden:1,txt:'Yatağın altında, halının kenarında ezilmiş, boş bir jelatin kapsül. Bunu kimse fark etmemiş.'}
  ],talk:['comber']},
- clover:{t:'Lambeth Yolu 27',d:'Matilda Glover\'ın oturduğu ev. Mrs. Phelps\'in pansiyonu. Matilda\'nın eşyaları hâlâ bir sandıkta.',art:'house',hs:[
+ clover:{crime:1,t:'Lambeth Yolu 27',d:'Matilda Glover\'ın oturduğu ev. Mrs. Phelps\'in pansiyonu. Matilda\'nın eşyaları hâlâ bir sandıkta.',art:'house',hs:[
    {id:'c0',x:40,y:50,l:'Şöminenin üstündeki belge',c:'olumbelgesi',txt:'Çerçevesiz, sararmış bir kâğıt: ölüm belgesi. "Alkol zehirlenmesi, delirium tremens." Belgeyi imzalayan doktor Matilda\'yı hiç görmemiş.'},
    {id:'c1',x:62,y:60,l:'Matilda\'nın sandığı',c:'fred',hidden:1,txt:'Sandığın dibinde katlanmış bir mektup. "Bu akşam yedi buçukta Canterbury\'nin önünde bekle. Bu mektubu yanında getir. Fred." Matilda getirmemiş. O yüzden hâlâ burada.'}
  ],talk:['phelps']},
