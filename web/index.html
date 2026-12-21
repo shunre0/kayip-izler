@@ -124,6 +124,16 @@ body.mobil.ingame .fab{display:flex}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-height:520px){.topbar{padding:4px 10px;gap:6px}.topbar button{padding:5px 10px;min-height:0;font-size:14px}.topbar .t{font-size:14px}.peer{font-size:11px;padding:1px 7px}}
 body.chaton .topbar{padding-right:118px}
+#bldBtn{position:fixed;z-index:41;display:none;background:#3a2a08;border:1px solid #b8902a;color:#ffe3a0;border-radius:10px;padding:5px 11px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+#bldBox{position:fixed;z-index:42;display:none;left:10px;bottom:10px;width:min(420px,calc(100vw - 20px));max-height:calc(100vh - 90px);overflow:auto;background:rgba(18,12,4,.97);border:1px solid #b8902a;border-radius:12px;padding:12px;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#bldBox.on{display:block}#bldBox h4{margin:0 0 6px;color:#ffd47a;font-family:Cinzel,serif}
+#bldBox .ctx{white-space:pre-line;font:12px/1.4 "Special Elite",monospace;color:#e8d8b0;background:#0e0904;border-radius:8px;padding:6px 8px;margin-bottom:8px}
+#bldBox textarea{width:100%;box-sizing:border-box;min-height:60px;background:#0e0904;border:1px solid #6b5426;color:var(--ink);border-radius:8px;padding:8px;font:14px Inter,system-ui,sans-serif}
+#bldBox .row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#bldBox button{padding:6px 10px;border-radius:8px;font-size:13px}
+#bldBox select{background:#0e0904;color:var(--ink);border:1px solid #6b5426;border-radius:8px;padding:6px}
+#bldList p{margin:6px 0;padding:6px 8px;border-left:3px solid #b8902a;background:#1a1208;border-radius:0 6px 6px 0;font-size:13px}#bldList p i{display:block;font-style:normal;color:#b8a070;font-size:11px}
+#bldList p button{float:right;padding:0 8px;font-size:15px;color:#ffd47a;background:#2a1c08;border:1px solid #6b5426;min-height:0}
+body.bldon .topbar{padding-right:220px}
 #chatBtn{position:fixed;z-index:41;display:none;background:rgba(20,8,11,.9);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:5px 11px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 #chatBtn b{display:none;margin-left:6px;background:var(--red);color:#fff;border-radius:9px;padding:0 6px;font-size:12px}
 #chatBtn.new b{display:inline-block}
@@ -145,6 +155,12 @@ body.chaton .topbar{padding-right:118px}
 <aside id="nb" aria-label="Defter"><div class="hd"><h3 style="margin:0;flex:1">Dedektif defteri</h3><button class="ghost" id="nbClose" aria-label="Defteri kapat">Kapat</button></div><div class="bd" id="nbBody"></div></aside>
 <div class="fab"><button id="fabNb">Defter</button><button id="fabMenu">Menü</button></div>
 <div id="toast" aria-live="polite"></div>
+<button id="bldBtn" type="button" title="Kurucu modu (B)">🛠 Kurucu</button>
+<div id="bldBox" role="dialog" aria-label="Kurucu modu"><h4>Kurucu modu</h4><div class="ctx" id="bldCtx"></div>
+<textarea id="bldIn" maxlength="600" placeholder="Burada ne değişsin? Örn: bu masayı pencerenin önüne taşı, lamba çok parlak..."></textarea>
+<div class="row"><button class="pri" id="bldAdd">Notu kaydet</button><button id="bldCopy">Tüm notları kopyala</button><button id="bldClose">Kapat</button></div>
+<div class="row"><select id="bldGo"></select><button id="bldGoBtn">Mekana git</button><button id="bldClues">Tüm ipuçlarını ver</button></div>
+<div id="bldList"></div></div>
 <button id="chatBtn" type="button" title="Sohbet (T)">💬 Sohbet<b>0</b></button>
 <div id="chatBox" role="dialog" aria-label="Sohbet"><div id="chatLog"></div><form id="chatF"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Ortağına yaz…"><button class="pri" type="submit">Gönder</button></form></div>
 
@@ -293,6 +309,7 @@ function applyDevice(){document.body.classList.toggle('mobil',device==='mobil');
 
 /* ================= kayıt & senkron ================= */
 function blankCase(id){return {id,run:Date.now(),day:1,time:480,scene:'intro',place:null,talk:null,clues:[],seen:{},asked:{},flags:{},strikes:0,acc:{},newc:[]}}
+const BUILDER='KURUCU';const isBuilder=()=>!!(S&&S.code===BUILDER);
 function makeSave(name){return {v:1,code:newCode(),name:name||'Yeni dosya',owner:uid||PID,created:Date.now(),updated:Date.now(),by:CID,solved:[],cs:null,log:[]}}
 let writing=false,again=false;
 async function push(){
@@ -387,7 +404,7 @@ function render(){
   if(!device&&view!=='device'){view='device'}
   a.innerHTML=(SCREENS[view]||SCREENS.menu)();
   bind[view]&&bind[view]();
-  renderPeers();chatLoad();chatPos();
+  renderPeers();chatLoad();chatPos();bldPos();
   try{window.KI_after&&window.KI_after()}catch(e){console.error(e)}
   if($('#nb').classList.contains('on'))renderNb();
 }
@@ -420,7 +437,7 @@ cases:()=>{
   const card=c=>{const done=solved.includes(c.id),act=S.cs&&S.cs.id===c.id,lk=!done&&!act&&caseLocked(c.id);if(lk)return `<div class="card col" style="opacity:.55"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span></div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p><button disabled>Kilitli: önce "${esc(lk)}" çözülmeli</button></div>`;return `<div class="card col"><div class="row"><span class="tag ${c.d}">${c.lv}</span><span class="mut small">${esc(c.yr)}</span>${done?'<span class="tag f">Çözüldü</span>':''}</div><h3>${esc(c.t)}</h3><p class="mut small">${esc(c.sum)}</p>${c.soon?'<button disabled>Yakında</button>':`<div class="row"><button class="pri" data-case="${c.id}">${act?'Devam et':done?'Tekrar oyna':'Vakayı aç'}</button>${act?`<button class="ghost" data-restart="${c.id}">Baştan başla</button>`:''}</div>`}</div>`};
   return `${top(S.name,'menu')}<div class="wrap"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Vaka dosyaları</h2><p class="mut small">${CASES.filter(c=>solved.includes(c.id)).length}/${CASES.length} vaka çözüldü${mine?'':' · Katıldığın oda'}</p></div><div class="row">${mine?'':'<button id="copySave">Save\'i kendime al</button>'}<button id="chgChar">${myChar()?'Dedektif: '+esc(CH[myChar()].short):'Dedektif seç'}</button><button id="copyCode">Kodu kopyala</button></div></div>
   ${solved.includes('final')?'<div class="card" style="border-color:#8b3a4a"><h3>1. Sezon tamamlandı</h3><details><summary class="mut">Gerçekte ne oldu? Sezonun dosyasını oku</summary>'+seasonRecap()+'</details></div>':all?'<div class="card" style="border-color:#22605a"><h3>Tamamı çözüldü</h3><p class="mut">Bütün vakaları kapattınız. Ya da öyle sanıyorsunuz...</p></div>':''}
-  <div class="grid" style="margin-top:12px">${CASES.map(card).join('')}${all||window.KAYIP_DEBUG?card(FINAL):''}</div></div>`},
+  <div class="grid" style="margin-top:12px">${CASES.map(card).join('')}${all||window.KAYIP_DEBUG||isBuilder()?card(FINAL):''}</div></div>`},
 game:()=>gameScreen(),
 char:()=>{const taken=Object.entries(S.chars||{}).filter(([k])=>k!==ME()).map(([,v])=>v);
   return `${top('Dedektifini seç','cases')}<div class="wrap"><p class="mut">Hangi dedektifi oynayacaksın? Birlikte oynuyorsanız her biriniz farklı birini seçer.</p><div class="chars">${Object.entries(CH).map(([k,c])=>`<div class="card col"><div class="face">${face(c.face,'n')}<div class="fp"></div><div class="plate"><b>${esc(c.name)}</b><span class="small mut">${c.age} yaşında</span></div></div><p>${esc(c.tag)}</p>${taken.includes(k)?'<button disabled>Ortağın bu dedektifi seçti</button>':`<button class="pri" data-char="${k}">${esc(c.short)} olarak oyna</button>`}</div>`).join('')}</div></div>`}
@@ -429,7 +446,7 @@ const bind={
 device(){document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();go('menu')})},
 settings(){document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();render();toast('Cihaz değiştirildi')})},
 new(){$('#mk').onclick=()=>{const s=makeSave($('#nameIn').value.trim());openSave(s,'own');push();toast('Oda kodun: '+s.code)}},
-join(){const ci=$('#codeIn');ci.oninput=()=>{ci.value=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};const f=async()=>{const code=ci.value.trim();if(code.length<6)return toast('Kod 6 karakter olmalı');$('#jn').disabled=true;$('#jn').textContent='Aranıyor…';const d=await fetchRoom(code);if(!d){toast('Bu kodla bir oda bulunamadı');$('#jn').disabled=false;$('#jn').textContent='Katıl';return}openSave(d,d.owner===(uid||PID)?'own':'joined')};$('#jn').onclick=f;ci.onkeydown=e=>{if(e.key==='Enter')f()}},
+join(){const ci=$('#codeIn');ci.oninput=()=>{ci.value=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};const f=async()=>{const code=ci.value.trim();if(code===BUILDER){const d=ls.get('dz_save_'+BUILDER,null)||Object.assign(makeSave('Kurucu modu'),{code:BUILDER});openSave(d,'own');toast('Kurucu modu açık');return}if(code.length<6)return toast('Kod 6 karakter olmalı');$('#jn').disabled=true;$('#jn').textContent='Aranıyor…';const d=await fetchRoom(code);if(!d){toast('Bu kodla bir oda bulunamadı');$('#jn').disabled=false;$('#jn').textContent='Katıl';return}openSave(d,d.owner===(uid||PID)?'own':'joined')};$('#jn').onclick=f;ci.onkeydown=e=>{if(e.key==='Enter')f()}},
 async saves(){const r=await loadRecents();const el=$('#recList');if(!el)return;if(!r.length){el.innerHTML='<p class="mut">Henüz bir save yok. Yeni oyun aç ya da bir odaya katıl.</p>';return}
   const lab={own:'Senin save\'in',joined:'Katıldığın oda save\'i',copied:'Kopyaladığın save'};
   el.innerHTML=r.map(x=>`<div class="card col"><span class="tag ${x.kind==='joined'?'m':x.kind==='copied'?'f':'e'}">${esc(lab[x.kind]||'Save')}</span><h3>${x.kind==='joined'?'Katıldığın oda save\'i: ':''}${esc(x.name||'Dosya')}</h3><p class="mut small">Kod <span class="code" style="font-size:15px">${esc(x.code)}</span>${x.from?' · '+esc(x.from)+' odasından':''}<br>${new Date(x.at||Date.now()).toLocaleString('tr-TR')}</p><button class="pri" data-open="${esc(x.code)}" data-kind="${esc(x.kind)}">Aç</button></div>`).join('');
@@ -444,7 +461,7 @@ cases(){
 game(){bindGame()},
 char(){document.querySelectorAll('[data-char]').forEach(b=>b.onclick=()=>{S.chars=S.chars||{};S.chars[ME()]=b.dataset.char;commit();if(pendingCase){const id=pendingCase;pendingCase=null;enterCase(id)}else go('cases')})}
 };
-function caseLocked(id){if(window.KAYIP_DEBUG)return null;const L=CASES.concat([FINAL]),i=L.findIndex(c=>c.id===id),sv=(S&&S.solved)||[];if(i<=0)return null;const pv=id==='final'?CASES.find(c=>!sv.includes(c.id)):(sv.includes(L[i-1].id)?null:L[i-1]);return pv?pv.t:null}
+function caseLocked(id){if(window.KAYIP_DEBUG||isBuilder())return null;const L=CASES.concat([FINAL]),i=L.findIndex(c=>c.id===id),sv=(S&&S.solved)||[];if(i<=0)return null;const pv=id==='final'?CASES.find(c=>!sv.includes(c.id)):(sv.includes(L[i-1].id)?null:L[i-1]);return pv?pv.t:null}
 function enterCase(id){
   if(caseLocked(id)&&!(S.cs&&S.cs.id===id)){toast('Bu vaka kilitli. Önce bir önceki vakayı çöz.');return}
   if(!myChar()){pendingCase=id;go('char');return}
@@ -695,6 +712,36 @@ window.addEventListener('keydown',e=>{const open=$('#chatBox').classList.contain
   if(e.target.id==='chatIn'){e.stopImmediatePropagation();return}
   if((e.key==='t'||e.key==='T')&&!open&&$('#chatBtn').style.display==='block'&&!e.target.matches('input,textarea')&&!document.querySelector('.modal')){e.stopImmediatePropagation();e.preventDefault();chatToggle(true)}},true);
 addEventListener('resize',chatPos);setInterval(chatPos,700);
+
+
+/* ================= kurucu modu (sadece KURUCU oda kodunda) =================
+   Oyunu gezerken bulunduğun yere/baktığın şeye not bırakırsın; notlar cihazda saklanır, "Tümünü kopyala" ile sohbete yapıştırılır. */
+let bldNotes=ls.get('dz_bld_notes',[]),bldCtxNow=null;
+function bldCtx(){const c=S&&S.cs,k=window.KI3;const cs=c&&ALLC.find(x=>x.id===c.id);
+  const pl=c&&c.place&&PLACES&&PLACES[c.place];const who=c&&c.talk&&P&&P[c.talk];
+  return {vaka:cs?cs.t:(view==='game'&&loc==='home'?'Ev':'-'),yer:view==='game'&&loc==='home'?'Ev ('+(homeRoom||'')+')':(who?'Sorgu: '+who.name:(pl?pl.t+' ['+c.place+']':(c?'Sokak':'-'))),
+    xz:k&&k.mode?(k.P.x.toFixed(1)+', '+k.P.z.toFixed(1)+' · bakış '+Math.round(((k.P.yaw*180/Math.PI)%360+360)%360)+'°'):'',hedef:k&&k.focusLabel?k.focusLabel+' ['+k.focus+']':'',mode:k?k.mode:''}}
+function bldCtxTxt(x){return 'Vaka: '+x.vaka+'\nYer: '+x.yer+(x.xz?'\nKonum: '+x.xz:'')+(x.hedef?'\nBakılan: '+x.hedef:'')}
+function bldDraw(){const l=$('#bldList');if(!l)return;l.innerHTML=bldNotes.length?bldNotes.map((n,i)=>`<p><button data-bdel="${i}" title="Sil">×</button>${esc(n.x)}<i>${esc(n.c.vaka)} · ${esc(n.c.yer)}${n.c.xz?' · '+esc(n.c.xz):''}${n.c.hedef?' · '+esc(n.c.hedef):''}</i></p>`).join(''):'<p class="mut small" style="border:0;background:none">Henüz not yok. Bir yere gidip <b>B</b> tuşuna bas (mobilde 🛠 düğmesi), ne değişsin yaz.</p>';
+  l.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=()=>{bldNotes.splice(+b.dataset.bdel,1);ls.set('dz_bld_notes',bldNotes);bldDraw()})}
+function bldOpen(on){const box=$('#bldBox');on=on==null?!box.classList.contains('on'):on;box.classList.toggle('on',on);if(!on){$('#bldIn').blur();return}
+  bldCtxNow=bldCtx();$('#bldCtx').textContent=bldCtxTxt(bldCtxNow);try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+  const g=$('#bldGo');g.innerHTML=(S&&S.cs&&PLACES?Object.keys(PLACES).map(k=>`<option value="${k}">${esc(PLACES[k].t)}</option>`).join(''):'<option value="">Önce bir vakaya gir</option>');
+  bldDraw();if(device!=='mobil')setTimeout(()=>$('#bldIn').focus(),30)}
+$('#bldBtn').onclick=()=>bldOpen();$('#bldClose').onclick=()=>bldOpen(false);
+$('#bldAdd').onclick=()=>{const t=$('#bldIn').value.trim();if(!t)return toast('Önce ne değişsin yaz');bldNotes.push({x:t,c:bldCtxNow||bldCtx(),t:Date.now()});ls.set('dz_bld_notes',bldNotes);$('#bldIn').value='';bldDraw();toast('Not kaydedildi ('+bldNotes.length+')')};
+$('#bldCopy').onclick=async()=>{if(!bldNotes.length)return toast('Kopyalanacak not yok');const txt='KURUCU NOTLARI ('+bldNotes.length+')\n\n'+bldNotes.map((n,i)=>(i+1)+') '+n.x+'\n   '+bldCtxTxt(n.c).replace(/\n/g,'\n   ')).join('\n\n');
+  try{await navigator.clipboard.writeText(txt);toast('Notlar kopyalandı, sohbete yapıştır')}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Notlar kopyalandı, sohbete yapıştır')}catch(e2){toast('Kopyalanamadı')}ta.remove()}};
+$('#bldGoBtn').onclick=()=>{const k=$('#bldGo').value;if(!k||!S||!S.cs)return;if(view!=='game'||loc==='home'){toast('Önce sokağa çık');return}const c=S.cs;c.talk=null;c.place=k;c.seen._last=null;c.seen._lab=null;c.seen._msg=null;if(c.scene!=='solved')c.scene='hub';commit();bldOpen(false)};
+$('#bldClues').onclick=()=>{if(!S||!S.cs)return toast('Önce bir vakaya gir');const c=S.cs;Object.keys(CL).forEach(k=>{if(!c.clues.includes(k))c.clues.push(k)});
+  const walk=o=>{if(!o||typeof o!=='object')return;for(const k in o){const v=o[k];if((k==='need'||k==='flag')&&typeof v==='string'&&!CL[v])c.flags[v]=1;else if(typeof v==='object')walk(v)}};walk(PLACES);walk(TALK);commit();toast('Bütün ipuçları ve kilitler açıldı')};
+function bldPos(){const b=$('#bldBtn'),cb=$('#chatBtn');const on=isBuilder()&&view==='game'&&cb.style.display==='block';b.style.display=on?'block':'none';document.body.classList.toggle('bldon',on);
+  if(!on){$('#bldBox').classList.remove('on');return}b.style.top=cb.style.top;b.style.right=(10+cb.offsetWidth+8)+'px'}
+window.addEventListener('keydown',e=>{if(!isBuilder())return;const open=$('#bldBox').classList.contains('on');
+  if(e.key==='Escape'&&open){e.stopImmediatePropagation();e.preventDefault();bldOpen(false);return}
+  if(e.target.id==='bldIn'){e.stopImmediatePropagation();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#bldAdd').click();return}
+  if((e.key==='b'||e.key==='B')&&!open&&view==='game'&&!e.target.matches('input,textarea')&&!document.querySelector('.modal')){e.stopImmediatePropagation();e.preventDefault();bldOpen(true)}},true);
+setInterval(bldPos,700);
 
 /* ================= 3D katmanı için köprü ================= */
 window.KI={

@@ -542,7 +542,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
 
   /* ---------------- ana döngü ---------------- */
   const clock = new THREE.Clock();
-  window.KI3 = { P, get mode() { return mode; }, get lying() { return lying; }, get standing() { return !!standTarget; }, activate: () => activate(focus), get focus() { return focus && focus.id; } };
+  window.KI3 = { P, get mode() { return mode; }, get lying() { return lying; }, get standing() { return !!standTarget; }, activate: () => activate(focus), get focus() { return focus && focus.id; }, get focusLabel() { return focus && focus.label; } };
   if (window.KAYIP_DEBUG) Object.assign(window.KI3, { probe, aim(x, z, t) { camera.position.set(x, EYE, z); const dx = t[0] - x, dz = t[2] - z; camera.rotation.set(0, 0, 0); camera.rotation.order = "YXZ"; camera.rotation.y = Math.atan2(-dx, -dz); camera.rotation.x = Math.atan2(t[1] - EYE, Math.hypot(dx, dz)); camera.updateMatrixWorld(true); const r = pick(); ray.setFromCamera(center, camera); ray.far = 3.2; return { r: r && r.id, hits: ray.intersectObjects(world.g.children, true).slice(0, 5).map(h => [h.object.userData.item ? h.object.userData.item.id + JSON.stringify([h.object.userData.item.enabled, h.object.userData.item.reach, h.object.userData.item.hidden, h.object.userData.item.revealed, shown(h.object)]) : h.object.type, +h.distance.toFixed(2)]) }; } });
   // test aracı: her etkileşim noktasına yürünebilen yerlerden bakılınca seçilebiliyor mu?
   function probe(kinds) {
