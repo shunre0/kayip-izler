@@ -41,6 +41,43 @@ function adobeHouse(b, x, z, w, d, h, o = {}) {
   return { doorX, doorZ: z + d / 2 + 0.35 };
 }
 
+
+// döndürülebilir kerpiç ev (yüzü yerel +z): meydanı çevreleyen sıra evler için
+function ringHouse(b, x, z, w, d, h, ry, o = {}) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
+  const wall = M('#ffffff', { map: T.plaster(o.color || '#d6c8ac', [w / 3, h / 3]) });
+  b.box(w, h, d, 0, h / 2, 0, wall, { parent: g });
+  const roof = M(o.roof || '#7a3a22', { roughness: 0.9 });
+  b.box(w + 0.3, 0.2, d + 0.6, 0, h + 0.1, 0, roof, { parent: g, cast: false });
+  b.box(w + 0.3, 0.3, 0.12, 0, h - 0.05, d / 2 + 0.3, roof, { parent: g, cast: false });
+  if (o.door !== false) {
+    const dx = o.doorOff || 0;
+    b.box(1.0, 2.05, 0.08, dx, 1.03, d / 2 + 0.02, M('#ffffff', { map: T.wood(o.doorC || '#3a2416') }), { parent: g, cast: false });
+    b.box(1.2, 0.12, 0.12, dx, 2.1, d / 2 + 0.05, M('#3a2a1c'), { parent: g, cast: false });
+  }
+  (o.windows || [-w / 3, w / 3]).forEach(wx => {
+    if (o.door !== false && Math.abs(wx - (o.doorOff || 0)) < 0.9) return;
+    b.box(0.8, 0.9, 0.06, wx, 1.5, d / 2 + 0.02, M(o.lit ? '#ffd58a' : '#1a1410', o.lit ? { emissive: '#ffb050', emissiveIntensity: 1.0 } : {}), { parent: g, cast: false });
+    b.box(0.95, 0.08, 0.14, wx, 1.02, d / 2 + 0.06, M('#5a4430'), { parent: g, cast: false });
+  });
+  b.add(g);
+}
+// sıra: a0..a1 boyunca bitişik evler. side: 'n' (yüzü +z), 's' (-z), 'w' (+x), 'e' (-x); skip: [a, b] boş bırakılacak aralık
+function houseRow(b, side, fixed, a0, a1, night, skip) {
+  const cols = ['#d6c2a2', '#cdb894', '#d8ccb4', '#c4a888', '#d2c0a0', '#b8a080'];
+  const ry = { n: 0, s: Math.PI, w: Math.PI / 2, e: -Math.PI / 2 }[side];
+  let a = a0, i = Math.abs(Math.round(fixed * 7));
+  while (a < a1 - 0.5) {
+    let w = Math.min(4.5 + ((i * 37) % 3), a1 - a);
+    if (skip && a < skip[1] && a + w > skip[0]) { if (a < skip[0]) w = skip[0] - a; else { a = skip[1]; continue; } }
+    if (w < 1.5) { a += w; continue; }
+    const h = 2.6 + ((i * 13) % 4) * 0.25, c = a + w / 2;
+    const x = side === 'n' || side === 's' ? c : fixed, z = side === 'n' || side === 's' ? fixed : c;
+    ringHouse(b, x, z, w, 5, h, ry, { color: cols[i % cols.length], lit: night && (i % 3 === 0), door: w > 3.5 && i % 2 === 0, doorOff: (i % 3 - 1) * 0.6, windows: w > 3.5 ? [-w / 3.2, w / 3.2] : [0] });
+    a += w; i++;
+  }
+}
+
 function overcast(b, night) {
   // üç gündür yağan yağmur: kapalı, kahverengimsi gri gökyüzü
   b.g.traverse(o => {
@@ -290,6 +327,9 @@ export function buildSquare(scene, o) {
   const sky = environment(b, scene, o.hour, { sunX: 0, sunZ: 25, cx: 0, cz: 0, shadows: o.shadows });
   const night = sky.night || o.hour >= 19 || o.hour < 7;
   ground(b, '#7a6a48', 50);
+  scene.fog = new THREE.Fog(night ? '#0c0c10' : '#7a766c', 6, night ? 40 : 55);
+  overcast(b, night);   // sokaktaki gibi kapalı, yağmurlu hava (meydan ayrı bir dünya gibi durmasın)
+  const rn = rain([{ x0: -13, x1: 13, z0: -13, z1: 30 }], o.mobile ? 300 : 800); b.add(rn.obj); b.anim.push(rn.update);
   b.plane(22, 22, 0, -0.005, 0, M('#ffffff', { map: T.tiles('#9a8a70', '#8a7a62', [8, 8]), roughness: 1 }), { rx: -Math.PI / 2 });
   b.solid(-12, 12, -13, -12); b.solid(-13, -12, -12, 12); b.solid(12, 13, -12, 12); b.solid(-12, -1.5, 12, 13); b.solid(1.5, 12, 12, 13);
   // ağaç ve banklar
@@ -324,6 +364,16 @@ export function buildSquare(scene, o) {
   [-0.68, 0.68].forEach(x => b.box(0.02, 0.5, 0.02, x, -0.25, 0, iron, { parent: hang, cast: false }));
   const board = b.box(1.6, 0.6, 0.05, 0, -0.8, 0, sign('SOKAK', 1.6, 0.6, '#3a2a1a', '#f0e0c0'), { parent: hang });
   let swing = 0; b.anim.push(dt => { swing += dt; hang.rotation.x = Math.sin(swing * 1.2) * 0.03; });
+  // meydanı çepeçevre saran sıra evler: dışarısı görünmez, kasabanın içinde olduğun hissedilir
+  houseRow(b, 'n', -15.2, -15, 15, night);
+  houseRow(b, 'w', -15.2, -12.7, 12.7, night);
+  houseRow(b, 'e', 15.2, -12.7, 12.7, night);
+  houseRow(b, 's', 15.2, -15, 15, night, [-2.3, 2.3]);
+  // kemerin ötesi: sokağa açılan dar geçit, iki yanda evler, sonda kapalı
+  houseRow(b, 'e', -4.8, 17.7, 30, night);
+  houseRow(b, 'w', 4.8, 17.7, 30, night);
+  houseRow(b, 's', 32.6, -7, 7, night);
+  b.plane(4.6, 20, 0, 0.003, 22, M('#ffffff', { map: T.dirt('#6a5a40', [2, 8]), roughness: 1 }), { rx: -Math.PI / 2, recv: true });
 
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: night, npcs, spawn: { x: 0, z: 10, yaw: 0 }, exit: p => p.z > 11.6 && Math.abs(p.x) < 1.6 });
