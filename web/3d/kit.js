@@ -278,92 +278,134 @@ export function rain(areas, count = 1400) {
 const cap = (r, len, seg = 10) => new THREE.CapsuleGeometry(r, len, 4, seg);
 export function person(b, x, z, ry, look, o = {}) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry || 0;
-  const skin = M(look.skin || '#d9a982', { roughness: 0.62 });
+  const skin = M(look.skin || '#d9a982', { roughness: 0.6 });
   const cloth = M('#ffffff', { map: T.fabric(look.cloth || '#3a2a3a'), roughness: 0.9 });
-  const hair = M(look.hair || '#1c120e', { roughness: 0.75 });
+  const hair = M(look.hair || '#1c120e', { roughness: 0.7 });
   const legs = M('#ffffff', { map: T.fabric(look.legs || '#24201c'), roughness: 0.9 });
   const shoe = M('#141010', { roughness: 0.35, metalness: 0.1 });
+  const shirt = M(look.collar || '#e8e0d2', { roughness: 0.8 });
+  const dark = M('#14100e', { roughness: 0.6 });
   const mesh = (geo, mat, px, py, pz, parent, rot) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); if (rot) m.rotation.set(rot[0] || 0, rot[1] || 0, rot[2] || 0); m.castShadow = true; m.receiveShadow = true; (parent || g).add(m); return m; };
   const sit = !!o.sit, fem = !!look.female;
   const hipY = sit ? 0.5 : 0.92;
-  // bacaklar
-  [-0.1, 0.1].forEach(lx => {
+  // bacaklar: uyluk, baldır, ayakkabı
+  [-0.095, 0.095].forEach(lx => {
     if (sit) {
-      mesh(cap(0.078, 0.36), legs, lx, hipY, 0.2, g, [Math.PI / 2, 0, 0]);
-      mesh(cap(0.068, 0.36), legs, lx, 0.27, 0.42, g);
-      mesh(new THREE.SphereGeometry(0.07, 10, 8), shoe, lx, 0.05, 0.47, g).scale.set(0.95, 0.6, 1.7);
+      mesh(cap(0.08, 0.34), legs, lx, hipY, 0.19, g, [Math.PI / 2, 0, 0]);
+      mesh(cap(0.066, 0.34), legs, lx, 0.27, 0.4, g);
+      mesh(cap(0.05, 0.12, 8), shoe, lx, 0.05, 0.45, g, [Math.PI / 2, 0, 0]).scale.set(1.1, 1, 0.75);
     } else {
-      mesh(cap(0.078, 0.42), legs, lx, 0.68, 0, g);
-      mesh(cap(0.066, 0.4), legs, lx, 0.28, 0, g);
-      mesh(new THREE.SphereGeometry(0.07, 10, 8), shoe, lx, 0.05, 0.05, g).scale.set(0.95, 0.6, 1.7);
+      mesh(cap(0.08, 0.4), legs, lx, 0.67, 0, g);
+      mesh(cap(0.064, 0.38), legs, lx, 0.27, 0, g);
+      mesh(cap(0.05, 0.12, 8), shoe, lx, 0.045, 0.04, g, [Math.PI / 2, 0, 0]).scale.set(1.1, 1, 0.75);
     }
   });
-  // etek ya da palto eteği
-  if (fem) {
-    const sk = mesh(new THREE.CylinderGeometry(0.2, sit ? 0.3 : 0.34, sit ? 0.42 : 0.84, 24, 1, true), cloth, 0, sit ? hipY + 0.02 : 0.5, sit ? 0.1 : 0, g);
-    sk.material = sk.material.clone(); sk.material.side = THREE.DoubleSide; if (sit) sk.rotation.x = -0.35;
-  } else if (look.coat !== false && !sit) {
-    const ct = mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.5, 20, 1, true), cloth, 0, 0.72, 0, g);
-    ct.material = ct.material.clone(); ct.material.side = THREE.DoubleSide;
-  }
-  // gövde
+  // gövde: göğüs geniş, bel dar (torna profili), önden arkaya yassı
   const torsoY = hipY + 0.36;
-  const torso = mesh(cap(fem ? 0.17 : 0.19, 0.34, 14), cloth, 0, torsoY, 0, g); torso.scale.set(1.12, 1, 0.68);
-  mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.16, 16), cloth, 0, hipY + 0.08, 0, g).scale.set(1, 1, 0.75);
-  if (look.collar) { mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.08, 12), M(look.collar), 0, torsoY + 0.27, 0.01, g); mesh(new THREE.BoxGeometry(0.12, 0.16, 0.02), M(look.collar), 0, torsoY + 0.16, 0.125, g); }
-  if (!fem && !sit) { mesh(new THREE.BoxGeometry(0.02, 0.3, 0.02), M('#0e0c0a'), 0, torsoY + 0.0, 0.135, g); }
-  if (look.shawl || look.wrap) mesh(cap(0.2, 0.18, 12), M('#ffffff', { map: T.fabric(look.shawl || '#3a3030') }), 0, torsoY + 0.18, 0, g, [0, 0, Math.PI / 2]).scale.set(1, 1.3, 0.75);
-  // kollar (omuzdan dönen grup)
+  const prof = [[0.0, -0.3], [0.17, -0.3], [0.175, -0.2], [0.155, -0.08], [0.17, 0.06], [0.19, 0.16], [0.185, 0.24], [0.13, 0.29], [0.06, 0.31], [0.0, 0.31]]
+    .map(([r, y]) => new THREE.Vector2(fem ? r * 0.9 : r, y));
+  const torso = mesh(new THREE.LatheGeometry(prof, 20), cloth, 0, torsoY, 0, g); torso.scale.set(1, 1, 0.66);
+  // etek ya da ceket eteği
+  if (fem) {
+    const sk = mesh(new THREE.CylinderGeometry(0.16, sit ? 0.3 : 0.33, sit ? 0.42 : 0.86, 28, 1, true), cloth, 0, sit ? hipY + 0.02 : 0.5, sit ? 0.1 : 0, g);
+    sk.material = sk.material.clone(); sk.material.side = THREE.DoubleSide; if (sit) sk.rotation.x = -0.35;
+    mesh(new THREE.TorusGeometry(0.152, 0.016, 6, 24), M('#2a1e18', { roughness: 0.6 }), 0, torsoY - 0.27, 0, g, [Math.PI / 2, 0, 0]).scale.set(1, 0.66, 1);   // kemer
+  } else {
+    if (look.coat !== false && !sit) { const ct = mesh(new THREE.CylinderGeometry(0.172, 0.23, 0.52, 24, 1, true, 0.35, Math.PI * 2 - 0.7), cloth, 0, 0.73, 0, g); ct.material = ct.material.clone(); ct.material.side = THREE.DoubleSide; ct.scale.z = 0.8; }
+    // gömlek önü, kravat, ceket yakaları, düğmeler
+    const vf = new THREE.Shape(); vf.moveTo(-0.065, 0.0); vf.lineTo(0.065, 0.0); vf.lineTo(0, -0.2); vf.lineTo(-0.065, 0.0);
+    mesh(new THREE.ShapeGeometry(vf), shirt, 0, torsoY + 0.27, 0.118, g, [-0.12, 0, 0]);
+    mesh(new THREE.BoxGeometry(0.03, 0.13, 0.01), dark, 0, torsoY + 0.19, 0.124, g, [-0.12, 0, 0]);
+    [-1, 1].forEach(sx => mesh(new THREE.BoxGeometry(0.035, 0.22, 0.012), M('#ffffff', { map: T.fabric(look.cloth || '#3a2a3a'), roughness: 0.8, color: '#9a9a9a' }), sx * 0.052, torsoY + 0.17, 0.12, g, [-0.1, 0, sx * 0.32]));
+    [0.06, -0.04, -0.14].forEach(by => mesh(new THREE.SphereGeometry(0.011, 6, 5), dark, 0, torsoY + by, 0.118, g));
+  }
+  if (fem && look.collar) mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.06, 14), shirt, 0, torsoY + 0.3, 0, g);
+  // şal: omuzlara dökülen, önde bağlanan kumaş
+  if (look.shawl || look.wrap) {
+    const sm = M('#ffffff', { map: T.fabric(look.shawl || '#3a3030'), roughness: 0.95, side: THREE.DoubleSide });
+    const sh = mesh(new THREE.SphereGeometry(0.22, 28, 12, 0, Math.PI * 2, Math.PI * 0.14, Math.PI * 0.3), sm, 0, torsoY + 0.06, 0, g); sh.scale.set(1, 1.0, 0.7);
+    mesh(new THREE.ConeGeometry(0.06, 0.14, 12), sm, 0, torsoY + 0.02, 0.15, g, [Math.PI, 0, 0]).scale.set(1, 1, 0.35);
+  }
+  // kollar: omuz, üst kol, dirsekten dönen ön kol, el ve başparmak
   const arm = sx => {
-    const a = new THREE.Group(); a.position.set(sx * 0.23, torsoY + 0.2, 0);
-    mesh(new THREE.SphereGeometry(0.075, 12, 10), cloth, 0, 0, 0, a);
-    mesh(cap(0.058, 0.24), cloth, 0, -0.16, 0, a);
-    const fore = new THREE.Group(); fore.position.set(0, -0.32, 0); a.add(fore);
-    mesh(cap(0.052, 0.22), cloth, 0, -0.13, 0, fore);
-    mesh(new THREE.SphereGeometry(0.048, 10, 8), skin, 0, -0.3, 0.01, fore).scale.set(0.85, 1.15, 0.6);
-    fore.rotation.x = sit ? -1.0 : -0.12;
-    a.rotation.z = sx * 0.07; if (sit) a.rotation.x = -0.35;
+    const a = new THREE.Group(); a.position.set(sx * (fem ? 0.175 : 0.19), torsoY + 0.21, 0);
+    mesh(new THREE.SphereGeometry(0.057, 12, 10), cloth, 0, -0.01, 0, a);
+    mesh(cap(0.056, 0.24), cloth, 0, -0.16, 0, a);
+    const fore = new THREE.Group(); fore.position.set(0, -0.31, 0); a.add(fore);
+    mesh(cap(0.05, 0.22), cloth, 0, -0.13, 0, fore);
+    mesh(new THREE.CylinderGeometry(0.052, 0.054, 0.03, 12), shirt, 0, -0.26, 0, fore);   // gömlek manşeti
+    const hand = mesh(new THREE.SphereGeometry(0.046, 12, 10), skin, 0, -0.32, 0.005, fore); hand.scale.set(0.7, 1.25, 0.95);
+    mesh(cap(0.014, 0.035, 6), skin, -sx * 0.025, -0.3, 0.03, fore, [0.3, 0, -sx * 0.5]);
+    fore.rotation.x = sit ? -1.0 : -0.14;
+    a.rotation.z = sx * 0.06; if (sit) a.rotation.x = -0.35;
     g.add(a); return a;
   };
   arm(-1); arm(1);
   // boyun ve kafa
   const head = new THREE.Group(); head.position.set(0, torsoY + 0.3, 0); g.add(head);
-  mesh(new THREE.CylinderGeometry(0.05, 0.058, 0.12, 12), skin, 0, 0.03, 0, head);
-  const skull = mesh(new THREE.SphereGeometry(0.112, 24, 18), skin, 0, 0.2, 0.0, head); skull.scale.set(0.9, 1.12, 1.0);
-  const jaw = mesh(new THREE.SphereGeometry(0.085, 18, 12), skin, 0, 0.13, 0.025, head); jaw.scale.set(0.95, 0.85, 1.0);
-  [-1, 1].forEach(sx => mesh(new THREE.SphereGeometry(0.026, 10, 8), skin, sx * 0.1, 0.19, 0, head).scale.set(0.45, 1, 0.8));
-  // burun
-  mesh(new THREE.ConeGeometry(0.018, 0.05, 8), skin, 0, 0.19, 0.115, head, [Math.PI / 2 - 0.25, 0, 0]);
-  // gözler, göz kapakları, kaşlar
-  const white = M('#f2ede6', { roughness: 0.35 }), iris = M(look.eye || '#2a1a10', { roughness: 0.25 });
-  [-0.038, 0.038].forEach(ex => {
-    mesh(new THREE.SphereGeometry(0.017, 12, 10), white, ex, 0.218, 0.092, head);
-    mesh(new THREE.SphereGeometry(0.009, 10, 8), iris, ex, 0.218, 0.107, head);
-    mesh(new THREE.SphereGeometry(0.019, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), skin, ex, 0.219, 0.09, head, [0.25, 0, 0]);
-    mesh(new THREE.BoxGeometry(0.042, 0.008, 0.014), hair, ex, 0.248, 0.1, head, [0, 0, ex < 0 ? 0.12 : -0.12]);
+  mesh(new THREE.CylinderGeometry(0.046, 0.055, 0.12, 12), skin, 0, 0.03, -0.008, head);
+  // kafa: yumurta biçimi, aşağıya doğru daralan çene hattı, hafif öne çıkan çene
+  const hg = new THREE.SphereGeometry(0.1, 32, 24), hp = hg.attributes.position;
+  for (let i = 0; i < hp.count; i++) {
+    let px = hp.getX(i), py = hp.getY(i), pz = hp.getZ(i);
+    const t = py / 0.1;                                    // -1 alt .. 1 üst
+    if (t < 0.1) { const k = 1 - 0.3 * Math.min(1, (0.1 - t) / 1.1); px *= k; pz *= (0.92 + 0.08 * k); if (pz > 0) pz += 0.012 * Math.max(0, -t); }
+    if (t > 0.2 && pz < 0) pz *= 1.06;                       // kafatasının arkası
+    if (pz > 0.06 && Math.abs(t) < 0.35) pz -= 0.006;        // göz çukuru hizası hafif düz
+    hp.setXYZ(i, px * 0.88, py * 1.2, pz * 1.02);
+  }
+  hg.computeVertexNormals();
+  const HY = 0.155;                                          // kafa merkezi
+  mesh(hg, skin, 0, HY, 0.005, head);
+  [-1, 1].forEach(sx => mesh(new THREE.SphereGeometry(0.024, 10, 8), skin, sx * 0.088, HY + 0.005, -0.005, head).scale.set(0.4, 1.05, 0.75));
+  // burun: köprü ve uç
+  mesh(new THREE.BoxGeometry(0.022, 0.05, 0.03), skin, 0, HY - 0.005, 0.1, head, [-0.25, 0, 0]);
+  mesh(new THREE.SphereGeometry(0.016, 10, 8), skin, 0, HY - 0.03, 0.112, head).scale.set(1.1, 0.9, 1);
+  // gözler: badem göz akı, iris, bebek, üst kapak; kalın kaşlar
+  const white = M('#f0ebe4', { roughness: 0.3 }), iris = M(look.eye || '#3a2414', { roughness: 0.2 });
+  [-0.035, 0.035].forEach(ex => {
+    mesh(new THREE.SphereGeometry(0.016, 14, 10), white, ex, HY + 0.018, 0.085, head).scale.set(1.25, 0.75, 0.6);
+    mesh(new THREE.CircleGeometry(0.0085, 14), iris, ex, HY + 0.018, 0.0948, head);
+    mesh(new THREE.CircleGeometry(0.004, 10), M('#050404'), ex, HY + 0.018, 0.0952, head);
+    mesh(new THREE.SphereGeometry(0.019, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.4), skin, ex, HY + 0.027, 0.08, head, [0.45, 0, 0]).scale.set(1.15, 0.6, 0.8);   // üst kapak: gözü yarı kapatmasın
+    mesh(new THREE.BoxGeometry(0.04, 0.009, 0.012), hair, ex, HY + 0.045, 0.092, head, [0.15, 0, ex < 0 ? 0.1 : -0.1]);
   });
-  const mouth = mesh(new THREE.BoxGeometry(0.044, 0.009, 0.012), M('#7a3632', { roughness: 0.5 }), 0, 0.142, 0.1, head);
-  mouth.castShadow = false;
-  if (look.mous) mesh(cap(0.011, 0.05, 6), hair, 0, 0.16, 0.105, head, [0, 0, Math.PI / 2]);
-  if (look.bruise) mesh(new THREE.SphereGeometry(0.025, 10, 8), M('#6a4a6a'), 0.05, 0.2, 0.09, head).scale.set(1, 0.6, 0.4);
-  if (look.wrinkle) [-0.05, 0.05].forEach(ex => mesh(new THREE.BoxGeometry(0.02, 0.003, 0.004), M('#8a6a58'), ex * 1.3, 0.205, 0.1, head));
-  // saç
-  const scalp = mesh(new THREE.SphereGeometry(0.118, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), hair, 0, 0.215, -0.008, head);
-  scalp.scale.set(0.93, 1.05, 1.05); scalp.rotation.x = -0.28;
+  // ağız: dudaklar
+  const lip = M(fem ? '#a8524c' : '#8a4c44', { roughness: 0.45 });
+  mesh(new THREE.CapsuleGeometry(0.006, 0.03, 3, 8), lip, 0, HY - 0.057, 0.093, head, [0, 0, Math.PI / 2]).castShadow = false;
+  mesh(new THREE.CapsuleGeometry(0.0075, 0.026, 3, 8), lip, 0, HY - 0.07, 0.09, head, [0, 0, Math.PI / 2]).castShadow = false;
+  // konuşurken açılan ağız boşluğu (scale.y oynatılır)
+  const mouth = mesh(new THREE.BoxGeometry(0.03, 0.008, 0.006), M('#2a0e0c', { roughness: 0.9 }), 0, HY - 0.0635, 0.094, head); mouth.castShadow = false;
+  if (look.mous) mesh(new THREE.CapsuleGeometry(0.011, 0.055, 3, 8), hair, 0, HY - 0.043, 0.1, head, [0, 0, Math.PI / 2]).scale.set(1, 1, 0.7);
+  if (look.beard) mesh(new THREE.SphereGeometry(0.075, 16, 12, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), hair, 0, HY - 0.04, 0.02, head).scale.set(0.95, 1.1, 1.1);
+  if (look.bruise) mesh(new THREE.SphereGeometry(0.022, 10, 8), M('#6a4a6a'), 0.045, HY + 0.0, 0.08, head).scale.set(1, 0.6, 0.4);
+  if (look.wrinkle) [-1, 1].forEach(sx => { mesh(new THREE.BoxGeometry(0.018, 0.003, 0.004), M('#8a6a58'), sx * 0.06, HY + 0.012, 0.078, head, [0, sx * 0.6, 0]); mesh(new THREE.BoxGeometry(0.003, 0.03, 0.004), M('#8a6a58'), sx * 0.032, HY - 0.05, 0.09, head, [0, 0, sx * 0.3]); });
+  // saç: kafatasını saran kep; kadınlarda arkaya toplanmış topuz ya da uzun saç
+  const scalp = mesh(new THREE.SphereGeometry(0.104, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hair, 0, HY + 0.012, -0.006, head);
+  scalp.scale.set(0.93, 1.18, 1.08); scalp.rotation.x = -0.6;   // saç çizgisi alında, gözlerin üstünde
+  [-1, 1].forEach(sx => mesh(new THREE.BoxGeometry(0.012, 0.05, 0.04), hair, sx * 0.087, HY + 0.02, 0.03, head));   // favoriler
   if (fem) {
-    mesh(cap(0.1, 0.16, 12), hair, 0, 0.17, -0.05, head).scale.set(1.05, 1, 0.7);
-    mesh(new THREE.SphereGeometry(0.055, 12, 10), hair, 0, 0.26, -0.1, head);
+    mesh(new THREE.SphereGeometry(0.1, 20, 14), hair, 0, HY + 0.005, -0.05, head).scale.set(0.95, 1.1, 0.85);
+    if (look.longHair) mesh(cap(0.085, 0.18, 12), hair, 0, HY - 0.15, -0.06, head).scale.set(1.05, 1, 0.55);
+    else { mesh(new THREE.SphereGeometry(0.05, 14, 10), hair, 0, HY + 0.07, -0.1, head); mesh(new THREE.TorusGeometry(0.03, 0.012, 6, 14), hair, 0, HY + 0.07, -0.13, head); }
   }
   if (look.glasses) {
     const gm = M('#1a1a1a', { metalness: 0.6, roughness: 0.3 });
-    [-0.038, 0.038].forEach(ex => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.004, 6, 16), gm); r.position.set(ex, 0.218, 0.113); head.add(r); });
-    mesh(new THREE.BoxGeometry(0.03, 0.004, 0.004), gm, 0, 0.222, 0.115, head);
+    [-0.035, 0.035].forEach(ex => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.0035, 6, 16), gm); r.position.set(ex, HY + 0.018, 0.1); head.add(r); });
+    mesh(new THREE.BoxGeometry(0.03, 0.004, 0.004), gm, 0, HY + 0.022, 0.102, head);
+    [-1, 1].forEach(sx => mesh(new THREE.BoxGeometry(0.004, 0.004, 0.09), gm, sx * 0.055, HY + 0.02, 0.055, head));
   }
   if (look.hat) {
     const hm = M(look.hat, { roughness: 0.7 });
-    mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.015, 24), hm, 0, 0.31, -0.01, head);
-    mesh(new THREE.CylinderGeometry(fem ? 0.1 : 0.115, 0.12, fem ? 0.09 : 0.15, 20), hm, 0, fem ? 0.36 : 0.39, -0.01, head);
-    if (fem) mesh(new THREE.SphereGeometry(0.04, 8, 6), M('#c8a060'), 0.09, 0.37, 0.02, head).scale.set(1, 0.5, 2);
+    if (fem) {
+      mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.012, 28), hm, 0, HY + 0.1, -0.01, head, [-0.12, 0, 0]);
+      mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.07, 22), hm, 0, HY + 0.14, -0.015, head, [-0.12, 0, 0]);
+      mesh(new THREE.SphereGeometry(0.035, 8, 6), M('#c8a060'), 0.08, HY + 0.15, 0.02, head).scale.set(1, 0.5, 2);
+    } else {
+      mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.012, 28), hm, 0, HY + 0.095, -0.005, head);
+      mesh(new THREE.CylinderGeometry(0.098, 0.105, 0.13, 22), hm, 0, HY + 0.165, -0.005, head);
+      mesh(new THREE.CylinderGeometry(0.106, 0.106, 0.022, 22), M('#0a0a0a'), 0, HY + 0.11, -0.005, head);
+    }
   }
   g.userData.head = head; g.userData.mouth = mouth; g.userData.baseRy = ry || 0;
   b.add(g);
