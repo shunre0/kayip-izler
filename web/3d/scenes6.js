@@ -459,7 +459,9 @@ export function buildRogersHouse(scene, o) {
   const fire = b.lamp(3.5, 0.4, 0.6, '#ff8a3a', 1.2, 3.5);
   b.sphere(0.15, 3.5, 0.25, 0.25, M('#ff7a2a', { emissive: '#ff5a10', emissiveIntensity: 2 }), { cast: false, sy: 0.6 });
   let ft = 0; b.anim.push(dt => { ft += dt; fire.intensity = 1.1 + Math.sin(ft * 9) * 0.25; });
-  b.box(1.0, 0.5, 0.8, 1.5, 0.25, 3.8, M('#ffffff', { map: T.fabric('#4a3a3a') }), { solid: true });
+  // koltuk: kapının önünü kapatmasın diye batı duvarına, şömineye dönük
+  b.box(0.8, 0.5, 1.0, 0.75, 0.25, 2.2, M('#ffffff', { map: T.fabric('#4a3a3a') }), { solid: true });
+  b.box(0.18, 0.55, 1.0, 0.35, 0.75, 2.2, M('#ffffff', { map: T.fabric('#4a3a3a') }));
   b.box(1.0, 0.06, 0.6, 4.4, 0.6, 3.2, M('#ffffff', { map: T.wood('#4a3424') }), { solid: true });
   b.lamp(1.4, 2.2, 1.4, '#ffd890', dark ? 1.6 : 0.4, 4);
   const npcs = {};
