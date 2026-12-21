@@ -354,27 +354,69 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   }
   const signWood = new THREE.MeshStandardMaterial({ color: '#2a1a0e', roughness: 0.9 });
   const signIron = new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.5, metalness: 0.6 });
+  // duvara, kapının yanına (yer yoksa üstüne) düz çakılmış levha. Pencereye, başka tabelaya binmeyen düz bir duvar parçası aranır.
+  const signRay = new THREE.Raycaster(); let placedSigns = [];
+  function wallDepth(x, y, z, nx, nz) {
+    signRay.set(new THREE.Vector3(x + nx * 1.6, y, z + nz * 1.6), new THREE.Vector3(-nx, 0, -nz)); signRay.far = 4.4;
+    const h = signRay.intersectObjects(world.g.children, true).find(q => !q.object.isLine && !q.object.isPoints && shown(q.object) && !ghost(q.object));
+    return h ? h.distance : null;
+  }
   function makeSign(it) {
+    world.g.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(it.mesh), ctr = box.getCenter(new THREE.Vector3());
-    // kapının hangi yanı sokak: yürünebilen taraf
+    if (placedSigns.length && placedSigns[0].w !== world) placedSigns = [];
+    world.g.updateMatrixWorld(true);   // sahne henüz hiç çizilmediyse ışınlar duvarları bulamaz
+    // kapının hangi yanı sokak: yürünebilen ve geriye bakınca duvar gören taraf
     let nx = 0, nz = 0, best = -1;
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       let free = 0; for (const r of [0.6, 1.0, 1.6, 2.2]) if (!blocked(ctr.x + dx * r, ctr.z + dz * r)) free++;
+      const wd = wallDepth(ctr.x, 1.6, ctr.z, dx, dz); if (wd != null && wd > 0.9 && wd < 2.9) free += 3;   // hemen arkada duvar var: bu yön sokak
       if (free > best) { best = free; nx = dx; nz = dz; }
     }
-    const g = new THREE.Group();
-    // kapının yanında, sokağa 1 m çıkmış direkli tabela; iki yüzü de sokak boyunca okunur
     const sx = -nz, sz = nx;
-    let px = ctr.x + nx * 1.0 + sx * 1.0, pz = ctr.z + nz * 1.0 + sz * 1.0;
-    if (blocked(px, pz)) { px = ctr.x + nx * 1.0 - sx * 1.0; pz = ctr.z + nz * 1.0 - sz * 1.0; }
-    g.position.set(px, 0, pz); g.rotation.y = Math.atan2(nx, nz);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.5, 8), signIron); post.position.y = 1.25; post.castShadow = true; g.add(post);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), signIron); cap.position.y = 2.52; g.add(cap);
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 1.5), signIron); bar.position.set(0, 2.42, 0); g.add(bar);
-    [-0.6, 0.6].forEach(z => { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.12, 0.015), signIron); ch.position.set(0, 2.34, z); g.add(ch); });
+    const half = Math.min(0.75, Math.max(0.45, Math.abs(sx) * (box.max.x - box.min.x) / 2 + Math.abs(sz) * (box.max.z - box.min.z) / 2));
+    const top = Math.max(box.max.y, 2.0);
+    const W = 1.1, H = 0.48;
+    const cands = [[half + 0.75, 1.75], [-(half + 0.75), 1.75], [0, top + 0.38], [half + 1.25, 1.75], [-(half + 1.25), 1.75], [half + 0.75, 2.35], [-(half + 0.75), 2.35], [0, top + 0.95]];
+    let pick = null;
+    for (const [a, y] of cands) {
+      const cx = ctr.x + sx * a, cz = ctr.z + sz * a;
+      if (placedSigns.some(q => Math.hypot(q.x - cx, q.z - cz) < W + 0.15 && Math.abs(q.y - y) < H + 0.1)) continue;
+      const grid = []; for (const u of [-0.55, -0.27, 0, 0.27, 0.55]) for (const v of [-0.28, 0, 0.28]) grid.push([u, v]);
+      const ds = grid.map(([u, v]) => wallDepth(cx + sx * u, y + v, cz + sz * u, nx, nz));
+      if (ds.some(d => d == null)) continue;
+      const mn = Math.min(...ds), mx = Math.max(...ds);
+      if (mx - mn > 0.02) continue;    // pencere, kapı kasası ya da çıkıntı var
+      pick = { x: cx, y, z: cz, d: mn }; break;
+    }
+    if (!pick) {
+      const d0 = wallDepth(ctr.x + sx * (half + 0.75), 1.75, ctr.z + sz * (half + 0.75), nx, nz);
+      if (d0 == null) return makePostSign(it, ctr, nx, nz);   // duvarsız açık yer (meydan, kuyu): direkli tabela
+      pick = { x: ctr.x + sx * (half + 0.75), y: 1.75, z: ctr.z + sz * (half + 0.75), d: d0 };
+    }
+    placedSigns.push({ x: pick.x, y: pick.y, z: pick.z, w: world });
+    const g = new THREE.Group();
+    const off = 1.6 - pick.d + 0.025;   // duvar yüzeyinin hemen önü
+    g.position.set(pick.x + nx * off, pick.y, pick.z + nz * off); g.rotation.y = Math.atan2(nx, nz);
+    const faceM = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+    const board = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.04), [signWood, signWood, signWood, signWood, faceM, signWood]);
+    g.add(board);
+    // köşelerde çivi
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => { const n = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), signIron); n.position.set(u * (W / 2 - 0.05), v * (H / 2 - 0.05), 0.022); g.add(n); });
+    g.traverse(o => { o.raycast = () => {}; });
+    world.g.add(g);
+    return { g, faceM, faceM2: faceM };
+  }
+  // açık alanda: yerin önüne dikilmiş direkli tabela, yüzü yaklaşan oyuncuya (sokağın girişine) dönük
+  function makePostSign(it, ctr, nx, nz) {
+    let px = ctr.x + nx * 1.4, pz = ctr.z + nz * 1.4;
+    if (blocked(px, pz)) { px = ctr.x + nx * 2.0; pz = ctr.z + nz * 2.0; }
+    const sp = world.spawn || { x: px + nx, z: pz + nz };
+    const g = new THREE.Group(); g.position.set(px, 0, pz); g.rotation.y = Math.atan2(sp.x - px, sp.z - pz);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.9, 8), signWood); post.position.y = 0.95; post.castShadow = true; g.add(post);
     const faceM = new THREE.MeshStandardMaterial({ roughness: 0.85 }), faceM2 = new THREE.MeshStandardMaterial({ roughness: 0.85 });
-    const board = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 1.45), [faceM, faceM2, signWood, signWood, signWood, signWood]);
-    board.position.set(0, 1.97, 0); board.castShadow = true; g.add(board);
+    const board = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.48, 0.05), [signWood, signWood, signWood, signWood, faceM, faceM2]);
+    board.position.set(0, 1.75, 0.04); board.castShadow = true; g.add(board);
     world.cols.push({ x0: px - 0.08, x1: px + 0.08, z0: pz - 0.08, z1: pz + 0.08 });
     g.traverse(o => { o.raycast = () => {}; });
     world.g.add(g);
@@ -639,7 +681,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   /* ---------------- ana döngü ---------------- */
   const clock = new THREE.Clock();
   window.KI3 = { P, get mode() { return mode; }, get lying() { return lying; }, get standing() { return !!standTarget; }, activate: () => activate(focus), get focus() { return focus && focus.id; }, get focusLabel() { return focus && focus.label; } };
-  if (window.KAYIP_DEBUG) Object.assign(window.KI3, { probe, aim(x, z, t) { camera.position.set(x, EYE, z); const dx = t[0] - x, dz = t[2] - z; camera.rotation.set(0, 0, 0); camera.rotation.order = "YXZ"; camera.rotation.y = Math.atan2(-dx, -dz); camera.rotation.x = Math.atan2(t[1] - EYE, Math.hypot(dx, dz)); camera.updateMatrixWorld(true); const r = pick(); ray.setFromCamera(center, camera); ray.far = 3.2; return { r: r && r.id, hits: ray.intersectObjects(world.g.children, true).slice(0, 5).map(h => [h.object.userData.item ? h.object.userData.item.id + JSON.stringify([h.object.userData.item.enabled, h.object.userData.item.reach, h.object.userData.item.hidden, h.object.userData.item.revealed, shown(h.object)]) : h.object.type, +h.distance.toFixed(2)]) }; } });
+  if (window.KAYIP_DEBUG) Object.assign(window.KI3, { wallDepth, signs: () => world.items.filter(i => i.kind === "place").map(i => { const b = new THREE.Box3().setFromObject(i.mesh), c = b.getCenter(new THREE.Vector3()); return [i.id, +c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2), [1, -1].map(s => [wallDepth(c.x, 1.75, c.z, s, 0), wallDepth(c.x, 1.75, c.z, 0, s)])]; }), probe, aim(x, z, t) { camera.position.set(x, EYE, z); const dx = t[0] - x, dz = t[2] - z; camera.rotation.set(0, 0, 0); camera.rotation.order = "YXZ"; camera.rotation.y = Math.atan2(-dx, -dz); camera.rotation.x = Math.atan2(t[1] - EYE, Math.hypot(dx, dz)); camera.updateMatrixWorld(true); const r = pick(); ray.setFromCamera(center, camera); ray.far = 3.2; return { r: r && r.id, hits: ray.intersectObjects(world.g.children, true).slice(0, 5).map(h => [h.object.userData.item ? h.object.userData.item.id + JSON.stringify([h.object.userData.item.enabled, h.object.userData.item.reach, h.object.userData.item.hidden, h.object.userData.item.revealed, shown(h.object)]) : h.object.type, +h.distance.toFixed(2)]) }; } });
   // test aracı: her etkileşim noktasına yürünebilen yerlerden bakılınca seçilebiliyor mu?
   function probe(kinds) {
     if (!world) return null;
