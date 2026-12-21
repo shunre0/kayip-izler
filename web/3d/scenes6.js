@@ -142,7 +142,7 @@ export function buildLancaster(scene, o) {
   doors.townhall = { doorX: 14.0, doorZ: 0, dir: 0 };
 
   // BATI: yol kasabadan çıkıyor. Araba (Moffat), otobüs durağı (Grange), istasyon tabelası (Edinburgh), kanal yolu
-  const car = new THREE.Group(); car.position.set(-15, 0, -3);
+  const car = new THREE.Group(); car.position.set(-20.2, 0, -4); car.rotation.y = Math.PI / 2;   // batı duvarı boyunca park etmiş, tabelaların önünü kesmez
   const black = M('#0e0e10', { roughness: 0.25, metalness: 0.5 }), chrome = M('#c8ccd0', { metalness: 0.9, roughness: 0.2 });
   b.box(4.2, 0.6, 1.7, 0, 0.75, 0, black, { parent: car }); b.box(2.4, 0.8, 1.6, -0.4, 1.45, 0, black, { parent: car });
   b.box(1.5, 0.55, 1.5, 1.6, 1.25, 0, black, { parent: car });
@@ -151,25 +151,35 @@ export function buildLancaster(scene, o) {
   b.box(0.1, 0.5, 1.2, 2.36, 1.0, 0, chrome, { parent: car });
   [0.5, -0.5].forEach(z => b.sphere(0.13, 2.4, 1.25, z, M('#fff4d0', { emissive: night ? '#ffd890' : '#000', emissiveIntensity: night ? 1.2 : 0 }), { parent: car }));
   b.box(2.3, 0.55, 0.02, -0.4, 1.5, 0.81, M('#2a3036', { roughness: 0.1, metalness: 0.3 }), { parent: car }); b.box(2.3, 0.55, 0.02, -0.4, 1.5, -0.81, M('#2a3036', { roughness: 0.1, metalness: 0.3 }), { parent: car });
-  b.add(car); b.solid(-17.2, -12.8, -3.9, -2.1);
+  b.add(car); b.solid(-21.1, -19.3, -6.2, -1.8);
   // kırmızı telefon kulübesi
   const red = M('#a8201a', { roughness: 0.5 });
   b.box(1.0, 2.5, 1.0, -13, 1.25, 6.2, red, { solid: true }); b.box(1.1, 0.25, 1.1, -13, 2.6, 6.2, red);
   b.box(0.7, 0.18, 0.02, -13, 2.35, 5.69, sign('TELEPHONE', 0.7, 0.18, '#efe6d0', '#1a1a1a'));
-  // otobüs durağı direği
-  b.cyl(0.04, 0.05, 2.6, -16, 1.3, 4, M('#1a1a1a'), { solid: true }); b.cyl(0.3, 0.3, 0.05, -16, 2.6, 4, M('#c8201a'), { rx: Math.PI / 2 });
-  b.box(0.5, 0.15, 0.02, -16, 2.62, 4.03, sign('BUS · GRANGE', 0.5, 0.15, '#efe6d0', '#1a1a1a'));
-  // istasyon tabelası
-  b.cyl(0.05, 0.05, 2.2, -17, 1.1, -6.5, M('#2a2a2a'), { solid: true });
-  b.box(1.8, 0.4, 0.05, -17, 2.2, -6.5, sign('← CASTLE STATION', 1.8, 0.4, '#1a2a4a', '#e8e0c8'));
-  // kanal yolu tabelası (Rogers)
-  b.cyl(0.05, 0.05, 2.2, -17.5, 1.1, 1.5, M('#2a2a2a'), { solid: true });
-  b.box(1.6, 0.35, 0.05, -17.5, 2.2, 1.5, sign('CANAL PATH ←', 1.6, 0.35, '#2a3a2a', '#e8e0c8'), { ry: Math.PI / 2 });
+  // otobüs durağı: direk, kırmızı yuvarlak, küçük saçak ve bank (Grange otobüsü)
+  b.cyl(0.04, 0.05, 2.6, -16.4, 1.3, 5.0, M('#1a1a1a'), { solid: true }); b.cyl(0.3, 0.3, 0.05, -16.4, 2.6, 5.0, M('#c8201a'), { rz: Math.PI / 2 });
+  b.box(0.5, 0.15, 0.02, -16.36, 2.62, 5.0, sign('BUS STOP', 0.5, 0.15, '#efe6d0', '#1a1a1a'), { ry: Math.PI / 2 });
+  const shel = M('#2a3a34', { roughness: 0.6 });
+  b.box(1.3, 0.06, 2.2, -17.4, 2.3, 5.0, shel); [[-18.0, 3.95], [-18.0, 6.05]].forEach(([x, z]) => b.cyl(0.035, 0.035, 2.3, x, 1.15, z, shel));
+  b.box(0.04, 1.6, 2.1, -18.0, 1.4, 5.0, M('#8a9a94', { transparent: true, opacity: 0.25, roughness: 0.1 }));
+  b.box(0.4, 0.06, 1.6, -17.7, 0.45, 5.0, M('#ffffff', { map: T.wood('#4a3424') }), { solid: true });
+  // istasyon tabelası: direkte, kasabaya dönük
+  b.cyl(0.05, 0.05, 2.7, -19.66, 1.35, -0.6, M('#2a2a2a'), { solid: true });
+  b.box(1.7, 0.36, 0.05, -19.62, 2.5, -0.6, sign('CASTLE STATION', 1.7, 0.36, '#1a2a4a', '#e8e0c8'), { ry: Math.PI / 2 });
+  // kanal yolu (Rogers): batı duvarındaki kapıdan geçen çakıllı patika
+  b.plane(4.4, 1.5, -19.6, 0.012, 2.2, M('#ffffff', { map: T.dirt('#5a5244', [3, 1]) }), { rx: -Math.PI / 2 });
+  const gw = M('#ffffff', { map: T.wood('#2a1c12') });
+  [1.35, 3.05].forEach(z => b.box(0.18, 2.5, 0.18, -21.6, 1.25, z, gw, { solid: true }));
+  b.box(0.2, 0.18, 1.9, -21.6, 2.55, 2.2, gw);
+  const gateM = M('#1a1a1a', { roughness: 0.5, metalness: 0.5 });
+  for (let i = 0; i < 7; i++) b.box(0.03, 1.3, 0.03, -21.75, 0.65, 1.5 + i * 0.12, gateM, { ry: 0 });
+  b.box(0.03, 0.05, 0.8, -21.75, 1.25, 1.85, gateM); b.box(0.03, 0.05, 0.8, -21.75, 0.15, 1.85, gateM);
+  b.plane(1.6, 2.3, -21.9, 1.15, 2.2, M('#3a4038', { emissive: '#1a201c', emissiveIntensity: 0.3 }), { ry: Math.PI / 2, recv: false });   // kapının ardı: patika ve kanal kıyısı
   // uçlar ve sokak lambaları (elektrikli, 1935)
   b.solid(-22, -21.5, -10, 10); b.solid(22.5, 23, -14, 14);
   b.box(0.5, 6, 20, -24, 3, 0, sand('#6a6050', [6, 2]));
   const lamp = (x, z, light) => { b.cyl(0.06, 0.1, 4.2, x, 2.1, z, iron, { solid: true }); b.box(0.04, 0.04, 0.7, x, 4.15, z, iron); b.cyl(0.1, 0.25, 0.25, x, 4.0, z + 0.3, iron); b.sphere(0.12, x, 3.85, z + 0.3, M('#fff0d0', { emissive: night ? '#ffd090' : '#000', emissiveIntensity: night ? 2 : 0 }), { cast: false }); if (night && light) b.lamp(x, 3.7, z + 0.3, '#ffd29a', 9, 12); };
-  [[-10, -6.4], [4, -6.4], [-3, 6.4], [10, 6.4], [-18, 0], [12, -1]].forEach(([x, z], i) => lamp(x, z, !o.mobile || i % 2 === 0));
+  [[-10, -6.4], [4, -6.4], [-3, 6.4], [10, 6.4], [-21.1, 0.7], [12, -1]].forEach(([x, z], i) => lamp(x, z, !o.mobile || i % 2 === 0));
   // ince yağmur, yere yakın sis
   const rn = rain([{ x0: -22, x1: 22, z0: -10, z1: 10 }], o.mobile ? 300 : 800);
   b.add(rn.obj); b.anim.push(rn.update);
@@ -182,18 +192,19 @@ export function buildLancaster(scene, o) {
   L('police', 'Karakola gir', [doors.police.doorX, 8.4]);
   L('hale', 'Dar geçitten Chapel Street\'e git (Mrs. Hale)', [5.0, 8.6]);
   L('townhall', 'Belediye binasına gir', [14.9, 0], 0.9, 3.2);
-  L('ravine', 'Arabaya bin: İskoçya, Moffat (dere)', [-15, -3], 1.3, 3);
-  L('grange', 'Otobüsle Grange\'a git (Mrs. Holt)', [-16, 4], 0.6, 2.4);
-  L('lab', 'Trenle Edinburgh\'a git (anatomi bölümü)', [-17, -6.5], 0.7, 2.6);
-  L('rogers', 'Kanal yolundan Rogers\'ların evine yürü', [-17.5, 1.5], 0.7, 2.6);
-  b.item({ id: 'acc', kind: 'acc', label: 'Komiser Vance\'e raporu sun', pos: new THREE.Vector3(doors.police.doorX + 1.0, 1.5, 8.8), r: 0.3 });
+  const S = (id, label, pos, sg, r = 0.7, reach = 2.6) => Object.assign(L(id, label, pos, r, reach), { sign: sg });
+  S('ravine', 'Arabaya bin: İskoçya, Moffat (dere)', [-20.2, -4], { x: -18.6, y: 1.25, z: -4, ry: Math.PI / 2, post: 1, title: 'Araba: Moffat deresi' }, 1.3, 3);
+  S('grange', 'Otobüsle Grange\'a git (Mrs. Holt)', [-16.6, 5.0], { x: -16.34, y: 1.75, z: 5.0, ry: Math.PI / 2, mount: 1, w: 1.2, h: 0.5, title: 'Otobüs: Grange' }, 0.7, 2.6);
+  S('lab', 'Trenle Edinburgh\'a git (anatomi bölümü)', [-19.66, -0.6], { x: -19.59, y: 1.7, z: -0.6, ry: Math.PI / 2, mount: 1, w: 1.2, h: 0.5, title: 'Tren: Edinburgh' });
+  S('rogers', 'Kanal yolundan Rogers\'ların evine yürü', [-21.2, 2.2], { x: -21.45, y: 2.1, z: 2.2, ry: Math.PI / 2, hang: 2.46, w: 1.3, h: 0.5, title: 'Kanal yolu: Rogers evi' }, 0.9, 2.8);
+  b.item({ id: 'acc', kind: 'acc', label: 'Komiser Vance\'e raporu sun', pos: new THREE.Vector3(doors.police.doorX + 1.9, 1.3, 6.9), r: 0.45, sign: { x: doors.police.doorX + 1.9, y: 1.3, z: 6.9, ry: Math.PI, post: 1 } });   // kaldırımda direkli ilan tahtası
   b.item({ id: 'home', kind: 'goHome', label: 'Taksiye bin, eve dön', pos: new THREE.Vector3(-13, 1.3, 6.2), r: 0.7, reach: 2.4 });
 
   scene.add(b.g);
   const spawnAt = {
     house: { x: doors.house.doorX, z: -6.4, yaw: Math.PI }, police: { x: doors.police.doorX, z: 6.4, yaw: 0 }, hale: { x: 5, z: 6.6, yaw: 0 },
-    townhall: { x: 12.4, z: 0, yaw: Math.PI / 2 }, ravine: { x: -13, z: -1.2, yaw: -Math.PI / 2 }, grange: { x: -14.4, z: 4, yaw: -Math.PI / 2 },
-    lab: { x: -15.4, z: -6, yaw: -Math.PI / 2 }, rogers: { x: -16, z: 1.5, yaw: -Math.PI / 2 }
+    townhall: { x: 12.4, z: 0, yaw: Math.PI / 2 }, ravine: { x: -17.4, z: -3.2, yaw: -Math.PI / 2 }, grange: { x: -14.8, z: 5.0, yaw: -Math.PI / 2 },
+    lab: { x: -18, z: -0.6, yaw: -Math.PI / 2 }, rogers: { x: -19.2, z: 2.2, yaw: -Math.PI / 2 }
   };
   return Object.assign(b, { api: {}, dark: night, spawn: { x: -12.5, z: 0, yaw: -Math.PI / 2 }, spawnAt, exit: () => false });
 }
@@ -219,7 +230,7 @@ export function buildRavine(scene, o) {
   const rock = M('#ffffff', { map: T.plaster('#4a4a44', [2, 2]), roughness: 1, flatShading: true });
   for (let z = -28; z <= 28; z += 2.2) {
     const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(1.6, 2.6), 0), rock); r1.position.set(rnd(-6.5, -5), rnd(0.5, 2.5), z); r1.rotation.set(rnd(0, 3), rnd(0, 3), 0); r1.castShadow = true; b.add(r1);
-    const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(1.6, 2.6), 0), rock); r2.position.set(rnd(5.2, 6.5), rnd(0.5, 2.5), z); r2.rotation.set(rnd(0, 3), rnd(0, 3), 0); r2.castShadow = true; b.add(r2);
+    const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(1.6, 2.6), 0), rock); r2.position.set(z > 11 ? rnd(7.0, 7.6) : rnd(5.2, 6.5), rnd(0.5, 2.5), z);   // çıkıştaki tabelanın yanı açık kalsın r2.rotation.set(rnd(0, 3), rnd(0, 3), 0); r2.castShadow = true; b.add(r2);
   }
   b.box(4, 12, 64, -9, 5, 0, rock); b.box(4, 12, 64, 9, 5, 0, rock);
   b.solid(-6, -3.2, -30, 30); b.solid(4.8, 8, -30, 30); b.solid(-8, 8, -18.5, -18); b.solid(-8, 8, 18.5, 19);
@@ -262,7 +273,7 @@ export function buildRavine(scene, o) {
   const mistM = new THREE.MeshBasicMaterial({ color: night ? '#3a4040' : '#b8c0b8', transparent: true, opacity: 0.08, depthWrite: false });
   const mists = []; for (let i = 0; i < 6; i++) mists.push(b.plane(8, 6, rnd(-3, 3), 0.3 + i * 0.25, rnd(-16, 16), mistM, { rx: -Math.PI / 2, recv: false }));
   b.anim.push(dt => mists.forEach((m, i) => { m.position.z -= dt * (0.3 + i * 0.05); if (m.position.z < -18) m.position.z = 18; }));
-  b.cyl(0.05, 0.05, 1.6, 4.2, 0.8, 16.5, M('#4a3a2a')); b.box(1.4, 0.3, 0.05, 4.2, 1.5, 16.5, sign('↓ YOL · ARABA', 1.4, 0.3, '#2a2a22', '#e8e0c8'), { ry: Math.PI });
+  b.cyl(0.05, 0.05, 1.9, 3.6, 0.95, 16.2, M('#4a3a2a'), { solid: true }); b.box(1.5, 0.34, 0.05, 3.6, 1.75, 16.15, sign('ARABA · LANCASTER ↑', 1.5, 0.34, '#2a2a22', '#e8e0c8'), { ry: Math.PI });
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: night, npcs, spawn: { x: 2.5, z: 14, yaw: 0 }, exit: p => p.z > 17.5 });
 }

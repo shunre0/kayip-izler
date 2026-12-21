@@ -343,7 +343,9 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(${i % 2 ? '20,10,4' : '90,60,30'},.35)`; g.lineWidth = 1 + (i % 3); g.beginPath(); const y = 8 + i * 8.2 + Math.sin(i) * 3; g.moveTo(0, y); g.bezierCurveTo(170, y + 4, 340, y - 4, 512, y + 2); g.stroke(); }
     const col = kind.startsWith('lock') ? '#9a8c7c' : '#e8c27a';
     g.strokeStyle = col; g.lineWidth = 5; g.strokeRect(14, 14, 484, 192);
-    g.fillStyle = col; g.textAlign = 'center'; g.font = 'bold 46px Georgia, "Times New Roman", serif';
+    g.fillStyle = col; g.textAlign = 'center';
+    let fs = 46; g.font = 'bold ' + fs + 'px Georgia, "Times New Roman", serif';
+    while (g.measureText(txt).width > 460 && fs > 30) { fs -= 2; g.font = 'bold ' + fs + 'px Georgia, "Times New Roman", serif'; }   // önce yazıyı küçült, sığmazsa kısalt
     let t = txt; while (g.measureText(t).width > 460 && t.length > 4) t = t.slice(0, -2) + '…';
     g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowOffsetY = 2;
     const crime = kind.endsWith('!'); if (crime) kind = kind.slice(0, -1);
@@ -362,11 +364,23 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     return h ? h.distance : null;
   }
   // kemerden / kapının üst kirişinden zincirle sarkan tabela (sahne it.sign ile yerini verir)
+  // item.sign: tabelanın yeri sahnede elle verilir. hang: üstten zincirle sarkar; post: kendi direği; mount: var olan direğe/kapıya çakılı
   function makeHangSign(it) {
     const o = it.sign, g = new THREE.Group(); g.position.set(o.x, o.y, o.z); g.rotation.y = o.ry || 0;
-    const W = 1.6, H = 0.62, top = (o.hang || o.y + 0.8) - o.y;
+    const W = o.w || 1.6, H = o.h || 0.62, top = (o.hang || o.y + 0.8) - o.y;
     const faceM = new THREE.MeshStandardMaterial({ roughness: 0.85 }), faceM2 = new THREE.MeshStandardMaterial({ roughness: 0.85 });
     const board = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.05), [signWood, signWood, signWood, signWood, faceM, faceM2]); board.castShadow = true; g.add(board);
+    if (o.post || o.mount) {
+      if (o.post) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, o.y + H / 2 + 0.15, 8), signWood); post.position.set(0, (H / 2 + 0.15 - o.y) / 2, -0.06); post.castShadow = true; g.add(post);
+        world.cols.push({ x0: o.x - 0.1, x1: o.x + 0.1, z0: o.z - 0.1, z1: o.z + 0.1 });
+      }
+      [-1, 1].forEach(k => { const band = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.14), signIron); band.position.set(0, k * H * 0.3, -0.05); g.add(band); });
+      board.position.z = 0.01;
+      g.traverse(q => { q.raycast = () => {}; });
+      world.g.add(g);
+      return { g, faceM, faceM2 };
+    }
     [-W / 2 + 0.12, W / 2 - 0.12].forEach(x => {
       const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, top - H / 2, 5), signIron); ch.position.set(x, H / 2 + (top - H / 2) / 2, 0); g.add(ch);
       const hook = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 4, 8), signIron); hook.position.set(x, top - 0.02, 0); g.add(hook);
@@ -445,7 +459,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       const P2 = KI.PLACES[it.id];
       if (it.kind === 'place' && !P2) return;
       if (!it.marker) it.marker = makeSign(it);
-      let kind = 'open', sub = '', name = (P2 && P2.t) || it.label;
+      let kind = 'open', sub = '', name = (it.sign && it.sign.title) || (P2 && P2.t) || it.label;
       if (it.kind === 'acc') { name = (KI.CD && KI.CD.chief) || 'Komiser'; sub = 'rapor ve suçlama'; }
       else if (it.enabled === false) { it.marker.g.visible = false; return; }
       else if (it.locked) { kind = 'lock'; sub = 'kapalı'; }
@@ -697,7 +711,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   /* ---------------- ana döngü ---------------- */
   const clock = new THREE.Clock();
   window.KI3 = { P, get mode() { return mode; }, get lying() { return lying; }, get standing() { return !!standTarget; }, activate: () => activate(focus), get focus() { return focus && focus.id; }, get focusLabel() { return focus && focus.label; } };
-  if (window.KAYIP_DEBUG) Object.assign(window.KI3, { wallDepth, signs: () => world.items.filter(i => i.kind === "place").map(i => { const b = new THREE.Box3().setFromObject(i.mesh), c = b.getCenter(new THREE.Vector3()); return [i.id, +c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2), [1, -1].map(s => [wallDepth(c.x, 1.75, c.z, s, 0), wallDepth(c.x, 1.75, c.z, 0, s)])]; }), probe, aim(x, z, t) { camera.position.set(x, EYE, z); const dx = t[0] - x, dz = t[2] - z; camera.rotation.set(0, 0, 0); camera.rotation.order = "YXZ"; camera.rotation.y = Math.atan2(-dx, -dz); camera.rotation.x = Math.atan2(t[1] - EYE, Math.hypot(dx, dz)); camera.updateMatrixWorld(true); const r = pick(); ray.setFromCamera(center, camera); ray.far = 3.2; return { r: r && r.id, hits: ray.intersectObjects(world.g.children, true).slice(0, 5).map(h => [h.object.userData.item ? h.object.userData.item.id + JSON.stringify([h.object.userData.item.enabled, h.object.userData.item.reach, h.object.userData.item.hidden, h.object.userData.item.revealed, shown(h.object)]) : h.object.type, +h.distance.toFixed(2)]) }; } });
+  if (window.KAYIP_DEBUG) Object.defineProperty(window.KI3, "world", { get: () => world }), Object.assign(window.KI3, { wallDepth, signs: () => world.items.filter(i => i.kind === "place").map(i => { const b = new THREE.Box3().setFromObject(i.mesh), c = b.getCenter(new THREE.Vector3()); return [i.id, +c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2), [1, -1].map(s => [wallDepth(c.x, 1.75, c.z, s, 0), wallDepth(c.x, 1.75, c.z, 0, s)])]; }), probe, aim(x, z, t) { camera.position.set(x, EYE, z); const dx = t[0] - x, dz = t[2] - z; camera.rotation.set(0, 0, 0); camera.rotation.order = "YXZ"; camera.rotation.y = Math.atan2(-dx, -dz); camera.rotation.x = Math.atan2(t[1] - EYE, Math.hypot(dx, dz)); camera.updateMatrixWorld(true); const r = pick(); ray.setFromCamera(center, camera); ray.far = 3.2; return { r: r && r.id, hits: ray.intersectObjects(world.g.children, true).slice(0, 5).map(h => [h.object.userData.item ? h.object.userData.item.id + JSON.stringify([h.object.userData.item.enabled, h.object.userData.item.reach, h.object.userData.item.hidden, h.object.userData.item.revealed, shown(h.object)]) : h.object.type, +h.distance.toFixed(2)]) }; } });
   // test aracı: her etkileşim noktasına yürünebilen yerlerden bakılınca seçilebiliyor mu?
   function probe(kinds) {
     if (!world) return null;
