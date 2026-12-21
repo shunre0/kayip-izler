@@ -108,7 +108,7 @@ export function buildVillage(scene, o) {
   b.cyl(0.12, 0.15, 1.6, 2, 1.1, -2, M('#7a746a'));
   // diğer evler
   stoneHouse(b, -10, -8, 7, 4.2, 1, { lit: night }); stoneHouse(b, 16, -8, 7, 4.4, 1, { lit: night, stone: '#5e584e' });
-  stoneHouse(b, -15, 6, 8, 4.0, -1, { lit: night, stone: '#726a5e' }); stoneHouse(b, 7, 6, 8, 4.4, -1, { lit: night }); stoneHouse(b, 16, 6, 6, 3.8, -1, { lit: false, stone: '#5a5448' });
+  stoneHouse(b, -15, 6, 8, 4.0, -1, { lit: night, stone: '#726a5e' }); stoneHouse(b, 7, 6, 8, 4.4, -1, { lit: night });
   // kilise ve mezarlık (kuzey batı)
   const chS = stoneWall([4, 3]);
   b.box(7, 6.5, 12, -20, 3.25, -15, chS, { solid: true });
@@ -138,21 +138,19 @@ export function buildVillage(scene, o) {
   // uzaktaki şato kuleleri
   b.cyl(1.6, 1.8, 11, -46, 5.5, -6, mon); b.cyl(0.01, 2.2, 3, -46, 12.5, -6, M('#2a2c32'), { seg: 8 });
   b.box(10, 8, 8, -48, 4, 2, mon);
-  // nehir, köprü, değirmen (doğu)
+  // doğu ucu: köy burada biter (karlı taş duvar); dökümhane/değirmen sokağın güneyinde, posta arabasının yanında
+  const endW = stoneWall([6, 1]);
+  b.box(0.6, 1.5, 12, 27, 0.75, -0.5, endW, { solid: true });
+  [[27, -6.6], [27, 5.6]].forEach(([x, z]) => b.box(0.8, 1.9, 0.8, x, 0.95, z, endW, { solid: true }));
+  b.solid(27, 43, -16, 10);
+  doors.mill = stoneHouse(b, 16.4, 6, 8, 4.6, -1, { lit: night, sign: 'FORGES FERRAND', signW: 2.8, stone: '#5a544a', door: '#2a2018' });
+  // değirmen arkı ve su çarkı (binanın doğu yanında)
   const water = M('#3a4a58', { roughness: 0.08, metalness: 0.3 });
-  b.plane(6, 40, 26, 0.01, -2, water, { rx: -Math.PI / 2 });
-  const ice = M('#c8d8e0', { roughness: 0.3 });
-  for (let i = 0; i < 8; i++) b.plane(rnd(0.8, 2), rnd(0.6, 1.4), 26 + rnd(-2.5, 2.5), 0.02, rnd(-15, 10), ice, { rx: -Math.PI / 2 });
-  b.solid(23, 29, -16, -2.6); b.solid(23, 29, 2.6, 10);
-  const bridge = M('#ffffff', { map: T.brick('#7a746a', [4, 1]) });
-  b.box(7, 0.4, 5, 26, 0.15, 0, bridge, { cast: false });
-  b.box(7, 0.7, 0.3, 26, 0.55, -2.45, bridge, { solid: true }); b.box(7, 0.7, 0.3, 26, 0.55, 2.45, bridge, { solid: true });
-  doors.mill = stoneHouse(b, 34, -6, 8, 4.6, 1, { lit: night, sign: 'FORGES FERRAND', signW: 2.8, stone: '#5a544a', door: '#2a2018' });
-  // su çarkı
-  const wheel = new THREE.Group(); wheel.position.set(29.6, 1.8, -9); wheel.rotation.y = Math.PI / 2;
+  b.box(1.6, 0.5, 7, 21.6, 0.25, 9.4, stoneWall([2, 1]), { solid: true }); b.plane(1.2, 6.8, 21.6, 0.52, 9.4, water, { rx: -Math.PI / 2 });
+  const wheel = new THREE.Group(); wheel.position.set(21.6, 1.8, 8.6); wheel.rotation.y = Math.PI / 2;
   const ww = M('#ffffff', { map: T.wood('#3a2a1c') });
-  b.cyl(1.7, 1.7, 0.3, 0, 0, 0, ww, { parent: wheel, rx: Math.PI / 2 });
-  for (let i = 0; i < 12; i++) { const pd = b.box(0.5, 0.08, 0.6, 0, 0, 0, ww, { parent: new THREE.Group() }); pd.position.x = 1.8; pd.parent.rotation.z = i / 12 * Math.PI * 2; wheel.add(pd.parent); }
+  b.cyl(1.4, 1.4, 0.3, 0, 0, 0, ww, { parent: wheel, rx: Math.PI / 2 });
+  for (let i = 0; i < 12; i++) { const pd = b.box(0.45, 0.08, 0.55, 0, 0, 0, ww, { parent: new THREE.Group() }); pd.position.x = 1.5; pd.parent.rotation.z = i / 12 * Math.PI * 2; wheel.add(pd.parent); }
   b.add(wheel); b.anim.push(dt => { wheel.rotation.x += dt * 0.4; });
   // ağaçlar
   [[-28, -12], [-25, 8], [-8, -14], [12, 9], [20, -13], [38, 6], [32, 9], [-30, 9], [14, -14], [40, -12]].forEach(([x, z]) => bareTree(b, x, z, rnd(0.9, 1.4)));
@@ -160,12 +158,12 @@ export function buildVillage(scene, o) {
   const lamp = (x, z) => { b.cyl(0.05, 0.06, 2.8, x, 1.4, z, M('#141414'), { solid: true }); b.box(0.26, 0.36, 0.26, x, 2.95, z, M('#ffe0a0', { emissive: night ? '#ffa040' : '#000', emissiveIntensity: night ? 1.6 : 0, transparent: true, opacity: 0.85 }), { cast: false }); if (night && (!o.mobile || x < 0)) b.lamp(x, 2.8, z, '#ffb060', 7, 10); };
   lamp(-12, 3.2); lamp(-2, -3.2); lamp(9, 3.2); lamp(-28, -3.2); lamp(20, -3.2);
   // posta arabası (eve dönüş)
-  const coach = new THREE.Group(); coach.position.set(14, 0, 2.4);
+  const coach = new THREE.Group(); coach.position.set(23.2, 0, -1.2);   // yolun sonunda, değirmen kapısının önünü kapatmaz
   const cw = M('#ffffff', { map: T.wood('#3a2418') });
   b.box(2.6, 1.5, 1.5, 0, 1.5, 0, M('#4a2a20'), { parent: coach }); b.box(2.8, 0.1, 1.7, 0, 2.3, 0, cw, { parent: coach });
   b.box(1.4, 0.4, 1.4, 0, 2.55, 0, M('#2a2420'), { parent: coach });
   [[-0.9, 0.8], [0.9, 0.8], [-0.9, -0.8], [0.9, -0.8]].forEach(([x, z]) => { const wh = b.cyl(0.55, 0.55, 0.06, x, 0.55, z, cw, { parent: coach }); wh.rotation.x = Math.PI / 2; });
-  b.add(coach); b.solid(12.6, 15.4, 1.6, 3.2);
+  b.add(coach); b.solid(21.8, 24.6, -2.0, -0.4);
   // odun yığınları, el arabası
   const logM = M('#4a3424');
   [[-16.5, 5.6], [10.5, -7.6]].forEach(([x, z]) => { for (let i = 0; i < 6; i++) b.cyl(0.12, 0.12, 1.4, x + (i % 3) * 0.26, 0.12 + Math.floor(i / 3) * 0.22, z, logM, { rz: Math.PI / 2 }); b.solid(x - 0.3, x + 0.9, z - 0.4, z + 0.4); });
@@ -178,7 +176,7 @@ export function buildVillage(scene, o) {
   L('lab', 'Marsh aygıtının odasına gir', doors.lab);
   L('cemetery', 'Mezarlığa gir', doors.cemetery);
   b.item({ id: 'acc', kind: 'acc', label: 'Yargıç Moreau\'ya raporu sun', pos: new THREE.Vector3(1.8, 1.6, -7.9), r: 0.35, reach: 2.6, sign: { x: 1.8, y: 1.65, z: -7.93, ry: 0, mount: 1, w: 1.5, h: 0.6, click: 1 } });   // pencere yerine duvarda levha
-  b.item({ id: 'home', kind: 'goHome', label: 'Posta arabasına bin, eve dön', pos: new THREE.Vector3(14, 1.4, 2.4), r: 1.2, reach: 3 });
+  b.item({ id: 'home', kind: 'goHome', label: 'Posta arabasına bin, eve dön', pos: new THREE.Vector3(23.2, 1.4, -1.2), r: 1.2, reach: 3 });
 
   scene.add(b.g);
   const at = d => d.side ? { x: d.doorX + 1.8, z: d.doorZ, yaw: -Math.PI / 2 } : { x: d.doorX, z: d.doorZ + d.dir * 1.6, yaw: d.dir > 0 ? Math.PI : 0 };
