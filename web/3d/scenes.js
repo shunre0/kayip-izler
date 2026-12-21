@@ -9,9 +9,9 @@ export function environment(b, scene, hour, opts) {
   const s = skyColors(hour);
   b.add(skyDome(hour));
   scene.fog = new THREE.Fog(s.fog, 18, 70);
-  const hemi = new THREE.HemisphereLight(s.top, '#2a1a14', s.amb * 0.9);
+  const hemi = new THREE.HemisphereLight(s.night ? '#4a5678' : s.top, '#2a1a14', s.night ? s.amb * 3.2 : s.amb * 0.9);   // gece: ay ışığı, simsiyah olmasın
   b.add(hemi);
-  const amb = new THREE.AmbientLight('#ffe8d0', s.night ? 0.12 : 0.45);
+  const amb = new THREE.AmbientLight('#ffe8d0', s.night ? 0.5 : 0.45);
   b.add(amb);
   if (s.sun > 0) {
     const sun = new THREE.DirectionalLight(hour < 12 ? '#ffe2b8' : hour >= 17 ? '#ffb070' : '#fff4e0', s.sun * 1.6);
@@ -26,7 +26,7 @@ export function environment(b, scene, hour, opts) {
     }
     b.add(sun); b.add(sun.target);
   } else {
-    const moon = new THREE.DirectionalLight('#8090c0', 0.35);
+    const moon = new THREE.DirectionalLight('#8090c0', 0.6);
     moon.position.set(opts.sunX, 14, opts.sunZ); moon.target.position.set(opts.cx, 0, opts.cz);
     b.add(moon); b.add(moon.target);
   }

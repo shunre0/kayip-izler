@@ -218,7 +218,13 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       const def = CASE3D[st.S.cs.id] || CASE3D.rojas;
       world = m === 'town' ? def.town(scene, opts) : def.scenes[m](scene, opts);
     }
-    lantern.intensity = (m !== 'home' && world.dark) ? 2.2 : 0;
+    lantern.intensity = (m !== 'home' && world.dark) ? 3.2 : 0;
+    lantern.distance = 9;
+    renderer.toneMappingExposure = (m !== 'home' && world.dark) ? 2.0 : 1.25;   // gece göz alışır: daha seçilebilir
+    if (m !== 'home' && world.dark) {   // gece: sokak lambaları etrafı gerçekten aydınlatsın, sis simsiyah olmasın
+      (world.lights && world.lights.lamps || []).forEach(l => { l.intensity *= 2.2; l.distance = l.distance ? l.distance * 1.6 : 0; });
+      if (scene.fog) { const c = scene.fog.color, hsl = {}; c.getHSL(hsl); if (hsl.l < 0.09) c.lerp(new THREE.Color('#26242e'), 0.55); }
+    }
   }
 
   function place(sp) { P.x = sp.x; P.z = sp.z; P.yaw = sp.yaw || 0; P.pitch = sp.pitch || 0; }
@@ -903,7 +909,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       renderPass.scene = scene;
       film.uniforms.time.value = (performance.now() % 10000) / 1000;
       // gece daha karanlık köşeler
-      film.uniforms.vig.value = world.dark ? 1.0 : 0.75;
+      film.uniforms.vig.value = world.dark ? 0.85 : 0.75;
       composer.render(dt);
     } else renderer.render(scene, camera);
   }

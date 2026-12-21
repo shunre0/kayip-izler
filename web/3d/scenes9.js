@@ -93,7 +93,7 @@ export function buildEnglewood(scene, o) {
   b.box(1.1, 2.3, 0.08, CX - 1.2, 1.15, ZF + 0.04, M('#ffffff', { map: T.wood('#1a1210') }));
   b.box(1.1, 2.3, 0.08, CX + 3.5, 1.15, ZF + 0.04, M('#ffffff', { map: T.wood('#141010') }));
   b.box(1.6, 0.35, 0.06, CX + 3.5, 2.6, ZF + 0.08, sign('HOTEL', 1.6, 0.35, '#1a1a1a', '#d8c8a0'));
-  for (let x = CX + 5.5; x <= CX + 9; x += 1.8) b.box(1.2, 1.6, 0.05, x, 1.5, ZF + 0.04, M('#0c0d10', { roughness: 0.1 }), { cast: false });
+  for (let x = CX + 5.5; x <= CX + 6; x += 1.8) b.box(1.2, 1.6, 0.05, x, 1.5, ZF + 0.04, M('#0c0d10', { roughness: 0.1 }), { cast: false });
   const hatch = b.box(1.6, 0.12, 1.2, CX + 7.5, 0.06, ZF + 1.0, M('#ffffff', { map: T.wood('#2a2018') }), { cast: false });
   doors.castle = CX - 1.2; doors.upstairs = CX + 3.5;
   b.lamp(CX - 5, 2.4, ZF + 1.2, '#ffb060', night ? 5 : 1, 7);
@@ -119,32 +119,48 @@ export function buildEnglewood(scene, o) {
   b.box(2.2, 0.1, 6, -18, 2.7, 4.6, wood('#2a2018'), { rz: 0 });
   for (let i = 0; i < 12; i++) b.box(2.2, 0.12, 0.4, -18, 0.22 + i * 0.44, 7.4 - i * 0.3, wood('#3a2a20'), { cast: false });
   b.solid(-19.2, -16.8, 3.6, 7.6);
-  b.box(2.4, 2.6, 1.6, -13, 1.3, 5.6, wood('#2a1a12'), { solid: true });
-  b.box(1.4, 0.8, 0.05, -13, 1.6, 4.79, M('#ffd890', { emissive: '#ffa040', emissiveIntensity: night ? 1 : 0.3 }), { cast: false });
-  b.box(2.6, 0.5, 0.06, -13, 2.95, 4.77, sign('TICKETS · TRAINS EAST & NORTH', 2.6, 0.5, '#1a1a1a', '#e8d8a0'));
-  b.box(2.0, 1.4, 0.05, -10.4, 1.8, 6.4, M('#ffffff', { map: T.picture('timetbl', 128, 96, (g, w, h) => { g.fillStyle = '#e8dcc0'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a1a1a'; g.font = 'bold 11px serif'; g.fillText('DEPARTURES', 30, 14); g.font = '10px serif'; ['Philadelphia  7.40', 'St. Louis       9.15', 'Toronto         11.05', 'Indianapolis  2.30', 'Detroit          4.50'].forEach((s, i) => g.fillText(s, 10, 32 + i * 13)); }) }));
-  b.cyl(0.05, 0.05, 2.4, -10.4, 1.2, 6.45, M('#2a2a2a'));
+  // istasyon binası: çite dayalı, sütunların arasında; önü tamamen açık
+  const DX = -8, DZ = 7.0, DF = 6.2;   // merkez x, merkez z, ön yüz z
+  b.box(7.6, 3.2, 1.6, DX, 1.6, DZ, wood('#6a5038'), { solid: true });
+  b.box(8.2, 0.18, 2.4, DX, 3.3, DZ - 0.4, wood('#1e1610'));   // saçak
+  b.box(4.2, 0.5, 0.06, DX - 1.6, 2.75, DF - 0.04, sign('DEPARTURES · TRAINS EAST & NORTH', 4.2, 0.5, '#1a1a1a', '#e8d8a0'), { ry: Math.PI });
+  b.box(4.4, 1.6, 0.04, DX - 1.6, 1.65, DF - 0.02, M('#1a1410'));   // seferlerin arka panosu
+  b.box(1.0, 0.75, 0.05, DX + 3.0, 1.5, DF - 0.03, M('#ffd890', { emissive: '#ffa040', emissiveIntensity: night ? 1 : 0.3 }), { cast: false });   // bilet gişesi camı
+  b.box(1.3, 0.34, 0.05, DX + 3.0, 2.25, DF - 0.04, sign('TICKETS', 1.3, 0.34, '#1a1a1a', '#e8d8a0'), { ry: Math.PI });
+  b.box(1.2, 0.06, 0.3, DX + 3.0, 1.1, DF - 0.15, wood('#2a1a12'));
+  b.lamp(DX, 3.0, DF - 1.0, '#ffc070', night ? 4 : 0.6, 7);
   gasLamp(b, -26, -5.4, night, true); gasLamp(b, -10, -5.4, night, !o.mobile); gasLamp(b, 2, 5.6, night, true); gasLamp(b, 22, -5.4, night, true); gasLamp(b, 32, 5.6, night, !o.mobile);
   // uçlar
   b.solid(-34.5, -34, -8, 8); b.solid(34, 34.5, -8, 8);
   b.box(0.3, 2, 16, -34.2, 1, 0, wood('#2a2018')); b.box(0.3, 2, 16, 34.2, 1, 0, wood('#2a2018'));
   snowfall(b, { x0: -34, x1: 34, z0: -8, z1: 8 }, o.mobile ? 400 : 1100);
   const L = (id, label, pos, r = 0.7, reach = 2.6) => b.item({ id, kind: 'place', label, pos: new THREE.Vector3(pos[0], 1.2, pos[1]), r, reach });
-  L('castle', 'Eczaneye gir (Webb\'in binası)', [doors.castle, ZF + 0.3]);
-  L('upstairs', '"Hotel" kapısından üst kata çık', [doors.upstairs, ZF + 0.3]);
-  b.item({ id: 'basement', kind: 'place', label: 'Bodrum kapağını kaldır', mesh: hatch, reach: 2.4 });
-  L('callowhill', 'Trene bin: Philadelphia, Callowhill Sokağı', [-13.6, 4.5], 0.5);
-  L('insurance', 'Trene bin: Philadelphia, sigorta şirketi', [-12.4, 4.5], 0.5);
-  L('police', 'Trene bin: Philadelphia, Moyamensing cezaevi', [-11.6, 5.2], 0.5);
-  L('lab', 'Trene bin: Philadelphia morgu', [-14.4, 5.2], 0.5);
-  L('carrie', 'Trene bin: St. Louis (Carrie Fessel)', [-14.6, 6.3], 0.5);
-  L('toronto', 'Trene bin: Toronto, St. Vincent Sokağı', [-11.4, 6.3], 0.5);
-  b.item({ id: 'acc', kind: 'acc', label: 'Dedektif Gayle\'e telgraf çek: raporu sun', pos: new THREE.Vector3(-13, 1.4, 4.7), r: 0.3 });
-  b.item({ id: 'home', kind: 'goHome', label: 'Kiralık arabaya bin, eve dön', pos: new THREE.Vector3(30, 1.2, 4), r: 0.6, reach: 2.6 });
-  b.box(1.4, 0.35, 0.05, 30, 2.1, 5.0, sign('CAB STAND', 1.4, 0.35, '#1a1a1a', '#e8e0c8')); b.cyl(0.05, 0.05, 2.0, 30, 1.0, 5.0, M('#2a2a2a'));
+  L('castle', 'Eczaneye gir (Webb\'in binası)', [doors.castle, ZF + 0.3]).sign = { x: doors.castle, y: 2.72, z: ZF + 0.08, ry: 0, mount: 1, w: 1.4, h: 0.44, click: 1 };   // eczane kapısının üstünde
+  L('upstairs', '"Hotel" kapısından üst kata çık', [doors.upstairs, ZF + 0.3]).sign = { x: doors.upstairs, y: 3.12, z: ZF + 0.08, ry: 0, mount: 1, w: 1.6, h: 0.44, click: 1 };   // HOTEL yazısının üstünde
+  b.item({ id: 'basement', kind: 'place', label: 'Bodrum kapağını kaldır', mesh: hatch, reach: 2.4, sign: { x: CX + 7.5, y: 1.25, z: ZF + 0.08, ry: 0, mount: 1, w: 1.5, h: 0.55, click: 1 } });   // kapağın hemen arkasında, duvarda alçak
+  // altı sefer: panoda 3x2 levha, her biri kendi treni; tıklanınca gidilir
+  [['callowhill', 'Trene bin: Philadelphia, Callowhill Sokağı'], ['insurance', 'Trene bin: Philadelphia, sigorta şirketi'], ['police', 'Trene bin: Philadelphia, Moyamensing cezaevi'], ['lab', 'Trene bin: Philadelphia morgu'], ['carrie', 'Trene bin: St. Louis (Carrie Fessel)'], ['toronto', 'Trene bin: Toronto, St. Vincent Sokağı']].forEach(([id, label], i) => {
+    const x = DX - 3.0 + (i % 3) * 1.4, y = i < 3 ? 2.05 : 1.3;
+    L(id, label, [x, DF - 0.1], 0.35).sign = { x, y, z: DF - 0.05, ry: Math.PI, mount: 1, w: 1.3, h: 0.58, click: 1 };
+  });
+  b.item({ id: 'acc', kind: 'acc', label: 'Dedektif Gayle\'e telgraf çek: raporu sun', pos: new THREE.Vector3(DX + 1.55, 1.55, DF - 0.1), r: 0.35, reach: 2.6, sign: { x: DX + 1.55, y: 1.55, z: DF - 0.05, ry: Math.PI, mount: 1, w: 1.1, h: 0.6, click: 1 } });   // gişenin yanında telgraf levhası
+  // bekleyen siyah kiralık araba (atlı), tıklanınca eve dönülür
+  const cab = new THREE.Group(); cab.position.set(30.6, 0, 5.4);
+  const black = M('#121212', { roughness: 0.35, metalness: 0.2 });
+  b.box(1.5, 1.5, 1.3, 0, 1.4, 0, black, { parent: cab }); b.box(1.6, 0.1, 1.4, 0, 2.2, 0, black, { parent: cab });
+  [0.66, -0.66].forEach(z => b.box(0.6, 0.5, 0.02, 0, 1.6, z * 1.01, M('#2a3038', { roughness: 0.1 }), { parent: cab, cast: false }));
+  b.box(0.08, 0.6, 0.08, 0.8, 1.9, 0.5, M('#ffd890', { emissive: '#ffb050', emissiveIntensity: night ? 1.2 : 0.2 }), { parent: cab, cast: false });
+  [0.72, -0.72].forEach(z => { const w = b.cyl(0.75, 0.75, 0.06, 0, 0.75, z, M('#1a1410'), { parent: cab }); w.rotation.x = Math.PI / 2; });
+  b.box(0.06, 0.06, 1.0, 1.4, 1.0, 0, black, { parent: cab });
+  b.box(1.4, 0.6, 0.5, 2.5, 1.25, 0, M('#1a1410', { roughness: 0.8 }), { parent: cab });
+  b.box(0.35, 0.5, 0.3, 3.3, 1.6, 0, M('#1a1410', { roughness: 0.8 }), { parent: cab });
+  [[2.1, 0.15], [2.1, -0.15], [2.9, 0.15], [2.9, -0.15]].forEach(([x, z]) => b.box(0.12, 0.95, 0.12, x, 0.48, z, M('#1a1410'), { parent: cab }));
+  b.add(cab); b.solid(29.8, 33.8, 4.6, 6.2);
+  b.item({ id: 'home', kind: 'goHome', label: 'Kiralık arabaya bin, eve dön', pos: new THREE.Vector3(30.6, 1.3, 5.4), mesh: cab, reach: 3 });
+  b.box(1.4, 0.35, 0.05, 28.9, 2.1, 5.0, sign('CAB STAND', 1.4, 0.35, '#1a1a1a', '#e8e0c8')); b.cyl(0.05, 0.05, 2.0, 28.9, 1.0, 4.97, M('#2a2a2a'), { solid: true });
   scene.add(b.g);
   const at = x => ({ x, z: ZF + 2.4, yaw: Math.PI });
-  const st = { x: -13, z: 2.6, yaw: Math.PI };
+  const st = { x: DX, z: 3.6, yaw: Math.PI };
   const spawnAt = { castle: at(doors.castle), upstairs: at(doors.upstairs), basement: { x: CX + 7.5, z: ZF + 2.8, yaw: Math.PI }, callowhill: st, insurance: st, police: st, lab: st, carrie: st, toronto: st };
   return Object.assign(b, { api: {}, dark: night, spawn: { x: -6, z: 2.5, yaw: -Math.PI / 2 }, spawnAt, exit: () => false });
 }
