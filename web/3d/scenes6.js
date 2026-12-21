@@ -138,7 +138,7 @@ export function buildLancaster(scene, o) {
   const clk = T.picture('clock35', 128, 128, (g, w, h) => { g.fillStyle = '#efe6d0'; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.strokeStyle = '#1a1a1a'; g.lineWidth = 4; g.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillRect(64 + Math.sin(a) * 50 - 2, 64 - Math.cos(a) * 50 - 2, 4, 4); } g.lineWidth = 5; g.beginPath(); g.moveTo(64, 64); g.lineTo(64, 24); g.moveTo(64, 64); g.lineTo(92, 74); g.stroke(); });
   const face = b.plane(2.2, 2.2, 16.95, 14.4, 0, M('#ffffff', { map: clk, emissive: night ? '#ffd890' : '#000', emissiveIntensity: night ? 0.6 : 0 }), { ry: -Math.PI / 2 });
   b.box(1.4, 2.8, 0.08, 15.25, 1.4 + 1.2, 0, M('#ffffff', { map: T.wood('#2a1a10') }), { ry: Math.PI / 2 });
-  b.box(0.06, 0.5, 3, 15.25, 4.2, 0, sign('TOWN HALL', 3, 0.5, '#c8bca4', '#2a2a2a'), { ry: -Math.PI / 2 });
+  b.box(4.2, 0.7, 0.06, 13.47, 9.4, 0, sign('TOWN HALL', 4.2, 0.7, '#c8bca4', '#2a2a2a'), { ry: -Math.PI / 2 });   // sütunların üstündeki alınlıkta
   doors.townhall = { doorX: 14.0, doorZ: 0, dir: 0 };
 
   // BATI: yol kasabadan çıkıyor. Araba (Moffat), otobüs durağı (Grange), istasyon tabelası (Edinburgh), kanal yolu
@@ -179,7 +179,7 @@ export function buildLancaster(scene, o) {
   b.solid(-22, -21.5, -10, 10); b.solid(22.5, 23, -14, 14);
   b.box(0.5, 6, 20, -24, 3, 0, sand('#6a6050', [6, 2]));
   const lamp = (x, z, light) => { b.cyl(0.06, 0.1, 4.2, x, 2.1, z, iron, { solid: true }); b.box(0.04, 0.04, 0.7, x, 4.15, z, iron); b.cyl(0.1, 0.25, 0.25, x, 4.0, z + 0.3, iron); b.sphere(0.12, x, 3.85, z + 0.3, M('#fff0d0', { emissive: night ? '#ffd090' : '#000', emissiveIntensity: night ? 2 : 0 }), { cast: false }); if (night && light) b.lamp(x, 3.7, z + 0.3, '#ffd29a', 9, 12); };
-  [[-10, -6.4], [4, -6.4], [-3, 6.4], [10, 6.4], [-21.1, 0.7], [12, -1]].forEach(([x, z], i) => lamp(x, z, !o.mobile || i % 2 === 0));
+  [[-10, -6.4], [4, -6.4], [-3, 6.4], [10, 6.4], [-21.1, 0.7], [12.4, -5.6]].forEach(([x, z], i) => lamp(x, z, !o.mobile || i % 2 === 0));
   // ince yağmur, yere yakın sis
   const rn = rain([{ x0: -22, x1: 22, z0: -10, z1: 10 }], o.mobile ? 300 : 800);
   b.add(rn.obj); b.anim.push(rn.update);
@@ -191,7 +191,7 @@ export function buildLancaster(scene, o) {
   L('house', 'Dalton Meydanı 2\'ye gir (Dr. Rook)', [doors.house.doorX, -8.4]);
   L('police', 'Karakola gir', [doors.police.doorX, 8.4]);
   L('hale', 'Dar geçitten Chapel Street\'e git (Mrs. Hale)', [5.0, 8.6]);
-  L('townhall', 'Belediye binasına gir', [14.9, 0], 0.9, 3.2);
+  L('townhall', 'Belediye binasına gir', [14.9, 0], 0.9, 3.2).sign = { x: 12.7, y: 1.3, z: 1.7, ry: -Math.PI / 2, post: 1 };   // basamakların önünde, sütunlara sıkışmasın
   const S = (id, label, pos, sg, r = 0.7, reach = 2.6) => Object.assign(L(id, label, pos, r, reach), { sign: sg });
   S('ravine', 'Arabaya bin: İskoçya, Moffat (dere)', [-20.2, -4], { x: -18.6, y: 1.25, z: -4, ry: Math.PI / 2, post: 1, title: 'Araba: Moffat deresi' }, 1.3, 3);
   S('grange', 'Otobüsle Grange\'a git (Mrs. Holt)', [-16.6, 5.0], { x: -16.34, y: 1.75, z: 5.0, ry: Math.PI / 2, mount: 1, w: 1.2, h: 0.5, title: 'Otobüs: Grange' }, 0.7, 2.6);
