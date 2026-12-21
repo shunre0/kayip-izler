@@ -108,7 +108,7 @@ export function buildTown(scene, o) {
   const hw = M('#ffffff', { map: T.wood('#5a4030') });
   b.box(3, 0.1, 0.1, -6, 1.0, -4.5, hw); b.box(0.12, 1.0, 0.12, -7.4, 0.5, -4.5, hw); b.box(0.12, 1.0, 0.12, -4.6, 0.5, -4.5, hw);
   b.solid(-7.5, -4.5, -4.7, -4.3);
-  const horse = new THREE.Group(); horse.position.set(-6, 0, -3.6); horse.rotation.y = 0.15;
+  const horse = new THREE.Group(); horse.position.set(-30.4, 0, 1.5); horse.rotation.y = Math.PI;   // eve dönüş arabasına koşulu
   const hm = M('#4a3020', { roughness: 0.75 });
   b.box(1.6, 0.65, 0.55, 0, 1.3, 0, hm, { parent: horse });
   [[-0.6, 0.18], [-0.6, -0.18], [0.6, 0.18], [0.6, -0.18]].forEach(([x, z]) => b.box(0.13, 1.0, 0.13, x, 0.5, z, hm, { parent: horse }));
@@ -116,7 +116,11 @@ export function buildTown(scene, o) {
   b.box(0.6, 0.26, 0.26, -1.3, 2.05, 0, hm, { parent: horse });
   b.box(0.06, 0.7, 0.1, 0.85, 1.1, 0, M('#1a1008'), { parent: horse }).rotation.z = -0.3;
   b.box(0.7, 0.1, 0.6, 0.1, 1.68, 0, M('#2a1a10'), { parent: horse });
-  b.add(horse); b.solid(-6.9, -5.1, -3.9, -3.3);
+  // koşum: boyun tasması, sırt kayışı
+  const strap = M('#1a1008', { roughness: 0.6 });
+  b.box(0.12, 0.7, 0.62, -0.72, 1.55, 0, strap, { parent: horse }).rotation.z = 0.5;
+  b.box(0.12, 0.75, 0.6, 0.05, 1.3, 0, strap, { parent: horse });
+  b.add(horse);
   let hT = 0; b.anim.push(dt => { hT += dt; hn.rotation.z = 0.5 + Math.sin(hT * 0.7) * 0.06; });
   // çamaşır ipi
   b.box(0.08, 2.2, 0.08, -26, 1.1, 5.5, pole); b.box(0.08, 2.2, 0.08, -21, 1.1, 5.5, pole);
@@ -174,8 +178,9 @@ export function buildTown(scene, o) {
   const cw = M('#ffffff', { map: T.wood('#6a4a2a') });
   b.box(2.2, 0.15, 1.3, 0, 0.75, 0, cw, { parent: cart }); b.box(2.2, 0.5, 0.08, 0, 1.05, 0.62, cw, { parent: cart }); b.box(2.2, 0.5, 0.08, 0, 1.05, -0.62, cw, { parent: cart });
   [[-0.7, 0.72], [0.7, 0.72], [-0.7, -0.72], [0.7, -0.72]].forEach(([x, z]) => { const wh = b.cyl(0.42, 0.42, 0.08, x, 0.42, z, M('#3a2a1a'), { parent: cart }); wh.rotation.x = Math.PI / 2; });
-  b.box(1.8, 0.06, 0.06, 1.9, 0.7, 0.3, cw, { parent: cart }); b.box(1.8, 0.06, 0.06, 1.9, 0.7, -0.3, cw, { parent: cart });
-  b.add(cart); b.solid(-34.2, -31, 0.6, 2.4);
+  // arabanın okları atın iki yanından koşum kayışına uzanır
+  b.box(2.3, 0.07, 0.07, 2.2, 1.05, 0.38, cw, { parent: cart }); b.box(2.3, 0.07, 0.07, 2.2, 1.05, -0.38, cw, { parent: cart });
+  b.add(cart); b.solid(-34.2, -29.4, 0.6, 2.4);
   b.box(1.4, 0.4, 0.05, -30, 1.6, -2.6, sign('EV ←', 1.4, 0.4, '#3a2a1a', '#f0e0c0'));
   b.cyl(0.05, 0.05, 1.8, -30, 0.9, -2.62, M('#4a3424'));
   // lambalar
