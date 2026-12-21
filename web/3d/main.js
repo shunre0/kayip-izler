@@ -220,7 +220,18 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     }
     lantern.intensity = (m !== 'home' && world.dark) ? 3.2 : 0;
     lantern.distance = 9;
-    renderer.toneMappingExposure = (m !== 'home' && world.dark) ? 2.0 : 1.25;   // gece göz alışır: daha seçilebilir
+    renderer.toneMappingExposure = (m !== 'home' && world.dark) ? 2.0 : 1.25;
+    // bir NPC'nin yüzünün dibindeki noktasal ışık yüzü bembeyaz yakar: yakınlığa göre kıs
+    if (world.npcs) {
+      scene.updateMatrixWorld(true);
+      const heads = Object.values(world.npcs).map(n => n && n.userData && n.userData.head).filter(Boolean).map(h => h.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.15, 0)));
+      if (heads.length) scene.traverse(l => {
+        if (!l.isPointLight || l === lantern) return;
+        const lp = l.getWorldPosition(new THREE.Vector3());
+        const d = Math.min(...heads.map(h => h.distanceTo(lp)));
+        if (d < 1.5) l.intensity *= Math.max(0.2, (d / 1.5) * (d / 1.5));
+      });
+    }   // gece göz alışır: daha seçilebilir
     if (m !== 'home' && world.dark) {   // gece: sokak lambaları etrafı gerçekten aydınlatsın, sis simsiyah olmasın
       (world.lights && world.lights.lamps || []).forEach(l => { l.intensity *= 2.2; l.distance = l.distance ? l.distance * 1.6 : 0; });
       if (scene.fog) { const c = scene.fog.color, hsl = {}; c.getHSL(hsl); if (hsl.l < 0.09) c.lerp(new THREE.Color('#26242e'), 0.55); }

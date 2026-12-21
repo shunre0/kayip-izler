@@ -186,20 +186,18 @@ export function buildTown(scene, o) {
   b.solid(-15.7, -14.3, -12, -6.1);
   doors.well = { doorX: -15, doorZ: -5.6 };
   // Karakol
-  const st = adobeHouse(b, 0, -11, 13, 7, 3.4, { color: '#e2dccc', roof: '#5a3a2a', door: '#22303a', lit: night, windows: [-4.5, -2.5, 4.5] });
+  const st = adobeHouse(b, 0, -11, 13, 7, 3.4, { color: '#e2dccc', roof: '#5a3a2a', door: '#22303a', lit: night, windows: [-4.5, 4.5] });   // -2.5'teki pencere kalktı: yerinde rapor levhası
   doors.station = st;
-  b.box(2.4, 0.5, 0.06, 0, 2.75, -7.45, sign('POLICÍA', 2.4, 0.5, '#1e2a3a', '#e8d8b0'));
+  b.box(2.4, 0.5, 0.06, 0, 2.86, -7.45, sign('POLICÍA', 2.4, 0.5, '#1e2a3a', '#e8d8b0'));
   // bayrak direği
   b.cyl(0.04, 0.05, 5, 5.8, 2.5, -6.6, M('#ddd'));
   const flag = b.box(1.0, 0.6, 0.02, 6.32, 4.6, -6.6, M('#75aadb', { side: THREE.DoubleSide }));
   let ft = 0; b.anim.push(dt => { ft += dt; flag.rotation.y = Math.sin(ft * 2.2) * 0.25; });
   // parmak izi odası (karakolun yan girişi)
   b.box(1.0, 2.05, 0.08, 3.2, 1.03, -7.46, M('#ffffff', { map: T.wood('#3a2a22') }));
-  b.box(1.3, 0.35, 0.05, 3.2, 2.35, -7.44, sign('LABORATORIO', 1.3, 0.35, '#2a2a2a', '#d8e8e0'));
+  b.box(1.3, 0.35, 0.05, 3.2, 2.78, -7.44, sign('LABORATORIO', 1.3, 0.35, '#2a2a2a', '#d8e8e0'));
   doors.lab = { doorX: 3.2, doorZ: -7.1 };
   // rapor için zil
-  b.box(0.3, 0.4, 0.08, -1.3, 1.5, -7.44, M('#8a6a3a'));
-  b.sphere(0.07, -1.3, 1.55, -7.36, M('#c9a060', { metalness: 0.8, roughness: 0.3 }));
   // meydan kemeri
   const arch = M('#ffffff', { map: T.plaster('#c8b89a') });
   b.box(0.6, 3.4, 0.6, 18.5, 1.7, -4, arch, { solid: true }); b.box(0.6, 3.4, 0.6, 18.5, 1.7, 4, arch, { solid: true });
@@ -239,10 +237,10 @@ export function buildTown(scene, o) {
   const L = (id, label, pos, extra) => b.item(Object.assign({ id, kind: 'place', label, pos: new THREE.Vector3(...pos), r: 0.7, reach: 2.6 }, extra));
   L('house', 'Rosa\'nın evine gir', [rosa.doorX, 1.1, -5.9]);
   L('well', 'Arka bahçeye geç (kuyu)', [-15, 0.8, -6.1]);
-  L('station', 'Karakola gir', [st.doorX, 1.1, -7.4]);
-  L('lab', 'Parmak izi odasına gir', [3.2, 1.1, -7.4]);
+  L('station', 'Karakola gir', [st.doorX, 1.1, -7.4], { sign: { x: st.doorX, y: 2.33, z: -7.45, ry: 0, mount: 1, w: 1.15, h: 0.3, click: 1 } });   // POLICÍA'nın hemen altında, küçük
+  L('lab', 'Parmak izi odasına gir', [3.2, 1.1, -7.4], { sign: { x: 3.2, y: 2.33, z: -7.45, ry: 0, mount: 1, w: 1.2, h: 0.32, click: 1 } });   // LABORATORIO'nun altında
   L('square', 'Meydana git', [18.5, 1.6, 0], { r: 1.6, reach: 3, walk: { x0: 18.1, x1: 30, z0: -3.6, z1: 3.6 }, sign: { x: 18.5, y: 2.55, z: 0, ry: -Math.PI / 2, hang: 3.3 } });   // kemerin altından yürüyünce geçilir   // tabela kemerden sarkar
-  b.item({ id: 'acc', kind: 'acc', label: 'Komisere raporu sun', pos: new THREE.Vector3(-1.3, 1.5, -7.35), r: 0.3 });
+  b.item({ id: 'acc', kind: 'acc', label: 'Komisere raporu sun', pos: new THREE.Vector3(-2.5, 1.5, -7.35), r: 0.35, reach: 2.6, sign: { x: -2.5, y: 1.5, z: -7.45, ry: 0, mount: 1, w: 1.4, h: 0.6, click: 1 } });   // pencerenin yerinde, tıklanır
   b.item({ id: 'home', kind: 'goHome', label: 'Eve dön', pos: new THREE.Vector3(-33, 1, 1.5), r: 1.2, reach: 3 });
 
   scene.add(b.g);

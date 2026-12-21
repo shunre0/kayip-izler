@@ -162,7 +162,7 @@ export function buildEnglewood(scene, o) {
   const at = x => ({ x, z: ZF + 2.4, yaw: Math.PI });
   const st = { x: DX, z: 3.6, yaw: Math.PI };
   const spawnAt = { castle: at(doors.castle), upstairs: at(doors.upstairs), basement: { x: CX + 7.5, z: ZF + 2.8, yaw: Math.PI }, callowhill: st, insurance: st, police: st, lab: st, carrie: st, toronto: st };
-  return Object.assign(b, { api: {}, dark: night, spawn: { x: -6, z: 2.5, yaw: -Math.PI / 2 }, spawnAt, exit: () => false });
+  return Object.assign(b, { api: {}, dark: night, spawn: { x: -6, z: 1.4, yaw: -Math.PI / 2 }, spawnAt, exit: () => false });   // sütunun önünde değil
 }
 
 /* ---------------- iç mekanlar ---------------- */

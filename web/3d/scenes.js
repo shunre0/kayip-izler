@@ -31,7 +31,7 @@ export function environment(b, scene, hour, opts) {
     b.add(moon); b.add(moon.target);
   }
   // gündüz iç mekana pencerelerden yansıyan ışık
-  if (!s.night && opts.fill) opts.fill.forEach(([x, y, z]) => { const l = new THREE.PointLight(hour >= 17 ? '#ffc8a0' : '#e8eeff', s.sun * 4, 9, 1.2); l.position.set(x, y, z); b.add(l); });
+  if (!s.night && opts.fill) opts.fill.forEach(([x, y, z]) => { const l = new THREE.PointLight(hour >= 17 ? '#ffc8a0' : '#e8eeff', s.sun * 4, 9, 1.2); l.position.set(x, Math.max(y, 2.45), z); b.add(l); });   // tavana yakın: yüzlerin dibinde parlamasın
   return s;
 }
 

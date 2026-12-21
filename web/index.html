@@ -121,6 +121,11 @@ body.mobil.ingame .fab{display:flex}
 .chars{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .chars .face{aspect-ratio:1/1}
 .real{border-left:3px solid var(--acc);padding-left:12px}
+.recap h3{font-size:22px;margin:18px 0 6px}
+.recap .rc{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-left:3px solid var(--acc);border-radius:10px;padding:14px 20px;margin:14px 0}
+.recap .rc h4{font-size:19px;margin:0 0 8px;color:#f0e2c8}.recap .rc h4 span{font-size:14px;font-weight:400;opacity:.65;margin-left:8px}
+.recap .rc p{font-size:16px;line-height:1.7;max-width:74ch;margin:0 0 10px;color:#e6dccd}
+.recap .rc p.who{font-size:14.5px;color:#d8c79a;margin:6px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-height:520px){.topbar{padding:4px 10px;gap:6px}.topbar button{padding:5px 10px;min-height:0;font-size:14px}.topbar .t{font-size:14px}.peer{font-size:11px;padding:1px 7px}}
 body.chaton .topbar{padding-right:118px}
@@ -243,7 +248,7 @@ function detFx(t){const {two,D}=detWho();return t.replace(/\{D\}/g,D).replace(/(
 function caseReport(id){const x=SEASON1.find(r=>r.id===id);if(!x)return '';const {two}=detWho();return `<div class="real"><h3>${two?'Dedektiflerin':'Dedektifin'} raporu</h3><p>${esc(detFx(x.t))}</p></div>`}
 /* Sezon sonu: gerçek olaylar, tarihler, gerçekte çözen dedektifler */
 function seasonRecap(){
-  return `<div class="real"><h3>1. Sezon: Gerçekte ne oldu?</h3><p class="mut small">Bu sezondaki sekiz vaka da gerçekte yaşandı. Oyunda adlar değiştirildi, bazı ayrıntılar eklendi; kanatlı yılan, mühürlü kartlar ve defter kurgudur.</p>${SEASON1.map(x=>{const d=window.CASEDATA&&CASEDATA[x.id];const body=d&&d.REAL?d.REAL.replace(/<div class="real">|<\/div>/g,'').replace(/<h3>[^<]*<\/h3>/,'').replace(/<p class="mut small">[^<]*<\/p>/,''):'';const t=ALLC.find(c=>c.id===x.id);return `<h4 style="margin:14px 0 4px">${esc(t?t.t:x.id)} · ${esc(x.w)}</h4>${body}<p class="small"><b>Gerçekte çözenler:</b> ${esc(REALDET[x.id]||'')}</p>`}).join('')}<p class="mut small">Kanatlı Yılan hâlâ uçuyor. 2. Sezon yakında.</p></div>`;
+  return `<div class="recap"><h3>1. Sezon: Gerçekte ne oldu?</h3><p class="mut small">Bu sezondaki sekiz vaka da gerçekte yaşandı. Oyunda adlar değiştirildi, bazı ayrıntılar eklendi; kanatlı yılan, mühürlü kartlar ve defter kurgudur.</p>${SEASON1.map(x=>{const d=window.CASEDATA&&CASEDATA[x.id];const body=d&&d.REAL?d.REAL.replace(/<div class="real">|<\/div>/g,'').replace(/<h3>[^<]*<\/h3>/,'').replace(/<p class="mut small">[^<]*<\/p>/,''):'';const t=ALLC.find(c=>c.id===x.id);return `<div class="rc"><h4>${esc(t?t.t:x.id)} <span>${esc(x.w)}</span></h4>${body}<p class="who"><b>Gerçekte çözenler:</b> ${esc(REALDET[x.id]||'')}</p></div>`}).join('')}<p class="mut small">Kanatlı Yılan hâlâ uçuyor. 2. Sezon yakında.</p></div>`;
 }
 
 

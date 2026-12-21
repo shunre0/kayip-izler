@@ -406,7 +406,7 @@ export function buildSurgery(scene, o) {
    ====================================================================== */
 export function buildInsurance(scene, o) {
   const b = new Builder();
-  const dark = inside(b, scene, o, [[4, 2, 3]]);
+  const dark = inside(b, scene, o, [[4.5, 3, 4.8]]);
   const H = 3.4;
   room(b, { x0: 0, x1: 9, z0: 0, z1: 6.5, h: H, door: 6, wall: M('#ffffff', { map: T.wood('#3a2c20', [3, 1]) }), holesW: [{ a: 2, b: 4, y0: 1, y1: 2.6 }] });
   seaWindow(b, 'z', 0, 2, 4, 1, 2.6);
@@ -487,7 +487,7 @@ export function buildArchive(scene, o) {
    ====================================================================== */
 export function buildPolice(scene, o) {
   const b = new Builder();
-  const dark = inside(b, scene, o, [[4, 2, 3]]);
+  const dark = inside(b, scene, o, [[2.5, 3, 4.5]]);
   const H = 3.2;
   room(b, { x0: 0, x1: 12, z0: 0, z1: 7, h: H, door: 3, wall: M('#ffffff', { map: T.plaster('#5a6058', [3, 1]) }) });
   const dw = M('#ffffff', { map: T.wood('#2a1a10') });
@@ -513,7 +513,8 @@ export function buildPolice(scene, o) {
   const enamel = M('#f2efe8', { roughness: 0.25 });
   [[5.6, 1.0], [7.0, 1.0]].forEach(([x, z], i) => { b.box(1.4, 0.5, 0.66, x, 0.4, z + i * 0.05, enamel, { solid: true }); b.box(0.04, 0.04, 0.6, x - 0.72, 0.7, z, M('#8a7a5a', { metalness: 0.6 })); });
   b.box(1.4, 0.5, 0.66, 6.3, 0.4, 2.1, enamel, { solid: true });
-  b.box(0.04, 2.4, 3, 4.6, 1.2, 1.6, M('#d8d0c0', { transparent: true, opacity: 0.6, roughness: 1, side: THREE.DoubleSide }), { cast: false });
+  b.box(0.04, 2.4, 3, 4.6, 1.25, 1.6, M('#ffffff', { map: T.fabric('#9a9282'), roughness: 1, side: THREE.DoubleSide }), { cast: false });   // perde: kumaş, ışıkta parlamasın
+  b.cyl(0.02, 0.02, 3.1, 4.6, 2.48, 1.6, M('#5a5040', { metalness: 0.5 }), { rx: Math.PI / 2 });
   const npcs = {};
   npcs.neale = person(b, 2.6, 0.75, 0, o.P.neale, { sit: true }); b.solid(2.3, 2.9, 0.45, 1.05);
   npcs.burnley = person(b, 5.6, 6.35, Math.PI, o.P.burnley, { sit: true });
