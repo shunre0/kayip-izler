@@ -61,6 +61,14 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   body.w3d.mobil #w3dJoy, body.w3d.mobil #w3dAct{display:block}
   body.w3d.mobil #w3dMsg{bottom:auto;top:10px;max-height:38%}
   body.w3d.mobil #w3dHelp{display:none}
+  #w3dClues{position:absolute;left:12px;top:12px;display:none;background:rgba(10,4,6,.78);border:1px solid #6b5426;border-radius:10px;padding:6px 12px;color:#f2e8dc;font:600 14px Inter,system-ui,sans-serif;pointer-events:none}
+  #w3dClues b{color:#e8c27a;font-family:"Special Elite",monospace;font-weight:400;font-size:16px;margin-left:6px}
+  #w3dClues.all b{color:#8fe3a0}
+  body.w3dclues #w3dHelp{top:52px}
+  #w3dSprint{position:absolute;left:158px;bottom:62px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);color:#f2e8dc;font:700 12px Inter,system-ui,sans-serif;display:none;padding:0}
+  #w3dSprint.on{background:rgba(232,194,122,.55);border-color:#e8c27a;color:#1a0e04}
+  body.w3d.mobil #w3dSprint{display:block}
+  body.w3dtalk #w3dSprint, body.w3dpanel #w3dSprint, body.w3dtalk #w3dClues, body.w3dpanel #w3dClues{display:none!important}
   /* mobilde sağ alttaki Defter/Menü düğmeleri son seçeneklerin üstüne binmesin */
   body.mobil.w3dtalk #app>.wrap, body.mobil.w3dpanel #app>.wrap{padding-bottom:84px}
   body.w3dtalk #app>.wrap, body.w3dpanel #app>.wrap{display:block!important}
@@ -80,7 +88,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   const root = document.createElement('div');
   root.id = 'w3d';
   root.innerHTML = `<div id="w3dCross"></div><div id="w3dPrompt"></div><div id="w3dClick">Bakmak için tıkla</div>
-  <div id="w3dHelp"><b>WASD</b> yürü · <b>Fare</b> bak · <b>E</b> / tık incele · <b>Shift</b> koş · <b>N</b> defter · <b>T</b> sohbet · <b>Esc</b> fareyi bırak</div>
+  <div id="w3dClues"></div><button id="w3dSprint" type="button" aria-pressed="false">KOŞ</button><div id="w3dHelp"><b>WASD</b> yürü · <b>Fare</b> bak · <b>E</b> / tık incele · <b>Shift</b> koş · <b>N</b> defter · <b>T</b> sohbet · <b>Esc</b> fareyi bırak</div>
   <div id="w3dMsg" role="status"></div><div id="w3dBio"></div>
   <div id="w3dJoy"><i></i></div><button id="w3dAct" disabled>İncele</button><button id="w3dEnd">Konuşmayı bitir ✕</button>`;
   document.body.appendChild(root);
@@ -256,12 +264,13 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       }
       if (c.place) lastPlace = c.place;
       else if (m === 'town' && !entering) lastPlace = null;
-      refreshItems(st);
+      refreshItems(st); updateMarkers(st);
       if (world.update) world.update(st);
       // konuşulan kişiye dön
       talkTarget = ui === 'talk' && world.npcs ? world.npcs[c.talk] : null;
     }
     lastDay = c.day;
+    updateClueHud(st);
     // ekrandaki mesajı 3D kutuya taşı
     const say = ui ? null : [...document.querySelectorAll('#app .wrap .say')].pop();
     const html = say ? say.innerHTML : '';
@@ -309,6 +318,65 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   function hideMsg() { $('#w3dMsg').style.display = 'none'; msgAt = null; }
 
   /* ---------------- etkileşim noktaları ---------------- */
+  // bir mekandaki ipuçları: ipucu ya da bayrak veren inceleme noktaları; ortağın bulduğu da sayılır
+  function placeClues(st, id) {
+    const c = st.S.cs, pl = KI.PLACES[id]; if (!pl) return { n: 0, f: 0 };
+    let n = 0, f = 0;
+    (pl.hs || []).forEach(h => { if (!h.c && !h.flag) return; n++; if (c.seen[h.id] || (h.c && c.clues.includes(h.c)) || (h.flag && c.flags[h.flag])) f++; });
+    return { n, f };
+  }
+  function updateClueHud(st) {
+    const el = $('#w3dClues'), c = st.S && st.S.cs;
+    const pl = c && c.place && mode !== 'town' && mode !== 'home' && KI.PLACES[c.place];
+    const k = pl && !pl.lab ? placeClues(st, c.place) : null;
+    const on = !!(k && k.n);
+    el.style.display = on ? 'block' : 'none'; document.body.classList.toggle('w3dclues', on);
+    if (on) { el.innerHTML = 'İpuçları<b>' + k.f + ' / ' + k.n + '</b>'; el.classList.toggle('all', k.f >= k.n); }
+  }
+  // sokakta gidilebilecek yerlerin üstünde isim tabelası: açık yerler altın, kilitliler soluk
+  const markTex = new Map(); let markers = [];
+  function markTexture(txt, sub, kind) {
+    const key = txt + '|' + sub + '|' + kind; if (markTex.has(key)) return markTex.get(key);
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const g = cv.getContext('2d');
+    const col = kind === 'lock' ? '#8a7e74' : kind === 'done' ? '#8fe3a0' : '#e8c27a';
+    g.fillStyle = 'rgba(10,4,6,.78)'; g.strokeStyle = col; g.lineWidth = 4;
+    g.beginPath(); g.roundRect(6, 6, 500, 116, 22); g.fill(); g.stroke();
+    g.fillStyle = col; g.textAlign = 'center'; g.font = '600 40px Inter, system-ui, sans-serif';
+    let t = txt; while (g.measureText(t).width > 470 && t.length > 4) t = t.slice(0, -2) + '…';
+    g.fillText(t, 256, sub ? 56 : 78);
+    if (sub) { g.font = '30px Inter, system-ui, sans-serif'; g.fillStyle = '#f2e8dc'; g.fillText(sub, 256, 100); }
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; markTex.set(key, tx); return tx;
+  }
+  function updateMarkers(st) {
+    if (!world || mode !== 'town') return;
+    const c = st.S.cs;
+    world.items.forEach(it => {
+      if (it.kind !== 'place' && it.kind !== 'acc') return;
+      const P2 = KI.PLACES[it.id];
+      if (it.kind === 'place' && !P2) return;
+      if (!it.marker) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false }));
+        const box = new THREE.Box3().setFromObject(it.mesh), ctr = box.getCenter(new THREE.Vector3());
+        sp.position.set(ctr.x, Math.max(box.max.y + 0.9, 3.7), ctr.z); sp.scale.set(2.4, 0.6, 1); sp.renderOrder = 10;
+        sp.raycast = () => {}; world.g.add(sp); it.marker = sp;
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color: '#e8c27a', fog: false, depthTest: false }));
+        gem.position.set(sp.position.x, sp.position.y - 0.6, sp.position.z); gem.raycast = () => {}; world.g.add(gem); sp.userData.gem = gem; sp.userData.y0 = sp.position.y;
+        markers.push(sp);
+      }
+      let kind = 'open', sub = '', name = (P2 && P2.t) || it.label;
+      if (it.kind === 'acc') { name = 'Rapor: ' + ((KI.CD && KI.CD.chief) || 'Komiser'); sub = 'suçlamayı yap'; }
+      else if (it.enabled === false) { it.marker.visible = false; return; }
+      else if (it.locked) { kind = 'lock'; sub = 'henüz bir sebep yok'; }
+      else {
+        const k = placeClues(st, it.id), talks = (P2.talk || []).length;
+        const parts = []; if (k.n) parts.push('ipucu ' + k.f + '/' + k.n); if (talks) parts.push(talks + ' kişi');
+        if (P2.lab || it.id === 'lab') parts.push('laboratuvar');
+        sub = parts.join(' · '); if (k.n && k.f >= k.n) kind = 'done';
+      }
+      it.marker.visible = true; it.marker.material.map = markTexture(name, sub, kind); it.marker.material.needsUpdate = true;
+      it.marker.userData.gem.material.color.set(kind === 'lock' ? '#8a7e74' : kind === 'done' ? '#8fe3a0' : '#e8c27a');
+    });
+  }
   function refreshItems(st) {
     const c = st.S.cs, has = x => c.clues.includes(x) || !!c.flags[x];
     const pl = c.place && KI.PLACES[c.place];
@@ -512,6 +580,9 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       if (t.identifier === look.id) look.id = null;
     }
   });
+  // mobil koşma: bir kez dokun aç, bir daha dokun kapat (basılı tutmak gerekmez)
+  let sprintOn = false;
+  $('#w3dSprint').addEventListener('click', e => { sprintOn = !sprintOn; e.currentTarget.classList.toggle('on', sprintOn); e.currentTarget.setAttribute('aria-pressed', sprintOn); });
   $('#w3dAct').addEventListener('click', () => activate(focus));
   $('#w3dEnd').addEventListener('click', () => click('#gBack'));
 
@@ -627,10 +698,10 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     }
     const len = Math.hypot(fx, fz);
     if (len > 0.05) {
-      const sp = (keys.shift || keys.ShiftLeft ? 4.0 : 2.3) * Math.min(1, len) * dt / Math.max(1, len);
+      const sp = (keys.shift || keys.ShiftLeft || sprintOn ? 4.0 : 2.3) * Math.min(1, len) * dt / Math.max(1, len);
       const sin = Math.sin(P.yaw), cos = Math.cos(P.yaw);
       move((-sin * fz + cos * fx) * sp, (-cos * fz - sin * fx) * sp);
-      const run = keys.shift || keys.ShiftLeft;
+      const run = keys.shift || keys.ShiftLeft || sprintOn;
       const prev = Math.floor(bob / Math.PI);
       bob += dt * (run ? 12 : 9);
       // ayak sesi yok (Fleryo kaldırılmasını istedi)
@@ -660,6 +731,15 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
         const m = g.userData.mouth;
         if (m) m.scale.y = who === id ? 1 + Math.abs(Math.sin(npcT * 17)) * 3.5 : 1;
         g.scale.y = 1 + Math.sin(npcT * 1.6 + g.position.x) * 0.006;
+      }
+    }
+    if (mode === 'town') {
+      // tabelalar uzaktan da okunsun: uzaklaştıkça büyür, altındaki taş yavaşça döner
+      markers = markers.filter(m => m.parent);
+      for (const m of markers) {
+        const d = Math.hypot(m.position.x - P.x, m.position.z - P.z), k = Math.min(3.6, Math.max(1, d / 5));
+        m.renderOrder = 20 + Math.round(Math.max(0, 200 - d * 4)); m.userData.gem.renderOrder = m.renderOrder; m.scale.set(2.6 * k, 0.65 * k, 1); m.position.y = m.userData.y0 + (k - 1) * 0.4;
+        const gm = m.userData.gem; gm.visible = m.visible; gm.rotation.y += dt * 1.5; gm.position.y = m.position.y - 0.38 * k - 0.25 + Math.sin(npcT * 2 + m.position.x) * 0.05;
       }
     }
     camera.position.set(P.x, eyeY, P.z);
