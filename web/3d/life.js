@@ -196,6 +196,7 @@ function isFollower() {
 // İki cihaz da aynı ipucunu görür; her cihaz kendi dedektifinin satırını tam sesle, ortağınınkini uzaklığa göre çalar.
 const duoDone = new Set();
 function duoClue(s, fresh) {
+  return false;   // Fleryo: ikili ipucu sohbeti de kapalı
   const mine = s.ch; if (!mine || !myPos) return false;
   const partner = mine === 'asli' ? 'kemal' : 'asli';
   const other = mates(s).find(p => p.presence.ch === partner && mateMix(p.id)().d < 9);
