@@ -298,12 +298,13 @@ export function buildRookHouse(scene, o) {
   room(b, { x0: 0, x1: 10, z0: 0, z1: 6, h: H, door: 5, wall: wp, holesN: [{ a: 1.2, b: 2.4, y0: 0, y1: 2.2 }] });
   const dw = M('#ffffff', { map: T.wood('#3a2418') });
   // merdiven: halısız, çivi izleri, lekeli korkuluk
+  const steps = [];
   for (let i = 0; i < 10; i++) {
-    const st = b.box(1.1, 0.2, 0.3, 8.9, 0.1 + i * 0.3, 5.5 - i * 0.3, M('#ffffff', { map: T.wood('#6a5038') }), { cast: false });
+    const st = b.box(1.1, 0.2, 0.3, 8.9, 0.1 + i * 0.3, 5.5 - i * 0.3, M('#ffffff', { map: T.wood('#6a5038') }), { cast: false }); if (i > 0) steps.push(st);
     for (let k = 0; k < 4; k++) b.box(0.02, 0.01, 0.02, 8.45 + k * 0.3, 0.21 + i * 0.3, 5.4 - i * 0.3, M('#1a1a1a'), { cast: false });
   }
-  const rail = b.box(0.08, 0.08, 3.4, 8.3, 2.0, 4.0, dw); rail.rotation.x = 0.78;
-  for (let i = 0; i < 9; i++) b.cyl(0.02, 0.02, 0.9, 8.3, 0.55 + i * 0.3, 5.4 - i * 0.3, dw, { cast: false });
+  const rail = b.box(0.08, 0.08, 3.4, 8.3, 2.0, 4.0, dw); rail.rotation.x = 0.78; steps.push(rail);
+  for (let i = 0; i < 9; i++) steps.push(b.cyl(0.02, 0.02, 0.9, 8.3, 0.55 + i * 0.3, 5.4 - i * 0.3, dw, { cast: false }));
   [0, 1, 2].forEach(i => b.box(0.05, 0.12, 0.08, 8.27, 0.35 + i * 0.3, 5.3 - i * 0.3, M('#4a2a1a', { roughness: 1 }), { cast: false }));
   b.solid(8.3, 9.6, 2.6, 5.9);
   const stair = b.box(1.1, 0.2, 0.3, 8.9, 0.1, 5.5, M('#ffffff', { map: T.wood('#6a5038') }), { cast: false });
@@ -321,7 +322,8 @@ export function buildRookHouse(scene, o) {
   npcs.rook = person(b, 6.2, 3.6, Math.PI * 0.8, o.P.rook); b.solid(5.95, 6.45, 3.35, 3.85);
   b.item({ id: 'r0', kind: 'hs', label: 'Merdiven', mesh: stair, reach: 2.2 });
   b.item({ id: 'r3', kind: 'hs', label: 'Randevu defteri', mesh: book, reach: 2.0 });
-  b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(8.9, 1.2, 3.4), r: 0.5, reach: 2.2, to: { x: 22, z: 4.8, yaw: 0 } });
+  const upIt = b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(8.9, 1.2, 3.4), r: 0.5, reach: 2.6, to: { x: 22, z: 4.8, yaw: 0 } });
+  steps.forEach(m => { m.userData.item = upIt; });   // ilk basamak dışında bütün merdiven (basamaklar, korkuluk) tıklanır
   b.item({ id: 'yard', kind: 'tp', label: 'Arka bahçeye çık', pos: new THREE.Vector3(1.8, 1.1, 0.2), r: 0.5, reach: 2.0, to: { x: -6, z: 1.2, yaw: Math.PI } });
 
   // ÜST KAT (x 18..28): koridor, banyo (batı), kilitli oda (doğu)
