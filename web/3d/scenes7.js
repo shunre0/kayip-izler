@@ -133,7 +133,17 @@ export function buildCrumbles(scene, o) {
   // peronun doğu ucu: telgraf (rapor) ve taksi (eve dönüş), ayrı direklerde
   b.item({ id: 'acc', kind: 'acc', label: 'Başmüfettiş Sawyer\'a telgraf çek (rapor)', pos: new THREE.Vector3(-2.0, 1.3, -5.6), r: 0.45, reach: 2.6, sign: { x: -2.0, y: 1.3, z: -5.6, ry: 0, post: 1 } });
   b.cyl(0.05, 0.05, 2.4, 1.4, 1.2, -5.6, iron, { solid: true }); b.box(1.0, 0.34, 0.05, 1.4, 2.25, -5.57, sign('TAXI', 1.0, 0.34, '#e8e4d8', '#1a1a1a'));
-  b.item({ id: 'home', kind: 'goHome', label: 'Taksiye bin, eve dön', pos: new THREE.Vector3(1.4, 1.6, -5.6), r: 0.5, reach: 2.4 });
+  // bekleyen siyah taksi (1920'ler), TAXI tabelasının yanında
+  const taxi = new THREE.Group(); taxi.position.set(4.4, 0, -5.9);
+  const blk = M('#121214', { roughness: 0.3, metalness: 0.5 }), chr = M('#c8ccd0', { metalness: 0.9, roughness: 0.2 }), tyre = M('#141414', { roughness: 0.8 });
+  b.box(3.6, 0.55, 1.6, 0, 0.75, 0, blk, { parent: taxi }); b.box(2.0, 0.85, 1.5, -0.5, 1.45, 0, blk, { parent: taxi });
+  b.box(1.2, 0.5, 1.4, 1.3, 1.2, 0, blk, { parent: taxi }); b.box(0.08, 0.5, 1.1, 1.92, 1.0, 0, chr, { parent: taxi });
+  [0.45, -0.45].forEach(z => b.sphere(0.12, 1.95, 1.25, z, M('#fff4d0', { emissive: night ? '#ffd890' : '#000', emissiveIntensity: night ? 1.2 : 0 }), { parent: taxi }));
+  [[-1.15, 0.8], [1.15, 0.8], [-1.15, -0.8], [1.15, -0.8]].forEach(([x, z]) => b.cyl(0.36, 0.36, 0.2, x, 0.36, z, tyre, { parent: taxi, rx: Math.PI / 2 }));
+  [0.76, -0.76].forEach(z => b.box(1.9, 0.5, 0.02, -0.5, 1.5, z, M('#2a3036', { roughness: 0.1, metalness: 0.3 }), { parent: taxi }));
+  b.box(0.5, 0.16, 0.3, -0.5, 1.96, 0, M('#e8d890', { emissive: night ? '#ffd860' : '#000', emissiveIntensity: night ? 1 : 0 }), { parent: taxi });   // TAXI lambası
+  b.add(taxi); b.solid(2.5, 6.3, -6.8, -5.0);
+  b.item({ id: 'home', kind: 'goHome', label: 'Taksiye bin, eve dön', mesh: taxi, reach: 2.8 });
   // rüzgârla savrulan ince yağmur, yerde sis, martılar
   const rn = rain([{ x0: -34, x1: 36, z0: -14, z1: 16 }], o.mobile ? 300 : 900);
   b.add(rn.obj); b.anim.push(rn.update);
