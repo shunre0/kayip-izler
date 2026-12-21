@@ -41,7 +41,7 @@ let lastSelf = 0, nextIdle = performance.now() + 25000, lastLine = null;
 
 function me() { return KI.st().ch; }
 function selfTalk(kind, force) {
-  if (!settings.selfTalk && !force) return;
+  return;   // Fleryo: dedektifin kendi kendine konuşması tamamen kapalı (ikili sohbet sürüyor)
   const ch = me(); if (!ch || !SELF[ch]) return;
   const now = performance.now();
   if (!force && now - lastSelf < 4000) return;
@@ -196,7 +196,6 @@ function isFollower() {
 // İki cihaz da aynı ipucunu görür; her cihaz kendi dedektifinin satırını tam sesle, ortağınınkini uzaklığa göre çalar.
 const duoDone = new Set();
 function duoClue(s, fresh) {
-  if (!settings.selfTalk) return false;
   const mine = s.ch; if (!mine || !myPos) return false;
   const partner = mine === 'asli' ? 'kemal' : 'asli';
   const other = mates(s).find(p => p.presence.ch === partner && mateMix(p.id)().d < 9);

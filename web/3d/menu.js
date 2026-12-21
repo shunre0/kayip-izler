@@ -67,7 +67,6 @@ function draw() {
       ${rng('music', 'Müzik')}${rng('sfx', 'Ortam ve efekt sesleri')}${rng('voice', 'Konuşmalar')}
       <label class="rng"><span>${mobile ? 'Bakış hassasiyeti' : 'Fare hassasiyeti'}</span><input type="range" min="0.3" max="2.5" step="0.1" value="${settings.sens}" data-k="sens"><span data-v="sens">${settings.sens.toFixed(1)}</span></label>
       <label class="chk"><input type="checkbox" data-c="tts" ${settings.tts ? 'checked' : ''}> Karakter seslerini çal</label>
-      <label class="chk"><input type="checkbox" data-c="selfTalk" ${settings.selfTalk ? 'checked' : ''}> Karakter kendi kendine konuşsun</label>
       ${mobile ? '' : `<label class="chk"><input type="checkbox" data-c="fx" ${settings.fx !== false ? 'checked' : ''}> Görüntü efektleri (ışık parlaması, film greni). Yavaşsa kapat.</label>`}
       ${voiceNote()}
       <button data-a="back">← Geri</button></div>`;
