@@ -310,6 +310,15 @@ export function buildSquare(scene, o) {
   npcs.ines = person(b, -3, -5.75, 0, o.P.ines, { sit: true });
   b.item({ id: 'ines', kind: 'talk', label: 'Konuş: ' + o.P.ines.name, mesh: npcs.ines, npc: npcs.ines, reach: 2.4 });
   b.item({ id: 'q1', kind: 'hs', label: 'Estancia bürosu', pos: new THREE.Vector3(6.9, 1.2, -1), r: 0.6, reach: 2.2 });
+  // sokağa dönüş kemeri: girişteki kemerin eşi, ortasında zincirle sarkan tabela
+  const archM = M('#ffffff', { map: T.plaster('#c8b89a') });
+  b.box(0.6, 3.4, 0.6, -1.9, 1.7, 12.2, archM, { solid: true }); b.box(0.6, 3.4, 0.6, 1.9, 1.7, 12.2, archM, { solid: true });
+  b.box(4.4, 0.6, 0.6, 0, 3.6, 12.2, archM);
+  const hang = new THREE.Group(); hang.position.set(0, 3.3, 12.2); b.add(hang);
+  const iron = M('#1a1a1a', { metalness: 0.6, roughness: 0.5 });
+  [-0.68, 0.68].forEach(x => b.box(0.02, 0.5, 0.02, x, -0.25, 0, iron, { parent: hang, cast: false }));
+  const board = b.box(1.6, 0.6, 0.05, 0, -0.8, 0, sign('SOKAK', 1.6, 0.6, '#3a2a1a', '#f0e0c0'), { parent: hang });
+  let swing = 0; b.anim.push(dt => { swing += dt; hang.rotation.x = Math.sin(swing * 1.2) * 0.03; });
 
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: night, npcs, spawn: { x: 0, z: 10, yaw: 0 }, exit: p => p.z > 11.6 && Math.abs(p.x) < 1.6 });
