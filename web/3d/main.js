@@ -333,48 +333,71 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     el.style.display = on ? 'block' : 'none'; document.body.classList.toggle('w3dclues', on);
     if (on) { el.innerHTML = 'İpuçları<b>' + k.f + ' / ' + k.n + '</b>'; el.classList.toggle('all', k.f >= k.n); }
   }
-  // sokakta gidilebilecek yerlerin üstünde isim tabelası: açık yerler altın, kilitliler soluk
-  const markTex = new Map(); let markers = [];
+  // sokakta gidilebilecek yerlerin kapısının yanında, duvardan sokağa uzanan ahşap tabela (iki yüzü de okunur)
+  const markTex = new Map();
   function markTexture(txt, sub, kind) {
     const key = txt + '|' + sub + '|' + kind; if (markTex.has(key)) return markTex.get(key);
-    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const g = cv.getContext('2d');
-    const col = kind === 'lock' ? '#8a7e74' : kind === 'done' ? '#8fe3a0' : '#e8c27a';
-    g.fillStyle = 'rgba(10,4,6,.78)'; g.strokeStyle = col; g.lineWidth = 4;
-    g.beginPath(); g.roundRect(6, 6, 500, 116, 22); g.fill(); g.stroke();
-    g.fillStyle = col; g.textAlign = 'center'; g.font = '600 40px Inter, system-ui, sans-serif';
-    let t = txt; while (g.measureText(t).width > 470 && t.length > 4) t = t.slice(0, -2) + '…';
-    g.fillText(t, 256, sub ? 56 : 78);
-    if (sub) { g.font = '30px Inter, system-ui, sans-serif'; g.fillStyle = '#f2e8dc'; g.fillText(sub, 256, 100); }
-    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; markTex.set(key, tx); return tx;
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 220; const g = cv.getContext('2d');
+    // ahşap zemin
+    g.fillStyle = '#3a2414'; g.fillRect(0, 0, 512, 220);
+    for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(${i % 2 ? '20,10,4' : '90,60,30'},.35)`; g.lineWidth = 1 + (i % 3); g.beginPath(); const y = 8 + i * 8.2 + Math.sin(i) * 3; g.moveTo(0, y); g.bezierCurveTo(170, y + 4, 340, y - 4, 512, y + 2); g.stroke(); }
+    const col = kind === 'lock' ? '#9a8c7c' : '#e8c27a';
+    g.strokeStyle = col; g.lineWidth = 5; g.strokeRect(14, 14, 484, 192);
+    g.fillStyle = col; g.textAlign = 'center'; g.font = 'bold 46px Georgia, "Times New Roman", serif';
+    let t = txt; while (g.measureText(t).width > 460 && t.length > 4) t = t.slice(0, -2) + '…';
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowOffsetY = 2;
+    g.fillText(t, 256, sub ? 96 : 125);
+    if (sub) { g.font = '30px Georgia, "Times New Roman", serif'; g.fillStyle = kind === 'done' ? '#a8e8a0' : '#e8dcc4'; g.fillText(sub, 256, 160); }
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; markTex.set(key, tx); return tx;
+  }
+  const signWood = new THREE.MeshStandardMaterial({ color: '#2a1a0e', roughness: 0.9 });
+  const signIron = new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.5, metalness: 0.6 });
+  function makeSign(it) {
+    const box = new THREE.Box3().setFromObject(it.mesh), ctr = box.getCenter(new THREE.Vector3());
+    // kapının hangi yanı sokak: yürünebilen taraf
+    let nx = 0, nz = 0, best = -1;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      let free = 0; for (const r of [0.6, 1.0, 1.6, 2.2]) if (!blocked(ctr.x + dx * r, ctr.z + dz * r)) free++;
+      if (free > best) { best = free; nx = dx; nz = dz; }
+    }
+    const g = new THREE.Group();
+    // kapının yanında, sokağa 1 m çıkmış direkli tabela; iki yüzü de sokak boyunca okunur
+    const sx = -nz, sz = nx;
+    let px = ctr.x + nx * 1.0 + sx * 1.0, pz = ctr.z + nz * 1.0 + sz * 1.0;
+    if (blocked(px, pz)) { px = ctr.x + nx * 1.0 - sx * 1.0; pz = ctr.z + nz * 1.0 - sz * 1.0; }
+    g.position.set(px, 0, pz); g.rotation.y = Math.atan2(nx, nz);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.5, 8), signIron); post.position.y = 1.25; post.castShadow = true; g.add(post);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), signIron); cap.position.y = 2.52; g.add(cap);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 1.5), signIron); bar.position.set(0, 2.42, 0); g.add(bar);
+    [-0.6, 0.6].forEach(z => { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.12, 0.015), signIron); ch.position.set(0, 2.34, z); g.add(ch); });
+    const faceM = new THREE.MeshStandardMaterial({ roughness: 0.85 }), faceM2 = new THREE.MeshStandardMaterial({ roughness: 0.85 });
+    const board = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 1.45), [faceM, faceM2, signWood, signWood, signWood, signWood]);
+    board.position.set(0, 1.97, 0); board.castShadow = true; g.add(board);
+    world.cols.push({ x0: px - 0.08, x1: px + 0.08, z0: pz - 0.08, z1: pz + 0.08 });
+    g.traverse(o => { o.raycast = () => {}; });
+    world.g.add(g);
+    return { g, faceM, faceM2 };
   }
   function updateMarkers(st) {
     if (!world || mode !== 'town') return;
-    const c = st.S.cs;
     world.items.forEach(it => {
       if (it.kind !== 'place' && it.kind !== 'acc') return;
       const P2 = KI.PLACES[it.id];
       if (it.kind === 'place' && !P2) return;
-      if (!it.marker) {
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false }));
-        const box = new THREE.Box3().setFromObject(it.mesh), ctr = box.getCenter(new THREE.Vector3());
-        sp.position.set(ctr.x, Math.max(box.max.y + 0.9, 3.7), ctr.z); sp.scale.set(2.4, 0.6, 1); sp.renderOrder = 10;
-        sp.raycast = () => {}; world.g.add(sp); it.marker = sp;
-        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color: '#e8c27a', fog: false, depthTest: false }));
-        gem.position.set(sp.position.x, sp.position.y - 0.6, sp.position.z); gem.raycast = () => {}; world.g.add(gem); sp.userData.gem = gem; sp.userData.y0 = sp.position.y;
-        markers.push(sp);
-      }
+      if (!it.marker) it.marker = makeSign(it);
       let kind = 'open', sub = '', name = (P2 && P2.t) || it.label;
-      if (it.kind === 'acc') { name = 'Rapor: ' + ((KI.CD && KI.CD.chief) || 'Komiser'); sub = 'suçlamayı yap'; }
-      else if (it.enabled === false) { it.marker.visible = false; return; }
-      else if (it.locked) { kind = 'lock'; sub = 'henüz bir sebep yok'; }
+      if (it.kind === 'acc') { name = (KI.CD && KI.CD.chief) || 'Komiser'; sub = 'rapor ve suçlama'; }
+      else if (it.enabled === false) { it.marker.g.visible = false; return; }
+      else if (it.locked) { kind = 'lock'; sub = 'kapalı'; }
       else {
         const k = placeClues(st, it.id), talks = (P2.talk || []).length;
         const parts = []; if (k.n) parts.push('ipucu ' + k.f + '/' + k.n); if (talks) parts.push(talks + ' kişi');
         if (P2.lab || it.id === 'lab') parts.push('laboratuvar');
         sub = parts.join(' · '); if (k.n && k.f >= k.n) kind = 'done';
       }
-      it.marker.visible = true; it.marker.material.map = markTexture(name, sub, kind); it.marker.material.needsUpdate = true;
-      it.marker.userData.gem.material.color.set(kind === 'lock' ? '#8a7e74' : kind === 'done' ? '#8fe3a0' : '#e8c27a');
+      const tx = markTexture(name, sub, kind);
+      it.marker.g.visible = true;
+      for (const m of [it.marker.faceM, it.marker.faceM2]) if (m.map !== tx) { m.map = tx; m.needsUpdate = true; }
     });
   }
   function refreshItems(st) {
@@ -731,15 +754,6 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
         const m = g.userData.mouth;
         if (m) m.scale.y = who === id ? 1 + Math.abs(Math.sin(npcT * 17)) * 3.5 : 1;
         g.scale.y = 1 + Math.sin(npcT * 1.6 + g.position.x) * 0.006;
-      }
-    }
-    if (mode === 'town') {
-      // tabelalar uzaktan da okunsun: uzaklaştıkça büyür, altındaki taş yavaşça döner
-      markers = markers.filter(m => m.parent);
-      for (const m of markers) {
-        const d = Math.hypot(m.position.x - P.x, m.position.z - P.z), k = Math.min(3.6, Math.max(1, d / 5));
-        m.renderOrder = 20 + Math.round(Math.max(0, 200 - d * 4)); m.userData.gem.renderOrder = m.renderOrder; m.scale.set(2.6 * k, 0.65 * k, 1); m.position.y = m.userData.y0 + (k - 1) * 0.4;
-        const gm = m.userData.gem; gm.visible = m.visible; gm.rotation.y += dt * 1.5; gm.position.y = m.position.y - 0.38 * k - 0.25 + Math.sin(npcT * 2 + m.position.x) * 0.05;
       }
     }
     camera.position.set(P.x, eyeY, P.z);
