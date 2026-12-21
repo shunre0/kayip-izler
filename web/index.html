@@ -293,7 +293,8 @@ const hourOf=()=>S&&S.cs?Math.floor(S.cs.time/60)%24:12;
 const clock=()=>{if(!S||!S.cs)return '';const t=S.cs.time;return `Gün ${S.cs.day} · ${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
 const tintFor=h=>isNight(h)?'rgba(4,6,20,.55)':(h<8||h>=18)?'rgba(60,20,10,.25)':'transparent';
 const TIRED=23*60;
-function spend(m){const c=S.cs;if(c.time>=TIRED){tiredBox();return false}c.time+=m;return true}
+// Fleryo: uyuma zorunluluğu yok; saat gece yarısını geçince yeni güne geçilir (uyumak isteğe bağlı)
+function spend(m){const c=S.cs;c.time+=m;while(c.time>=24*60){c.time-=24*60;c.day++}return true}
 function tiredBox(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box col"><h3>Çok yoruldun</h3><p>Saat geç oldu. Gözlerin kapanıyor, hiçbir şeye odaklanamıyorsun. Eve dönüp uyumalısın.</p><div class="row"><button class="pri" id="tg">Eve dön</button><button id="tn">Kapat</button></div></div>`;document.body.appendChild(m);m.querySelector('#tg').onclick=()=>{m.remove();goHome()};m.querySelector('#tn').onclick=()=>m.remove()}
 function goHome(){loc='home';homeRoom='bed';homeMsg=null;if(S&&S.cs){S.cs.place=null;S.cs.talk=null}render();sendPresence()}
 
@@ -495,10 +496,10 @@ function hubView(){
   const pos=CD.hubPos;
   const can=k=>!PLACES[k].need||has(PLACES[k].need)||flag(PLACES[k].need);
   const ready=has(CD.ready);
-  const late=c.time>=TIRED;
+  const late=false;
   return `${late?'<div class="say" style="border-color:var(--red);margin-bottom:12px">Saat çok geç. Yorgunluktan hiçbir şey yapamıyorsun. Eve dönüp uyumalısın.</div>':''}<div class="stage">${ART.town()}<div class="tint" style="background:${tintFor(hourOf())}"></div>${pl.map(([k,p],i)=>can(k)?`<button class="hot" style="left:${pos[k][0]}%;top:${pos[k][1]}%" data-place="${k}" aria-label="${esc(p.t)}">${i+1}</button>`:'').join('')}</div>
   <div class="list">${pl.map(([k,p],i)=>`<button data-place="${k}" ${can(k)?'':'disabled'}><span class="n">${i+1}</span><span><b>${esc(p.t)}</b><br><span class="mut small">${can(k)?esc(p.d):'Henüz bilinmiyor'}</span></span></button>`).join('')}
-  <button id="goHome"><span class="n">⌂</span><span><b>Eve dön</b><br><span class="mut small">${hourOf()>=20||hourOf()<6?'Dinlen, uyu. Yarın yeni bir gün.':'Evine dön. Uyumak için akşamı bekle.'}</span></span></button>
+  <button id="goHome"><span class="n">⌂</span><span><b>Eve dön</b><br><span class="mut small">${hourOf()>=20||hourOf()<6?'İstersen dinlen, uyu. Yarın yeni bir gün.':'Evine dön.'}</span></span></button>
   <button id="goAcc" class="${ready?'pri':''}" ${ready&&c.clues.length>=CD.minClues?'':'disabled'}><span class="n">!</span><span><b>Komisere raporu sun</b><br><span class="small">${ready&&c.clues.length>=CD.minClues?'Katili, sebebini ve kanıtı söyle.':'Daha fazla ipucu gerekiyor.'}</span></span></button></div>`;
 }
 function placeView(k){
