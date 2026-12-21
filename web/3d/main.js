@@ -856,6 +856,13 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       }
     }
     // olay yeri: ön kapıdan çıkınca haritaya dön
+    // yürüyerek geçilen geçitler (item.walk): bölgeye girince E'ye basmadan gidilir; bölgeden bir kez çıkmadan tekrar tetiklenmez
+    if (mode === 'town' && !frozen && !uiNow) for (const it of world.items) {
+      const w = it.walk; if (!w || it.enabled === false) continue;
+      const inside = P.x > w.x0 && P.x < w.x1 && P.z > w.z0 && P.z < w.z1;
+      if (!inside) it.walkArm = true;
+      else if (it.walkArm) { it.walkArm = false; activate(it); }
+    }
     if (mode !== 'home' && !frozen && world.exit && world.exit(P)) { const sp = world.spawn; P.x = sp.x; P.z = sp.z; click('#gBack'); }
     // mesaj kutusu: uzaklaşınca kapansın
     if (msgAt && Math.hypot(P.x - msgAt.x, P.z - msgAt.z) > 2.2 && !$('#w3dMsg .acts')) hideMsg();

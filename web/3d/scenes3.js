@@ -106,7 +106,7 @@ export function room(b, r) {
   }
   return { cx, cz };
 }
-export function fogInside(scene, dark) { scene.fog = new THREE.Fog(dark ? '#0a0b10' : '#6a6e74', 8, 26); }
+export function fogInside(scene, dark) { scene.fog = new THREE.Fog(dark ? '#0a0b10' : '#6a6e74', 10, 36); }
 export function lampHang(b, x, y, z, dark, shadow, power = 7) {
   b.cyl(0.005, 0.005, 0.5, x, y + 0.25, z, M('#222'));
   b.sphere(0.1, x, y, z, M('#fff2d0', { emissive: dark ? '#ffcf80' : '#000', emissiveIntensity: dark ? 0.9 : 0, transparent: true, opacity: 0.85 }), { cast: false });
@@ -130,7 +130,7 @@ export function buildLondon(scene, o) {
   const sky = environment(b, scene, o.hour, { sunX: 0, sunZ: 25, cx: 0, cz: 0, shadows: o.shadows });
   const night = sky.night || o.hour >= 19 || o.hour < 7;
   londonSky(b, night);
-  scene.fog = new THREE.Fog(night ? '#101218' : '#7c8086', 2, night ? 26 : 32);
+  scene.fog = new THREE.Fog(night ? '#101218' : '#7c8086', 8, night ? 40 : 60);
   // yol (arnavut kaldırımı), kaldırımlar
   b.plane(90, 40, 0, -0.02, 0, M('#ffffff', { map: (() => { const t = cobbles(1); t.repeat.set(40, 18); return t; })(), roughness: 0.55, metalness: 0.1 }), { rx: -Math.PI / 2 });
   const pave = M('#ffffff', { map: T.tiles('#6e6a66', '#64605c', [40, 2]), roughness: 0.8 });

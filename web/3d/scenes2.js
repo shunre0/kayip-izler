@@ -23,10 +23,12 @@ function adobeHouse(b, x, z, w, d, h, o = {}) {
   b.box(w + 0.6, 0.22, d + 0.8, x, h + 0.11, z, roof);
   b.box(w + 0.6, 0.35, 0.12, x, h - 0.05, z + d / 2 + 0.4, roof);
   const doorX = x + (o.doorOff || 0);
-  b.box(1.0, 2.05, 0.08, doorX, 1.03, z + d / 2 + 0.02, M('#ffffff', { map: T.wood(o.door || '#3a2416') }));
-  b.box(1.2, 0.12, 0.12, doorX, 2.1, z + d / 2 + 0.05, M('#3a2a1c'));
+  if (!o.noDoor) {
+    b.box(1.0, 2.05, 0.08, doorX, 1.03, z + d / 2 + 0.02, M('#ffffff', { map: T.wood(o.door || '#3a2416') }));
+    b.box(1.2, 0.12, 0.12, doorX, 2.1, z + d / 2 + 0.05, M('#3a2a1c'));
+  }
   (o.windows || [-w / 3, w / 3]).forEach(wx => {
-    if (Math.abs(wx - (o.doorOff || 0)) < 0.9) return;
+    if (!o.noDoor && Math.abs(wx - (o.doorOff || 0)) < 0.9) return;
     b.box(0.8, 0.9, 0.06, x + wx, 1.5, z + d / 2 + 0.02, M(o.lit ? '#ffd58a' : '#1a1410', o.lit ? { emissive: '#ffb050', emissiveIntensity: 1.1 } : {}), { cast: false });
     b.box(0.95, 0.08, 0.14, x + wx, 1.02, z + d / 2 + 0.06, M('#5a4430'));
   });
@@ -73,7 +75,8 @@ function houseRow(b, side, fixed, a0, a1, night, skip) {
     if (w < 1.5) { a += w; continue; }
     const h = 2.6 + ((i * 13) % 4) * 0.25, c = a + w / 2;
     const x = side === 'n' || side === 's' ? c : fixed, z = side === 'n' || side === 's' ? fixed : c;
-    ringHouse(b, x, z, w, 5, h, ry, { color: cols[i % cols.length], lit: night && (i % 3 === 0), door: w > 3.5 && i % 2 === 0, doorOff: (i % 3 - 1) * 0.6, windows: w > 3.5 ? [-w / 3.2, w / 3.2] : [0] });
+    ringHouse(b, x, z, w, 5, h, ry, { color: cols[i % cols.length], lit: night && (i % 3 === 0), door: false,   // meydanı çeviren evlere gidilmez: kapısız
+       windows: w > 3.5 ? [-w / 3.2, w / 3.2] : [0] });
     a += w; i++;
   }
 }
@@ -206,6 +209,12 @@ export function buildTown(scene, o) {
   // meydanın arkasında görünen ağaçlar
   const leaf = M('#3a5a2a', { roughness: 1 }), trunk = M('#4a3424');
   [[24, -3], [26, 3], [23, 6], [28, -6]].forEach(([x, z]) => { b.cyl(0.18, 0.25, 2.6, x, 1.3, z, trunk); b.sphere(1.6, x, 3.4, z, leaf, { sy: 0.8 }); });
+  // iki patika: güney kemerinden estancia bürosuna ve Doña Inés'in evine (meydanın taşından ayrı, toprak ve basık)
+  const pathM = M('#ffffff', { map: T.dirt('#5a4a36', [1, 4]), roughness: 1 });
+  const seg = (x1, z1, x2, z2, w = 1.3) => { const L = Math.hypot(x2 - x1, z2 - z1); return b.box(w, 0.025, L + w * 0.5, (x1 + x2) / 2, 0.012, (z1 + z2) / 2, pathM, { ry: Math.atan2(x2 - x1, z2 - z1), cast: false }); };
+  seg(0.8, 12, 4.2, 4.5); seg(4.2, 4.5, 6.4, -1);          // estancia
+  seg(-0.8, 12, -2.8, 3.5); seg(-2.8, 3.5, -3, -4.8);      // Doña Inés
+  [[6.1, -1], [-3, -5.0]].forEach(([x, z]) => b.cyl(0.7, 0.7, 0.026, x, 0.013, z, pathM, { cast: false, seg: 14 }));   // kapı önündeki aşınmış alan
   // diğer evler
   adobeHouse(b, -9, -9, 6, 5, 2.6, { color: '#d8c4a4', lit: night && Math.random() < 0.5 });
   adobeHouse(b, 11, -9, 6, 5, 2.6, { color: '#c8b898', lit: night, veranda: true });
@@ -232,7 +241,7 @@ export function buildTown(scene, o) {
   L('well', 'Arka bahçeye geç (kuyu)', [-15, 0.8, -6.1]);
   L('station', 'Karakola gir', [st.doorX, 1.1, -7.4]);
   L('lab', 'Parmak izi odasına gir', [3.2, 1.1, -7.4]);
-  L('square', 'Meydana git', [18.5, 1.6, 0], { r: 1.6, reach: 3, sign: { x: 18.5, y: 2.55, z: 0, ry: -Math.PI / 2, hang: 3.3 } });   // tabela kemerden sarkar
+  L('square', 'Meydana git', [18.5, 1.6, 0], { r: 1.6, reach: 3, walk: { x0: 18.1, x1: 30, z0: -3.6, z1: 3.6 }, sign: { x: 18.5, y: 2.55, z: 0, ry: -Math.PI / 2, hang: 3.3 } });   // kemerin altından yürüyünce geçilir   // tabela kemerden sarkar
   b.item({ id: 'acc', kind: 'acc', label: 'Komisere raporu sun', pos: new THREE.Vector3(-1.3, 1.5, -7.35), r: 0.3 });
   b.item({ id: 'home', kind: 'goHome', label: 'Eve dön', pos: new THREE.Vector3(-33, 1, 1.5), r: 1.2, reach: 3 });
 
@@ -347,7 +356,7 @@ export function buildSquare(scene, o) {
   b.box(0.08, 2.05, 1.0, 6.98, 1.03, -1, M('#ffffff', { map: T.wood('#3a2416') }));
   const sp = b.plane(2.0, 0.5, 6.94, 2.55, -1, sign('ESTANCIA', 2.0, 0.5, '#3a2a1a', '#f0e0c0'), { ry: -Math.PI / 2 });
   // diğer evler
-  adobeHouse(b, -9, 4, 5, 6, 2.6, { color: '#cdb894', lit: night }).doorX;
+  adobeHouse(b, -9, 4, 5, 6, 2.6, { color: '#cdb894', lit: night, noDoor: true, windows: [-1.2, 0, 1.2] });   // gidilmeyen ev: kapısız
   lampPost(b, -4, 4, night, true); lampPost(b, 5, -6, night, !o.mobile);
   // Inés: kapısının önünde sandalyede
   const npcs = {};

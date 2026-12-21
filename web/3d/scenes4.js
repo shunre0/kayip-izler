@@ -59,6 +59,7 @@ function stoneHouse(b, x, zf, w, h, dir, o = {}) {
   b.box(1.3, 0.25, 0.2, doorX, 2.25, zf + dir * 0.08, M('#8a8478'));
   for (let wx = -w / 2 + 1; wx <= w / 2 - 0.9; wx += 1.8) {
     if (Math.abs(wx - (o.doorOff || 0)) < 0.9) continue;
+    if ((o.skipWin || []).some(sx => Math.abs(x + wx - sx) < 1.0)) continue;   // başka kapı/levha olan yere pencere koyma
     const on = o.lit && Math.random() < 0.6;
     b.box(0.7, 0.9, 0.05, x + wx, 1.5, zf + dir * 0.03, M(on ? '#ffc070' : '#14161a', on ? { emissive: '#ff9a30', emissiveIntensity: 1.0 } : {}), { cast: false });
     b.box(0.85, 0.08, 0.08, x + wx, 1.5, zf + dir * 0.06, M('#4a3a2a'), { cast: false });
@@ -89,7 +90,7 @@ export function buildVillage(scene, o) {
   snowfall(b, { x0: -36, x1: 36, z0: -14, z1: 10 }, o.mobile ? 500 : 1600);
   const doors = {};
   // meydan: adliye (kuzey), eczane (güney), çeşme
-  doors.court = stoneHouse(b, 4, -8, 10, 4.6, 1, { lit: true, sign: 'MAIRIE · JUSTICE', signW: 3.2, stone: '#8a8274', d: 7 });
+  doors.court = stoneHouse(b, 4, -8, 10, 4.6, 1, { lit: true, sign: 'MAIRIE · JUSTICE', signW: 3.2, stone: '#8a8274', d: 7, skipWin: [1.8, 7.6] });
   b.box(1.0, 2.1, 0.08, 7.6, 1.05, -7.96, M('#ffffff', { map: T.wood('#2a2a2a') }));
   b.box(1.5, 0.35, 0.05, 7.6, 2.4, -7.93, sign('LABORATUVAR', 1.5, 0.35, '#2a2a2a', '#d8e8e0'));
   doors.lab = { doorX: 7.6, doorZ: -7.6, dir: 1 };
@@ -98,8 +99,6 @@ export function buildVillage(scene, o) {
   const fl = new THREE.Group(); fl.position.set(4.5, 8.8, -7.6);
   [['#1a3a8a', 0], ['#f0f0f0', 0.4], ['#c82a2a', 0.8]].forEach(([c, ox]) => b.box(0.4, 0.7, 0.02, ox, 0, 0, M(c, { side: THREE.DoubleSide }), { parent: fl }));
   b.add(fl); let ft = 0; b.anim.push(dt => { ft += dt; fl.rotation.y = Math.sin(ft * 1.8) * 0.2; });
-  b.box(0.3, 0.4, 0.08, 1.6, 1.5, -7.96, M('#8a6a3a'));
-  b.sphere(0.07, 1.6, 1.55, -7.88, M('#c9a060', { metalness: 0.8, roughness: 0.3 }));
   doors.pharmacy = stoneHouse(b, -4, 6, 8, 4.2, -1, { lit: night, sign: 'PHARMACIE', signBg: '#1a3a2a', signFg: '#e8e0b0' });
   b.cyl(0.08, 0.08, 0.8, -4 + 2.4, 2.9, 5.7, M('#2a2a2a'));
   b.sphere(0.22, -4 + 2.4, 2.4, 5.7, M('#40a060', { emissive: '#208040', emissiveIntensity: night ? 1.4 : 0.4, transparent: true, opacity: 0.9 }));
@@ -175,10 +174,10 @@ export function buildVillage(scene, o) {
   L('chateau', 'Glandier Şatosu\'na gir', doors.chateau);
   L('mill', 'Dökümhaneye gir', doors.mill);
   L('pharmacy', 'Eczaneye gir', doors.pharmacy);
-  L('court', 'Adliyeye gir', doors.court);
+  L('court', 'Adliyeye gir', doors.court).sign = { x: 4, y: 3.4, z: -7.93, ry: 0, mount: 1, w: 1.7, h: 0.55, click: 1 };   // MAIRIE · JUSTICE levhasının üstünde
   L('lab', 'Marsh aygıtının odasına gir', doors.lab);
   L('cemetery', 'Mezarlığa gir', doors.cemetery);
-  b.item({ id: 'acc', kind: 'acc', label: 'Yargıç Moreau\'ya raporu sun', pos: new THREE.Vector3(1.6, 1.5, -7.9), r: 0.3 });
+  b.item({ id: 'acc', kind: 'acc', label: 'Yargıç Moreau\'ya raporu sun', pos: new THREE.Vector3(1.8, 1.6, -7.9), r: 0.35, reach: 2.6, sign: { x: 1.8, y: 1.65, z: -7.93, ry: 0, mount: 1, w: 1.5, h: 0.6, click: 1 } });   // pencere yerine duvarda levha
   b.item({ id: 'home', kind: 'goHome', label: 'Posta arabasına bin, eve dön', pos: new THREE.Vector3(14, 1.4, 2.4), r: 1.2, reach: 3 });
 
   scene.add(b.g);
