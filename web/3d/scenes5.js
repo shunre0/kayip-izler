@@ -167,12 +167,10 @@ export function buildSeaside(scene, o) {
   // KUZEY: pansiyonlar, muayenehane, sigorta, kütüphane, karakol
   const doors = {};
   const ZF = -6.2;
-  bayHouse(b, -38, ZF, 7, 9.2, '#c8bca4', { lit: night, card: 'NO VACANCIES' });
-  doors.house = bayHouse(b, -30.5, ZF, 8, 9.2, '#a8b4a0', { lit: true, sign: 'CROFT · BOARD RESIDENCE', number: '16', card: 'VACANCIES' });
-  bayHouse(b, -22.5, ZF, 8, 9.8, '#c4a8a0', { lit: night, sign: 'SEA VIEW', signW: 1.8, number: '18' });
-  doors.surgery = bayHouse(b, -14.5, ZF, 8, 9.2, '#d0c8b4', { lit: night, door: '#2a1a12', number: '20' });
+  doors.house = bayHouse(b, -21.5, ZF, 8, 9.2, '#a8b4a0', { lit: true, sign: 'CROFT · BOARD RESIDENCE', number: '16', card: 'VACANCIES' });
+  doors.surgery = bayHouse(b, -13.5, ZF, 8, 9.2, '#d0c8b4', { lit: night, door: '#2a1a12', number: '20' });
   b.box(0.6, 0.4, 0.04, doors.surgery.doorX + 0.9, 1.6, ZF + 0.07, sign('DR. BELL', 0.6, 0.4, '#b89040', '#1a1a1a'));
-  bayHouse(b, -6.5, ZF, 8, 10, '#9cb0b4', { lit: night, card: 'APARTMENTS', number: '22' });
+  bayHouse(b, -5.75, ZF, 6.5, 10, '#9cb0b4', { lit: night, card: 'APARTMENTS', number: '22' });
   doors.insurance = bayHouse(b, 1.5, ZF, 8, 9.2, '#b8b0a0', { lit: night, sign: 'NORTHERN LIFE ASSURANCE', signW: 3.4, door: '#3a2a1a', doorOff: 2.9 });
   // kütüphane: taş, sütunlu
   const lib = M('#ffffff', { map: T.brick('#8a8478', [5, 3]), roughness: 1 });
@@ -184,33 +182,29 @@ export function buildSeaside(scene, o) {
   b.box(1.3, 2.8, 0.08, 11, 1.4, ZF + 0.03, M('#ffffff', { map: T.wood('#2a1a10') }));
   for (const wx of [7.2, 8.6, 13.4, 14.8]) b.box(0.8, 2.0, 0.05, wx, 6.8, ZF + 0.03, M(night ? '#ffc070' : '#14161a', night ? { emissive: '#ff9a30', emissiveIntensity: 0.6 } : {}), { cast: false });
   doors.archive = { doorX: 11, doorZ: ZF + 0.6, dir: 1 };
-  bayHouse(b, 20.5, ZF, 7, 9.0, '#b0a898', { lit: night, card: 'APARTMENTS' });
   // karakol: kırmızı tuğla
   const pol = M('#ffffff', { map: T.brick('#6a3428', [5, 3]) });
-  b.box(12, 7.5, 8, 30, 3.75, ZF - 4, pol, { solid: true });
-  b.box(12.4, 0.3, 8.4, 30, 7.6, ZF - 4, M('#2a2622'));
-  for (let wx = 25; wx <= 35; wx += 2) if (Math.abs(wx - 27) > 0.8 && Math.abs(wx - 33) > 0.8) [1.8, 4.8].forEach(y => b.box(0.8, 1.3, 0.05, wx, y, ZF + 0.03, M(night && Math.random() < 0.5 ? '#ffc070' : '#12141a', night ? { emissive: '#ff9a30', emissiveIntensity: 0.7 } : {}), { cast: false }));
-  b.box(4, 0.5, 0.06, 28.5, 3.2, ZF + 0.06, sign('POLICE STATION', 4, 0.5, '#1a1a22', '#e8e0c8'));
-  b.box(1.1, 2.3, 0.08, 27, 1.15, ZF + 0.03, M('#ffffff', { map: T.wood('#1a1a22') }));
-  b.box(0.3, 0.4, 0.3, 27, 2.75, ZF + 0.35, M('#4a7aff', { emissive: '#3060ff', emissiveIntensity: night ? 2 : 0.5, transparent: true, opacity: 0.9 }), { cast: false });
-  if (night) b.lamp(27, 2.6, ZF + 0.8, '#6090ff', 3, 5);
-  doors.police = { doorX: 27, doorZ: ZF + 0.6, dir: 1 };
-  b.box(1.0, 2.2, 0.08, 33, 1.1, ZF + 0.03, M('#ffffff', { map: T.wood('#2a2a2a') }));
-  b.box(1.4, 0.35, 0.05, 33, 2.45, ZF + 0.06, sign('ADLİ TIP', 1.4, 0.35, '#2a2a2a', '#d8e8e0'));
-  doors.lab = { doorX: 33, doorZ: ZF + 0.6, dir: 1 };
-  b.box(0.3, 0.4, 0.08, 30.2, 1.5, ZF + 0.05, M('#8a6a3a'));
-  b.sphere(0.07, 30.2, 1.55, ZF + 0.12, M('#c9a060', { metalness: 0.8, roughness: 0.3 }));
-  bayHouse(b, 39.5, ZF, 7, 9.0, '#a49c8c', { lit: night });
+  b.box(12, 7.5, 8, 24, 3.75, ZF - 4, pol, { solid: true });
+  b.box(12.4, 0.3, 8.4, 24, 7.6, ZF - 4, M('#2a2622'));
+  for (let wx = 19; wx <= 29; wx += 2) if (Math.abs(wx - 21) > 0.8 && Math.abs(wx - 27) > 0.8) [1.8, 4.8].forEach(y => b.box(0.8, 1.3, 0.05, wx, y, ZF + 0.03, M(night && Math.random() < 0.5 ? '#ffc070' : '#12141a', night ? { emissive: '#ff9a30', emissiveIntensity: 0.7 } : {}), { cast: false }));
+  b.box(4, 0.5, 0.06, 22.5, 3.2, ZF + 0.06, sign('POLICE STATION', 4, 0.5, '#1a1a22', '#e8e0c8'));
+  b.box(1.1, 2.3, 0.08, 21, 1.15, ZF + 0.03, M('#ffffff', { map: T.wood('#1a1a22') }));
+  b.box(0.3, 0.4, 0.3, 21, 2.75, ZF + 0.35, M('#4a7aff', { emissive: '#3060ff', emissiveIntensity: night ? 2 : 0.5, transparent: true, opacity: 0.9 }), { cast: false });
+  if (night) b.lamp(21, 2.6, ZF + 0.8, '#6090ff', 3, 5);
+  doors.police = { doorX: 21, doorZ: ZF + 0.6, dir: 1 };
+  b.box(1.0, 2.2, 0.08, 27, 1.1, ZF + 0.03, M('#ffffff', { map: T.wood('#2a2a2a') }));
+  b.box(1.4, 0.35, 0.05, 27, 2.45, ZF + 0.06, sign('ADLİ TIP', 1.4, 0.35, '#2a2a2a', '#d8e8e0'));
+  doors.lab = { doorX: 27, doorZ: ZF + 0.6, dir: 1 };
   // uçlar
-  b.solid(-42.5, -42, -12, 7); b.solid(42, 42.5, -12, 7); b.solid(-42, 42, ZF - 0.4, ZF - 0.2);
+  b.solid(-33.5, -33, -12, 7); b.solid(33, 33.5, -12, 7); b.solid(-33, 33, ZF - 0.4, ZF - 0.2);
   // yol fırtına yüzünden kapalı: uçlarda bariyer, ötesi siste kaybolan evler
-  [-42.3, 42.3].forEach(x => {
+  [-33.3, 33.3].forEach(x => {
     b.box(0.12, 0.12, 12, x, 0.9, -0.5, M('#c8b8a0')); b.box(0.12, 0.12, 12, x, 0.5, -0.5, M('#8a2a1a'));
     [-6, -2, 2, 5.5].forEach(z => b.box(0.15, 1.0, 0.15, x, 0.5, z, M('#4a3a2a')));
     b.box(0.05, 0.5, 1.6, x + (x < 0 ? -0.1 : 0.1), 1.3, 1, sign('ROAD CLOSED', 1.6, 0.5, '#e8e0c8', '#7a1a1a'), { ry: x < 0 ? Math.PI / 2 : -Math.PI / 2 });
   });
-  bayHouse(b, -46, ZF, 7, 9.0, '#9a9488', {}); bayHouse(b, -53, ZF, 7, 9.4, '#a89c8c', {});
-  bayHouse(b, 46.5, ZF, 7, 9.2, '#a8a090', {}); bayHouse(b, 53.5, ZF, 7, 8.8, '#948c80', {});
+  bayHouse(b, -37, ZF, 7, 9.0, '#9a9488', {}); bayHouse(b, -44, ZF, 7, 9.4, '#a89c8c', {});
+  bayHouse(b, 37.5, ZF, 7, 9.2, '#a8a090', {}); bayHouse(b, 44.5, ZF, 7, 8.8, '#948c80', {});
 
   // gezinti yolu: camlı sığınak, banklar, afişler, lambalar
   const shelter = (x) => {
@@ -221,24 +215,24 @@ export function buildSeaside(scene, o) {
     b.box(3.0, 0.08, 0.5, x, 0.5, 5.4, M('#ffffff', { map: T.wood('#5a4030') })); b.solid(x - 1.6, x + 1.6, 5.1, 5.9);
     return g;
   };
-  shelter(-18); shelter(28);
+  shelter(-16); shelter(22);
   const bench = (x, z) => { b.box(1.8, 0.07, 0.5, x, 0.48, z, M('#ffffff', { map: T.wood('#5a4030') })); b.box(1.8, 0.4, 0.06, x, 0.75, z + 0.24, M('#ffffff', { map: T.wood('#5a4030') })); b.solid(x - 0.9, x + 0.9, z - 0.25, z + 0.3); };
-  bench(-8, 5.6); bench(2, 5.6); bench(22, 5.6); bench(-34, 5.6);
+  bench(-8, 5.6); bench(2, 5.6); bench(22, 5.6); bench(-26, 5.6);
   const poster = T.picture('posterSea', 128, 180, (g, w, h) => { g.fillStyle = '#d8c8a0'; g.fillRect(0, 0, w, h); g.fillStyle = '#7a1a1a'; g.font = 'bold 18px serif'; g.fillText('BATHING', 20, 30); g.fillText('TONIC', 30, 52); g.fillStyle = '#2a2a2a'; g.font = '11px serif'; g.fillText('Sea air cures', 26, 80); g.fillText('the nerves', 32, 96); g.fillStyle = '#2e4a46'; g.fillRect(14, 110, 100, 54); });
   b.cyl(0.35, 0.35, 2.8, -11, 1.4, -4.4, M('#2e4a46'), { solid: true });
   b.cyl(0.36, 0.36, 1.2, -11, 1.6, -4.4, M('#ffffff', { map: poster }));
   b.sphere(0.36, -11, 2.85, -4.4, M('#2e4a46'), { sy: 0.5 });
-  [[-36, 4.2], [-24, -4.6], [-12, 4.2], [-2, -4.6], [6, 4.2], [18, -4.6], [24, 4.2], [36, -4.6]].forEach(([x, z], i) => promLamp(b, x, z, night, !o.mobile || i % 2 === 0));
+  [[-28, 4.2], [-20, -4.6], [-10, 4.2], [-2, -4.6], [6, 4.2], [17, -4.6], [26, 4.2], [30, -4.6]].forEach(([x, z], i) => promLamp(b, x, z, night, !o.mobile || i % 2 === 0));
 
   // tramvay (eve dönüş)
-  const tram = new THREE.Group(); tram.position.set(-38.3, 0, 0.27);   // haritanın batı ucunda, evlerin önünü kapatmaz
+  const tram = new THREE.Group(); tram.position.set(-29.3, 0, 0.27);   // haritanın batı ucunda, evlerin önünü kapatmaz
   const cream = M('#e8dcc0', { roughness: 0.6 }), green = M('#2e4a46', { roughness: 0.5 });
   b.box(7, 1.2, 2.2, 0, 0.95, 0, green, { parent: tram }); b.box(7, 1.0, 2.2, 0, 2.05, 0, cream, { parent: tram });
   b.box(7.2, 0.12, 2.3, 0, 2.6, 0, M('#3a3a3a'), { parent: tram }); b.box(5, 0.9, 2.0, 0, 3.1, 0, cream, { parent: tram });
   for (let i = -3; i <= 3; i++) [1.11, -1.11].forEach(z => b.box(0.7, 0.7, 0.03, i * 0.9, 2.05, z, M(night ? '#ffd080' : '#2a3036', night ? { emissive: '#ffa040', emissiveIntensity: 0.8 } : { roughness: 0.1 }), { parent: tram, cast: false }));
   b.box(3, 0.35, 0.03, 0, 1.0, 1.12, sign('PROMENADE', 3, 0.35, '#2e4a46', '#e8dcc0'), { parent: tram });
   b.cyl(0.03, 0.03, 2.4, 0, 4.4, 0, M('#222'), { parent: tram, rz: 0.5 });
-  b.add(tram); b.solid(-41.9, -34.7, -0.9, 1.4);
+  b.add(tram); b.solid(-32.9, -25.7, -0.9, 1.4);
 
   // martılar
   const gullM = M('#e8e8e8', { roughness: 0.8, side: THREE.DoubleSide });
@@ -267,13 +261,13 @@ export function buildSeaside(scene, o) {
   L('archive', 'Kütüphaneye gir (okuma salonu)', doors.archive);
   L('police', 'Karakola gir', doors.police);
   L('lab', 'Karakolun arka odasına gir (küvetler)', doors.lab);
-  b.item({ id: 'acc', kind: 'acc', label: 'Müfettiş Neale\'e raporu sun', pos: new THREE.Vector3(30.2, 1.35, ZF + 0.12), r: 0.3, reach: 2.6, sign: { x: 30.2, y: 1.95, z: ZF + 0.08, ry: 0, mount: 1, w: 1.4, h: 0.6, click: 1 } });
-  b.item({ id: 'home', kind: 'goHome', label: 'Tramvaya bin, eve dön', pos: new THREE.Vector3(-38.3, 1.3, 0.27), r: 1.4, reach: 3 });
+  b.item({ id: 'acc', kind: 'acc', label: 'Müfettiş Neale\'e raporu sun', pos: new THREE.Vector3(24, 1.35, ZF + 0.12), r: 0.3, reach: 2.6, sign: { x: 24, y: 1.95, z: ZF + 0.08, ry: 0, mount: 1, w: 1.4, h: 0.6, click: 1 } });
+  b.item({ id: 'home', kind: 'goHome', label: 'Tramvaya bin, eve dön', pos: new THREE.Vector3(-29.3, 1.3, 0.27), r: 1.4, reach: 3 });
 
   scene.add(b.g);
   const at = d => ({ x: d.doorX, z: d.doorZ + 1.4, yaw: Math.PI });
   const spawnAt = { lodging: at(doors.house), surgery: at(doors.surgery), insurance: at(doors.insurance), archive: at(doors.archive), police: at(doors.police), lab: at(doors.lab) };
-  return Object.assign(b, { api: {}, dark: night, spawn: { x: -29.5, z: 2.6, yaw: -Math.PI / 2 }, spawnAt, exit: () => false });
+  return Object.assign(b, { api: {}, dark: night, spawn: { x: -23.5, z: 2.6, yaw: -Math.PI / 2 }, spawnAt, exit: () => false });
 }
 
 /* ---------------- ortak iç mekan ışığı ---------------- */
@@ -335,7 +329,7 @@ export function buildLodging(scene, o) {
   b.box(9.4, 0.1, 6.4, UX + 4.5, 2.65, 3, M('#ffffff', { map: T.plaster('#6e685e', [2, 2]) }));
   const pw2 = M('#ffffff', { map: T.wallpaper('#3a4440', '#44504a', [3, 1]) });
   b.wall('x', 6, UX - 0.1, UX + 9.1, 2.7, 0.2, pw2); b.wall('x', 0, UX - 0.1, UX + 9.1, 2.7, 0.2, pw2);
-  b.wall('z', UX, 0, 6, 2.7, 0.2, pw2); b.wall('z', UX + 9, 0, 6, 2.7, 0.2, pw2);
+  b.wall('z', UX, 0, 6, 2.7, 0.2, pw2); b.wall('z', UX + 9, 0, 6, 2.7, 0.2, pw2, [{ a: 1, b: 2.2, y0: 1.0, y1: 2.2 }]);
   // banyo bölmesi: x 18..22, z 0..3; kapı z=3, x 20..21 (kilitsiz)
   const tileW = M('#ffffff', { map: T.tiles('#dcd8cc', '#cfcabe', [6, 3]), roughness: 0.4 });
   b.wall('x', 3, UX, UX + 4, 2.7, 0.12, tileW, [{ a: UX + 1.8, b: UX + 2.8, y0: 0, y1: 2.1 }]);
@@ -356,8 +350,15 @@ export function buildLodging(scene, o) {
   b.box(1.5, 0.45, 2.0, UX + 7.6, 0.3, 1.4, M('#ffffff', { map: T.fabric('#d8d0c0') }), { solid: true });
   b.box(1.5, 0.9, 0.08, UX + 7.6, 0.6, 0.38, dw);
   const valise = b.box(0.7, 0.22, 0.45, UX + 6.6, 0.12, 1.5, M('#5a3a22', { roughness: 0.6 }));
-  b.box(0.9, 1.9, 0.5, UX + 8.6, 0.95, 4.6, dw, { solid: true });
+  // gardırop: iki kapaklı, pirinç kulplu, taç ve ayaklı
+  b.box(0.55, 1.85, 1.1, UX + 8.62, 1.0, 4.6, dw, { solid: true });
+  b.box(0.62, 0.12, 1.2, UX + 8.6, 1.98, 4.6, M('#ffffff', { map: T.wood('#2a1a10') }));
+  b.box(0.02, 1.6, 0.02, UX + 8.34, 1.0, 4.6, M('#1a100a'));
+  [4.52, 4.68].forEach(z => b.sphere(0.035, UX + 8.32, 1.05, z, M('#c9a060', { metalness: 0.8, roughness: 0.3 })));
+  [[4.1], [5.1]].forEach(([z]) => b.box(0.08, 0.08, 0.08, UX + 8.4, 0.04, z, dw));
+  // doğu penceresi: duvarda açıklık, dışarıda gri deniz/gök
   b.window('z', UX + 9, 1, 2.2, 1.0, 2.2, M('#e8e2d4'));
+  b.plane(2.2, 2.2, UX + 9.6, 1.6, 1.6, M('#5a646a', { emissive: '#3a444a', emissiveIntensity: 0.25 }), { ry: -Math.PI / 2, recv: false });
   lampHang(b, UX + 6.5, 2.1, 3.5, dark, false, 3);
   b.item({ id: 'b0', kind: 'hs', label: 'Küvet', mesh: tub, reach: 2.0 });
   b.item({ id: 'b1', kind: 'hs', label: 'Banyo kapısı', mesh: bdoor, reach: 2.0 });

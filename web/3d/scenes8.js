@@ -218,7 +218,7 @@ export function buildCloverRoom(scene, o) {
 
 export function buildCraneRoom(scene, o) {
   const b = new Builder();
-  const dark = inside(b, scene, o, [[3.4, 2.7, 3.8]]);   // dolgu ışığı tavanda, Crane'in yüzünün dibinde değil
+  const dark = inside(b, scene, o, [[3.4, 2.2, 3.8]]);   // dolgu ışığı tavanda, Crane'in yüzünün dibinde değil
   room(b, { x0: 0, x1: 6, z0: 0, z1: 5, h: 2.8, door: 5, wall: M('#ffffff', { map: T.wallpaper('#2a3040', '#323848', [2, 1]) }), holesN: [{ a: 1.4, b: 2.8, y0: 0.9, y1: 2.3 }] });
   b.window('x', 0, 1.4, 2.8, 0.9, 2.3, M('#2a1a12'));
   b.box(1.4, 0.07, 0.7, 1.4, 0.76, 3.6, wood('#2a1a10'), { solid: true }); b.box(1.3, 0.72, 0.6, 1.4, 0.36, 3.6, wood('#2a1a10'));
