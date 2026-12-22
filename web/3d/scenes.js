@@ -5,6 +5,11 @@ import { glassMat, Builder, M, T, skyDome, skyColors, rain, fixUV } from './kit.
 
 const H = 2.7; // tavan yüksekliği
 
+// Abajur: yanarken içindeki ışıktan etkilenmez, yoksa bembeyaz patlar
+const abajur = yanik => yanik
+  ? new THREE.MeshBasicMaterial({ color: '#d9a45c', side: THREE.DoubleSide })
+  : M('#f0e4cc', { side: THREE.DoubleSide });
+
 /* ---------------- ortak: gökyüzü + ışık ---------------- */
 export function environment(b, scene, hour, opts) {
   const s = skyColors(hour);
@@ -151,8 +156,8 @@ export function buildHome(scene, o) {
   b.box(0.36, 0.14, 0.02, 0.33, 0.38, 2.4, woodD);
   // komodin lambası
   b.cyl(0.05, 0.07, 0.3, 0.25, 0.7, 2.12, M('#c9a060', { metalness: 0.5, roughness: 0.4 }));
-  b.cyl(0.08, 0.15, 0.18, 0.25, 0.9, 2.12, M('#f0e0c0', { emissive: night ? '#ffcf80' : '#000', emissiveIntensity: night ? 0.9 : 0, side: THREE.DoubleSide }));
-  if (night) b.lamp(0.3, 0.95, 2.2, '#ffc070', 2.2, 4);
+  b.cyl(0.08, 0.15, 0.18, 0.25, 0.9, 2.12, abajur(night));
+  if (night) b.lamp(0.45, 1.05, 2.2, '#ffc070', 0.9, 4);
   // kedi Pamuk ya da Kemal'in kahvesi
   if (isAsli) {
     const cat = new THREE.Group(); cat.position.set(1.95, 0.7, 3.55); cat.rotation.y = -0.6;
@@ -210,11 +215,12 @@ export function buildHome(scene, o) {
   b.plane(1.6, 2.2, 2.6, 0.005, 2.7, M('#ffffff', { map: T.fabric('#5a2a30', [3, 3]) }), { rx: -Math.PI / 2 });
   // pencere etkileşimi
   b.item({ id: 'win', kind: 'home', label: 'Pencere', pos: new THREE.Vector3(2.0, 1.5, 0.05), r: 0.6 });
-  // tavan lambası
-  const shadeM = M('#f0e4cc', { emissive: night ? '#ffcf80' : '#000', emissiveIntensity: night ? 1 : 0, side: THREE.DoubleSide });
+  // tavan lambası: ışık uzaklıkla yavaş azalır, yoksa dibindeki tavan bembeyaz yanarken yer karanlıkta kalıyor
+  const tavanLambasi = (x, guc, golge) => { b.lamp(x, H - 0.75, 2.25, '#ffd090', guc, 7, golge).decay = 0.7; };
+  const shadeM = abajur(night);
   b.cyl(0.005, 0.005, 0.4, 2, H - 0.2, 2.25, trim);
   b.cyl(0.12, 0.26, 0.2, 2, H - 0.45, 2.25, shadeM, { cast: false });
-  if (night) b.lamp(2, H - 0.6, 2.25, '#ffd090', 7, 7, o.shadows);
+  if (night) tavanLambasi(2, 2.6, o.shadows);
 
   /* ---- salon ---- */
   const sofaM = M('#ffffff', { map: T.fabric(ch.sofa) });
@@ -243,7 +249,7 @@ export function buildHome(scene, o) {
   b.cyl(0.07, 0.08, 0.02, 9.25, 0.79, 0.3, M('#2a3a2a', { metalness: 0.5 }));
   b.cyl(0.012, 0.012, 0.35, 9.25, 0.96, 0.3, M('#2a3a2a', { metalness: 0.5 }));
   b.cyl(0.04, 0.12, 0.1, 9.2, 1.12, 0.35, M('#1e4a2e', { emissive: night ? '#ffd090' : '#000', emissiveIntensity: night ? 0.4 : 0, side: THREE.DoubleSide }));
-  if (night) b.lamp(9.15, 1.0, 0.45, '#ffd090', 2.5, 3);
+  if (night) b.lamp(9.0, 1.15, 0.6, '#ffd090', 0.8, 3);
   // mantar pano: fotoğraflar ve kırmızı ip
   const board = T.picture('board', 256, 160, (g, w, h) => {
     g.fillStyle = '#a07a50'; g.fillRect(0, 0, w, h);
@@ -265,12 +271,12 @@ export function buildHome(scene, o) {
   // ayaklı lamba
   b.cyl(0.14, 0.14, 0.03, 4.55, 0.015, 4.15, trim);
   b.cyl(0.015, 0.015, 1.5, 4.55, 0.77, 4.15, trim);
-  b.cyl(0.14, 0.24, 0.28, 4.55, 1.62, 4.15, M('#efe0c0', { emissive: night ? '#ffcf80' : '#000', emissiveIntensity: night ? 0.9 : 0, side: THREE.DoubleSide }), { cast: false });
-  if (night) b.lamp(4.6, 1.5, 4.0, '#ffc878', 4, 6, o.shadows && !o.mobile);
+  b.cyl(0.14, 0.24, 0.28, 4.55, 1.62, 4.15, abajur(night), { cast: false });
+  if (night) b.lamp(4.75, 1.45, 3.8, '#ffc878', 1.4, 6, o.shadows && !o.mobile);
   // salon tavan lambası
   b.cyl(0.005, 0.005, 0.4, 7, H - 0.2, 2.25, trim);
   b.cyl(0.12, 0.26, 0.2, 7, H - 0.45, 2.25, shadeM, { cast: false });
-  if (night) b.lamp(7, H - 0.6, 2.25, '#ffd090', 6, 7);
+  if (night) tavanLambasi(7, 2.4, false);
   b.plane(2.4, 1.6, 6.1, 0.005, 2.9, M('#ffffff', { map: T.fabric('#3a2a22', [3, 3]) }), { rx: -Math.PI / 2 });
   b.item({ id: 'win2', kind: 'home', label: 'Pencere', pos: new THREE.Vector3(6.4, 1.5, 0.05), r: 0.6 });
   // portmanto
