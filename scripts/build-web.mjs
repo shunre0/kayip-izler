@@ -20,7 +20,7 @@ if (!html.includes('src="net.js"')) {
 // claude.ai'ye özgü yazıları uygulamaya uyarla
 html = html
   .replace('Bulut kaydı açık. Oda kodunu paylaşarak birlikte oynayabilirsiniz.',
-    'Oyun bu cihazda kaydedilir. Oda kodunu paylaşarak birlikte oynayabilirsiniz; odaya katılmak için save sahibinin oyunda açık olması gerekir.')
+    'Oyun bu cihazda kaydedilir. Oda kodunu paylaşarak birlikte oynayabilirsiniz; odaya katılmak için kayıt sahibinin oyunda açık olması gerekir.')
   .replace('Bulut kaydına bağlanılıyor… Bağlanamazsa oyun bu cihazda kaydedilir.', 'Hazırlanıyor…')
   .replace('Bulut kaydı başarısız, bu cihazda saklandı.', 'Ortağına ulaşılamadı, bu cihazda saklandı.');
 writeFileSync('dist/index.html', html);
