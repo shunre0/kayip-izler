@@ -19,6 +19,7 @@ import { buildEnglewood, buildCallowhill, buildFidelity, buildCarrieRoom, buildM
 import { initMenu, menuOpen, openMenu } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
 import { person, glassMat } from './kit.js';
+import { detective, preloadDetective } from './detective.js';
 import { breath, creak, settings, nowSpeaking } from './audio.js';
 
 (function () {
@@ -769,6 +770,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     const seen = new Set();
     for (const p of st.peers || []) {
       const pr = p.presence;
+      if (!p.sameTab && pr && pr.ch && sc) preloadDetective(pr.ch);
       if (p.sameTab || !pr || !sc || pr.sc !== sc || pr.x == null || !KI.CH[pr.ch] || pr.ch === st.ch) continue;
       seen.add(p.id);
       let o = mateObjs.get(p.id);
@@ -776,11 +778,15 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       if (!o) {
         const f = KI.CH[pr.ch].face;
         const look = { skin: f.skin, hair: f.hair, cloth: f.cloth, legs: '#1e1a18', female: !!f.female, hat: pr.ch === 'kemal' ? '#2a2420' : null, mous: !!f.mous };
-        const g = person({ add: x => scene.add(x) }, pr.x, pr.z, (pr.ry || 0) + Math.PI, look);
+        // model inmezse (bağlantı koptuysa) eski sade beden görünür
+        const g = detective(pr.ch, pr.x, pr.z, (pr.ry || 0) + Math.PI, g0 => g0.add(person({ add() {} }, 0, 0, 0, look)));
+        scene.add(g);
         o = { g, scene, ch: pr.ch }; mateObjs.set(p.id, o);
       }
       const k = Math.min(1, dt * 6), g = o.g;
-      g.position.x += (pr.x - g.position.x) * k; g.position.z += (pr.z - g.position.z) * k;
+      const mx = (pr.x - g.position.x) * k, mz = (pr.z - g.position.z) * k;
+      g.position.x += mx; g.position.z += mz;
+      g.userData.walk(dt > 0 ? Math.hypot(mx, mz) / dt : 0, dt);
       let dy = (pr.ry || 0) + Math.PI - g.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
       g.rotation.y += dy * k;
     }

@@ -25,6 +25,13 @@ html = html
   .replace('Bulut kaydı başarısız, bu cihazda saklandı.', 'Ortağına ulaşılamadı, bu cihazda saklandı.');
 writeFileSync('dist/index.html', html);
 
+// 3D karakter modelleri: file:// ile de açılsın diye .glb yerine base64 taşıyan .js
+for (const f of readdirSync('dist/models').filter(f => f.endsWith('.glb'))) {
+  const id = f.slice(0, -4);
+  writeFileSync(`dist/models/${id}.js`, `(window.KAYIP_MODEL=window.KAYIP_MODEL||{}).${id}="${readFileSync('dist/models/' + f).toString('base64')}";\n`);
+  rmSync('dist/models/' + f);
+}
+
 // çevrimdışı kopya: sesler hariç bütün dosyalar listelenir, sürüm içerikten türetilir
 const files = readdirSync('dist', { recursive: true, withFileTypes: true }).filter(d => d.isFile())
   .map(d => `${d.parentPath}/${d.name}`.replace(/\\/g, '/').replace(/^dist\//, ''))
