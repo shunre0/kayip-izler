@@ -25,6 +25,7 @@ html = html
   .replace('Bulut kaydı başarısız, bu cihazda saklandı.', 'Ortağına ulaşılamadı, bu cihazda saklandı.');
 writeFileSync('dist/index.html', html);
 
+rmSync('dist/models/rig.json', { force: true });   // 3d.js'in içine paketlendi
 // 3D karakter modelleri: file:// ile de açılsın diye .glb yerine base64 taşıyan .js
 for (const f of readdirSync('dist/models').filter(f => f.endsWith('.glb'))) {
   const id = f.slice(0, -4);
@@ -36,7 +37,11 @@ for (const f of readdirSync('dist/models').filter(f => f.endsWith('.glb'))) {
 const files = readdirSync('dist', { recursive: true, withFileTypes: true }).filter(d => d.isFile())
   .map(d => `${d.parentPath}/${d.name}`.replace(/\\/g, '/').replace(/^dist\//, ''))
   .filter(f => !f.endsWith('.mp3') && !f.endsWith('.txt') && f !== 'service-worker.js').sort();
-const sw = readFileSync('web/service-worker.js', 'utf8'), hash = createHash('sha256').update(sw);
-for (const f of files) hash.update(f).update(readFileSync('dist/' + f));
-writeFileSync('dist/service-worker.js', sw.replace('__SURUM__', hash.digest('hex').slice(0, 12)).replace('/*__DOSYALAR__*/', files.map(f => JSON.stringify(f)).join(', ')));
+// karakter modelleri büyüktür: ayrı listelenir, her biri kendi içeriği değişince yenilenir
+const models = files.filter(f => f.startsWith('models/')), rest = files.filter(f => !f.startsWith('models/'));
+const mark = f => createHash('sha256').update(readFileSync('dist/' + f)).digest('hex').slice(0, 10);
+const list = JSON.stringify(Object.fromEntries(models.map(f => [f, mark(f)])));
+const sw = readFileSync('web/service-worker.js', 'utf8'), hash = createHash('sha256').update(sw).update(list);
+for (const f of rest) hash.update(f).update(readFileSync('dist/' + f));
+writeFileSync('dist/service-worker.js', sw.replace('__SURUM__', hash.digest('hex').slice(0, 12)).replace('/*__DOSYALAR__*/', rest.map(f => JSON.stringify(f)).join(', ')).replace('{/*__MODELLER__*/}', list));
 console.log('dist/ hazır');

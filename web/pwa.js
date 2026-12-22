@@ -24,7 +24,7 @@
     if ((await p.userChoice).outcome === 'accepted') document.body.classList.remove('pwaekle');
   });
 
-  // ana ekrandan açılınca karakter sesleri arka planda iner; web'de gezen birine onlarca MB indirtilmez
+  // ana ekrandan açılınca karakter sesleri, sonra 3D karakter modelleri arka planda iner; web'de gezen birine onlarca MB indirtilmez
   async function sesler() {
     const v = window.KAYIP_VOICES; if (!v || !navigator.onLine || (navigator.connection && navigator.connection.saveData)) return;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -42,6 +42,6 @@
     const dene = () => { if (yenile && document.querySelector('.hero')) location.reload(); };
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (eskiVar) { yenile = true; dene(); } });
     setInterval(dene, 3000);
-    try { await navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }); await navigator.serviceWorker.ready; if (kurulu()) sesler(); } catch (e) { /* çevrimdışı kopya olmadan da oynanır */ }
+    try { await navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }); await navigator.serviceWorker.ready; if (kurulu()) { await sesler(); if (navigator.onLine && !(navigator.connection && navigator.connection.saveData)) navigator.serviceWorker.controller?.postMessage('modeller'); } } catch (e) { /* çevrimdışı kopya olmadan da oynanır */ }
   });
 })();

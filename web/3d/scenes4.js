@@ -1,6 +1,7 @@
 // Vaka 3 (Corrèze, Ocak 1840): karlı köy, Glandier şatosu, dökümhane ve değirmen, eczane, adliye, mezarlık.
+import { npc } from './detective.js';
 import * as THREE from 'three';
-import { Builder, M, T, person } from './kit.js';
+import { Builder, M, T } from './kit.js';
 import { environment } from './scenes.js';
 import { sign, paper, room, lampHang } from './scenes3.js';
 
@@ -253,9 +254,9 @@ export function buildChateau(scene, o) {
   const hatch = b.box(1.0, 0.06, 1.0, 1.2, 0.03, 1.2, M('#ffffff', { map: T.wood('#2a1a10') }));
   lampHang(b, 4, H - 0.8, 4.2, true, false, 3); lampHang(b, 10.5, H - 0.8, 3.5, true, false, 2.2); lampHang(b, 15.5, H - 0.8, 3.5, true, false, 2.6);
   const npcs = {};
-  npcs.marianne = person(b, 16.8, 2.4, -Math.PI / 2 - 0.5, o.P.marianne, { sit: true }); b.box(0.5, 0.05, 0.5, 16.9, 0.46, 2.4, dw); b.solid(16.5, 17.2, 2.1, 2.7);
-  npcs.madame = person(b, 5.6, 1.6, -0.6, o.P.madame, { sit: true }); b.box(0.55, 0.05, 0.55, 5.6, 0.46, 1.5, dw); b.solid(5.3, 5.9, 1.3, 1.9);
-  npcs.anne = person(b, 1.0, 6.0, Math.PI / 2, o.P.anne); b.solid(0.75, 1.25, 5.75, 6.25);
+  npcs.marianne = npc(b, 16.8, 2.4, -Math.PI / 2 - 0.5, o.P.marianne, { sit: true }); b.box(0.5, 0.05, 0.5, 16.9, 0.46, 2.4, dw); b.solid(16.5, 17.2, 2.1, 2.7);
+  npcs.madame = npc(b, 5.6, 1.6, -0.6, o.P.madame, { sit: true }); b.box(0.55, 0.05, 0.55, 5.6, 0.46, 1.5, dw); b.solid(5.3, 5.9, 1.3, 1.9);
+  npcs.anne = npc(b, 1.0, 6.0, Math.PI / 2, o.P.anne); b.solid(0.75, 1.25, 5.75, 6.25);
   b.item({ id: 'l0', kind: 'hs', label: 'Charles\'ın yatağı', mesh: bed, reach: 2.2 });
   b.item({ id: 'l1', kind: 'hs', label: 'Komodinin arkası', mesh: glass, reach: 2.0, hidden: true });
   b.item({ id: 'l2', kind: 'hs', label: 'Marianne\'ın çalışma masası', mesh: letter, reach: 2.0 });
@@ -309,7 +310,7 @@ export function buildMill(scene, o) {
   b.cyl(0.085, 0.085, 0.03, 9.5, 1.56, 2.4, M('#8a2a2a'));
   lampHang(b, 4, H - 1.0, 1.5, dark, false, 3);
   const npcs = {};
-  npcs.barral = person(b, 4, 0.5, 0, o.P.barral, { sit: true }); b.solid(3.7, 4.3, 0.2, 0.8);
+  npcs.barral = npc(b, 4, 0.5, 0, o.P.barral, { sit: true }); b.solid(3.7, 4.3, 0.2, 0.8);
   b.item({ id: 'm0', kind: 'hs', label: 'Kâtibin masası', mesh: ledger, reach: 2.0 });
   b.item({ id: 'm1', kind: 'hs', label: 'Ambardaki raf', mesh: jar, reach: 2.2 });
   talkItem(b, 'barral', npcs.barral, o.P);
@@ -340,7 +341,7 @@ export function buildVillagePharmacy(scene, o) {
   b.cyl(0.1, 0.07, 0.14, 2.2, 1.03, 2.1, M('#e8e4dc', { roughness: 0.3 }));
   lampHang(b, 3, H - 0.6, 2.2, dark, false, 4);
   const npcs = {};
-  npcs.fayolle = person(b, 2.8, 1.3, 0, o.P.fayolle); b.solid(2.55, 3.05, 1.05, 1.55);
+  npcs.fayolle = npc(b, 2.8, 1.3, 0, o.P.fayolle); b.solid(2.55, 3.05, 1.05, 1.55);
   b.item({ id: 'p0', kind: 'hs', label: 'Zehir defteri', mesh: book, reach: 2.0 });
   b.item({ id: 'p1', kind: 'hs', label: 'Defterin sonraki sayfası', mesh: page2, reach: 2.0 });
   talkItem(b, 'fayolle', npcs.fayolle, o.P, 2.8);
@@ -378,8 +379,8 @@ export function buildCourt(scene, o) {
   b.cyl(0.06, 0.08, 0.3, 9.0, 1.08, 4.4, M('#6a6a6a', { metalness: 0.6 }));
   lampHang(b, 3, H - 0.6, 2, dark, false, 4); lampHang(b, 8.2, H - 0.6, 4.6, true, false, 3);
   const npcs = {};
-  npcs.moreau = person(b, 3, 0.95, 0, o.P.moreau, { sit: true }); b.solid(2.7, 3.3, 0.65, 1.25);
-  npcs.mazel = person(b, 6.2, 2.4, -Math.PI / 2 - 0.3, o.P.mazel); b.solid(5.95, 6.45, 2.15, 2.65);
+  npcs.moreau = npc(b, 3, 0.95, 0, o.P.moreau, { sit: true }); b.solid(2.7, 3.3, 0.65, 1.25);
+  npcs.mazel = npc(b, 6.2, 2.4, -Math.PI / 2 - 0.3, o.P.mazel); b.solid(5.95, 6.45, 2.15, 2.65);
   b.item({ id: 'j0', kind: 'hs', label: 'Dosya: ilk otopsi raporu', mesh: file, reach: 2.2 });
   talkItem(b, 'moreau', npcs.moreau, o.P, 2.6); talkItem(b, 'mazel', npcs.mazel, o.P);
   scene.add(b.g);

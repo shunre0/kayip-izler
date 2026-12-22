@@ -2,7 +2,9 @@
 // herhangi bir dosya değişince sürüm değişir, yeni dosyalar topluca iner, eski kopya silinir.
 const SURUM = '__SURUM__';
 const DOSYALAR = [/*__DOSYALAR__*/];
-const OYUN = 'ki-oyun-' + SURUM, SES = 'ki-ses', YAZI = 'ki-yazi';
+// Karakter modelleri kurulumda inmez: ilk görüldüklerinde, ana ekrana eklenen oyunda ise açılınca sırayla saklanır (pwa.js ister)
+const MODELLER = {/*__MODELLER__*/};
+const OYUN = 'ki-oyun-' + SURUM, SES = 'ki-ses', YAZI = 'ki-yazi', MODEL = 'ki-model';
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -14,6 +16,8 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith('ki-oyun-') && k !== OYUN) await caches.delete(k);
+    const c = await caches.open(MODEL), gerek = new Set(Object.keys(MODELLER).map(modelAdi));
+    for (const r of await c.keys()) if (!gerek.has(r.url)) await c.delete(r);
     await self.clients.claim();
   })());
 });
@@ -36,6 +40,17 @@ async function ses(req) {
   }
   return parca(req, r);
 }
+const modelAdi = f => new URL(f + '?v=' + MODELLER[f], self.location).href;
+async function model(f) {
+  const c = await caches.open(MODEL), ad = modelAdi(f), eski = await c.match(ad);
+  if (eski) return eski;
+  const r = await fetch(ad);
+  if (r.ok) await c.put(ad, r.clone()).catch(() => {});   // yer kalmadıysa yine oynanır, sadece saklanmaz
+  return r;
+}
+self.addEventListener('message', e => {
+  if (e.data === 'modeller') e.waitUntil((async () => { for (const f of Object.keys(MODELLER)) await model(f).catch(() => {}); })());
+});
 async function yazi(req) {
   const c = await caches.open(YAZI), eski = await c.match(req);
   if (eski) return eski;
@@ -51,6 +66,7 @@ self.addEventListener('fetch', e => {
   if (u.origin !== kok.origin || !u.pathname.startsWith(kok.pathname)) return;
   const yol = u.pathname.slice(kok.pathname.length);
   if (yol.startsWith('voice/') && yol.endsWith('.mp3')) { e.respondWith(ses(req)); return; }
+  if (MODELLER[yol]) { e.respondWith(model(yol)); return; }
   const ad = yol === '' ? 'index.html' : yol;
   if (!DOSYALAR.includes(ad)) return;   // indirme sayfası gibi oyun dışı sayfalar doğrudan internetten
   e.respondWith((async () => (await (await caches.open(OYUN)).match(new URL(ad, kok).href)) || fetch(req))());

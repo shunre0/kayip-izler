@@ -1,7 +1,7 @@
 // Vaka 1'in diğer yerleri: kasaba (harita yerine), karakol, meydan, kuyu.
-import { npcModel } from './detective.js';
+import { npc } from './detective.js';
 import * as THREE from 'three';
-import { Builder, M, T, person, rain } from './kit.js';
+import { Builder, M, T, rain } from './kit.js';
 import { environment } from './scenes.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -307,10 +307,10 @@ export function buildStation(scene, o) {
   // karakterler
   const npcs = {};
   const P = o.P;
-  npcs.ruiz = npcModel(b, 'ruiz', 4.6, 1.46, 0, { sit: true }, () => person({ add() {} }, 0, 0, 0, P.ruiz, { sit: true })); b.solid(4.3, 4.9, 1.0, 1.6);
-  npcs.tomas = person(b, 9.55, 1.6, -Math.PI / 2, P.tomas, { sit: true });
-  npcs.rosa = person(b, 0.5, 4.6, Math.PI / 2, P.rosa, { sit: true });
-  npcs.ramon = person(b, 8.6, 5.6, -Math.PI * 0.7, P.ramon); b.solid(8.35, 8.85, 5.35, 5.85);
+  npcs.ruiz = npc(b, 4.6, 1.46, 0, P.ruiz, { sit: true }); b.solid(4.3, 4.9, 1.0, 1.6);
+  npcs.tomas = npc(b, 9.55, 1.6, -Math.PI / 2, P.tomas, { sit: true });
+  npcs.rosa = npc(b, 0.5, 4.6, Math.PI / 2, P.rosa, { sit: true });
+  npcs.ramon = npc(b, 8.6, 5.6, -Math.PI * 0.7, P.ramon); b.solid(8.35, 8.85, 5.35, 5.85);
 
   // etkileşimler
   b.item({ id: 's1', kind: 'hs', label: 'Doktor raporu', mesh: report, reach: 2.0 });
@@ -360,7 +360,7 @@ export function buildSquare(scene, o) {
   // Inés: kapısının önünde sandalyede
   const npcs = {};
   b.box(0.5, 0.06, 0.5, -3, 0.45, -5.6, woodL, { solid: true });
-  npcs.ines = person(b, -3, -5.75, 0, o.P.ines, { sit: true });
+  npcs.ines = npc(b, -3, -5.75, 0, o.P.ines, { sit: true });
   b.item({ id: 'ines', kind: 'talk', label: 'Konuş: ' + o.P.ines.name, mesh: npcs.ines, npc: npcs.ines, reach: 2.4 });
   b.item({ id: 'q1', kind: 'hs', label: 'Estancia bürosu', pos: new THREE.Vector3(6.9, 1.2, -1), r: 0.6, reach: 2.2 });
   // sokağa dönüş kemeri: girişteki kemerin eşi, ortasında zincirle sarkan tabela

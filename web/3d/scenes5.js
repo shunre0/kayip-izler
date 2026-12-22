@@ -1,7 +1,8 @@
 // Vaka 4 (İngiltere, 1915): kışın rüzgârlı bir sahil kasabası. Gezinti yolu, iskele, dalgalar,
 // cumbalı pansiyonlar; Croft Pansiyonu (salon + üst kattaki banyo), muayenehane, sigorta, okuma salonu, karakol.
+import { npc } from './detective.js';
 import * as THREE from 'three';
-import { Builder, M, T, person, rain } from './kit.js';
+import { Builder, M, T, rain } from './kit.js';
 import { environment } from './scenes.js';
 import { sign, paper, room, lampHang } from './scenes3.js';
 
@@ -317,7 +318,7 @@ export function buildLodging(scene, o) {
   b.solid(0.1, 1.2, 3.2, 5.9);
   lampHang(b, 4, H - 0.6, 3, dark, false, 5);
   const npcs = {};
-  npcs.croft = person(b, 4.4, 3.4, Math.PI * 0.85, o.P.croft);
+  npcs.croft = npc(b, 4.4, 3.4, Math.PI * 0.85, o.P.croft);
   b.solid(4.15, 4.65, 3.15, 3.65);
   b.item({ id: 'b2', kind: 'hs', label: 'Salondaki org', mesh: organ, reach: 2.2 });
   b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(0.9, 1.3, 4.0), r: 0.5, reach: 2.2, to: { x: 21.5, z: 4.6, yaw: 0 } });
@@ -395,7 +396,7 @@ export function buildSurgery(scene, o) {
   lampHang(b, 3.2, H - 0.6, 2.4, dark, false, 5);
   b.lamp(3, 1.2, 1.3, '#ffd890', dark ? 1.6 : 0.5, 3);
   const npcs = {};
-  npcs.bell = person(b, 3, 0.6, 0, o.P.bell, { sit: true }); b.solid(2.7, 3.3, 0.3, 0.9);
+  npcs.bell = npc(b, 3, 0.6, 0, o.P.bell, { sit: true }); b.solid(2.7, 3.3, 0.3, 0.9);
   b.item({ id: 'd0', kind: 'hs', label: 'Hasta kayıt defteri', mesh: book, reach: 2.0 });
   talkItem(b, 'bell', npcs.bell, o.P);
   scene.add(b.g);
@@ -431,7 +432,7 @@ export function buildInsurance(scene, o) {
   b.cyl(0.28, 0.28, 0.06, 8.86, 2.5, 4.5, M('#efe6d6'), { rz: Math.PI / 2 });
   lampHang(b, 3, H - 0.6, 2.2, dark, false, 4); lampHang(b, 6.5, H - 0.6, 2.2, dark, false, 4);
   const npcs = {};
-  npcs.prior = person(b, 4.6, 2.2, 0, o.P.prior); b.solid(4.35, 4.85, 1.95, 2.45);
+  npcs.prior = npc(b, 4.6, 2.2, 0, o.P.prior); b.solid(4.35, 4.85, 1.95, 2.45);
   b.item({ id: 's0', kind: 'hs', label: 'Poliçe dosyası', mesh: file, reach: 2.0 });
   talkItem(b, 'prior', npcs.prior, o.P, 2.8);
   scene.add(b.g);
@@ -461,9 +462,10 @@ export function buildArchive(scene, o) {
   tables.forEach(([x, z]) => {
     b.box(2.4, 0.07, 1.0, x, 0.78, z, dw, { solid: true });
     [-1.1, 1.1].forEach(dx => [-0.4, 0.4].forEach(dz => b.box(0.07, 0.76, 0.07, x + dx, 0.38, z + dz, dw)));
-    b.cyl(0.02, 0.02, 0.3, x, 0.95, z, M('#c8a040', { metalness: 0.8 }));
-    b.cyl(0.08, 0.18, 0.12, x, 1.1, z, M('#2a6a3a', { emissive: '#1a4a2a', emissiveIntensity: dark ? 0.8 : 0.2 }));
-    b.lamp(x, 1.0, z, '#ffe6a0', dark ? 1.6 : 0.5, 2.6);
+    const lx = z > 5 ? x + 0.75 : x;   // Maud'un masasında lamba yana çekik, yüzünü kapatmasın
+    b.cyl(0.02, 0.02, 0.3, lx, 0.95, z, M('#c8a040', { metalness: 0.8 }));
+    b.cyl(0.08, 0.18, 0.12, lx, 1.1, z, M('#2a6a3a', { emissive: '#1a4a2a', emissiveIntensity: dark ? 0.8 : 0.2 }));
+    b.lamp(lx, 1.0, z, '#ffe6a0', dark ? 1.6 : 0.5, 2.6);
   });
   // gazete rafı (çubuklara asılı gazeteler)
   const rackX = 8.6;
@@ -475,7 +477,7 @@ export function buildArchive(scene, o) {
   b.box(2.4, 0.4, 0.04, 5.5, 3.8, 0.12, sign('SILENCE', 2.4, 0.4, '#2a2018', '#e8dcc0'));
   lampHang(b, 5.5, H - 1.2, 4, dark, false, 5);
   const npcs = {};
-  npcs.maud = person(b, 4, 5.0, 0, o.P.maud, { sit: true }); b.box(0.45, 0.45, 0.45, 4, 0.23, 4.95, dw);
+  npcs.maud = npc(b, 4, 5.0, 0, o.P.maud, { sit: true }); b.box(0.45, 0.45, 0.45, 4, 0.23, 4.95, dw);
   b.item({ id: 'a0', kind: 'hs', label: 'Gazete rafı', mesh: papers, reach: 2.2 });
   b.item({ id: 'a1', kind: 'hs', label: 'Eski kayıt dolabı', mesh: cab, reach: 2.0, hidden: true });
   talkItem(b, 'maud', npcs.maud, o.P);
@@ -517,9 +519,9 @@ export function buildPolice(scene, o) {
   b.box(0.04, 2.4, 3, 4.6, 1.25, 1.6, M('#ffffff', { map: T.fabric('#9a9282'), roughness: 1, side: THREE.DoubleSide }), { cast: false });   // perde: kumaş, ışıkta parlamasın
   b.cyl(0.02, 0.02, 3.1, 4.6, 2.48, 1.6, M('#5a5040', { metalness: 0.5 }), { rx: Math.PI / 2 });
   const npcs = {};
-  npcs.neale = person(b, 2.6, 0.75, 0, o.P.neale, { sit: true }); b.solid(2.3, 2.9, 0.45, 1.05);
-  npcs.burnley = person(b, 5.6, 6.35, Math.PI, o.P.burnley, { sit: true });
-  npcs.shaw = person(b, 10.2, 2.4, Math.PI, o.P.shaw);
+  npcs.neale = npc(b, 2.6, 0.75, 0, o.P.neale, { sit: true }); b.solid(2.3, 2.9, 0.45, 1.05);
+  npcs.burnley = npc(b, 5.6, 6.35, Math.PI, o.P.burnley, { sit: true });
+  npcs.shaw = npc(b, 10.2, 2.4, Math.PI, o.P.shaw);
   b.solid(9.95, 10.45, 2.15, 2.65);
   b.item({ id: 'k0', kind: 'hs', label: 'Soruşturma dosyası', mesh: file, reach: 2.0 });
   b.item({ id: 'k1', kind: 'hs', label: 'Nikâh defteri kopyası', mesh: reg, reach: 2.0 });

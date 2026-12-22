@@ -2,6 +2,7 @@
 // karşıda Parlamento ve ışıklı saat kulesi; isli sıra evler, meyhane, müzikhol, fayton. İç mekanlar:
 // Stamford Sokağı'ndaki oda, Matilda'nın pansiyonu, Crane'in odası, sahne arkası, meyhane, eczane,
 // Harley Sokağı muayenehanesi, Lambeth karakolu, bakanlık laboratuvarı.
+import { npc } from './detective.js';
 import * as THREE from 'three';
 import { Builder, M, T, person, rain } from './kit.js';
 import { environment } from './scenes.js';
@@ -189,7 +190,7 @@ export function buildStamford(scene, o) {
   const caps = b.box(0.04, 0.02, 0.03, 3.2, 0.02, 2.5, M('#c8b870', { roughness: 0.3 }));
   b.lamp(3, 2.0, 2.5, '#ffd890', dark ? 1.4 : 0.3, 4);
   const npcs = {};
-  npcs.comber = person(b, 5.4, 2.4, -Math.PI * 0.6, o.P.comber); b.solid(5.15, 5.65, 2.15, 2.65);
+  npcs.comber = npc(b, 5.4, 2.4, -Math.PI * 0.6, o.P.comber); b.solid(5.15, 5.65, 2.15, 2.65);
   b.item({ id: 't0', kind: 'hs', label: 'İki yatak', mesh: bed, reach: 2.2 });
   b.item({ id: 't1', kind: 'hs', label: 'Yatağın altındaki parlak şey', mesh: caps, reach: 1.8, hidden: true });
   talkItem(b, 'comber', npcs.comber, o.P);
@@ -208,7 +209,7 @@ export function buildCloverRoom(scene, o) {
   b.box(0.92, 0.04, 0.57, 1.3, 0.5, 0.5, M('#8a6a3a', { metalness: 0.5 }));
   b.lamp(3, 2.0, 2.5, '#ffd890', dark ? 1.6 : 0.4, 4);
   const npcs = {};
-  npcs.phelps = person(b, 2.6, 3.0, Math.PI * 0.9, o.P.phelps); b.solid(2.35, 2.85, 2.75, 3.25);
+  npcs.phelps = npc(b, 2.6, 3.0, Math.PI * 0.9, o.P.phelps); b.solid(2.35, 2.85, 2.75, 3.25);
   b.item({ id: 'c0', kind: 'hs', label: 'Şöminenin üstündeki belge', mesh: cert, reach: 2.0 });
   b.item({ id: 'c1', kind: 'hs', label: 'Matilda\'nın sandığı', mesh: trunk, reach: 2.0, hidden: true });
   talkItem(b, 'phelps', npcs.phelps, o.P);
@@ -229,7 +230,7 @@ export function buildCraneRoom(scene, o) {
   b.cyl(0.12, 0.13, 0.2, 1.95, 0.92, 3.8, M('#121212')); b.cyl(0.22, 0.22, 0.02, 1.95, 0.81, 3.8, M('#121212'));   // silindir şapka masanın üstünde
   b.lamp(1.4, 1.2, 3.6, '#ffd890', dark ? 1.8 : 0.5, 4);
   const npcs = {};
-  npcs.crane = person(b, 3.2, 2.2, Math.PI * 0.75, o.P.crane); b.solid(2.95, 3.45, 1.95, 2.45);
+  npcs.crane = npc(b, 3.2, 2.2, Math.PI * 0.75, o.P.crane); b.solid(2.95, 3.45, 1.95, 2.45);
   b.item({ id: 'l0', kind: 'hs', label: 'Dolabın içi', mesh: ward, reach: 2.2 });
   b.item({ id: 'l1', kind: 'hs', label: 'Masadaki not defteri', mesh: book, reach: 1.8, hidden: true });
   talkItem(b, 'crane', npcs.crane, o.P);
@@ -258,7 +259,7 @@ export function buildBackstage(scene, o) {
   const poster = b.box(0.04, 1.2, 0.8, 8.96, 1.5, 4.4, M('#ffffff', { map: T.picture('mhp0', 64, 96, (g, w, h) => { g.fillStyle = '#d8c090'; g.fillRect(0, 0, w, h); g.fillStyle = '#4a1a1a'; g.font = 'bold 11px serif'; g.fillText('TONIGHT', 8, 18); g.font = '9px serif'; g.fillText('Miss Lou', 8, 40); g.fillText('Harper', 10, 54); }) }), { cast: false });
   b.item({ id: 'm0', kind: 'hs', label: 'Kapıdaki afiş', mesh: poster, reach: 2.2 });
   const npcs = {};
-  npcs.lou = person(b, 7.4, 1.8, 0, o.P.lou); b.solid(7.15, 7.65, 1.55, 2.05);
+  npcs.lou = npc(b, 7.4, 1.8, 0, o.P.lou); b.solid(7.15, 7.65, 1.55, 2.05);
   talkItem(b, 'lou', npcs.lou, o.P);
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: true, npcs, spawn: { x: 7.5, z: 5.4, yaw: 0.2 }, exit: p => p.z > 6.25 });
@@ -276,7 +277,7 @@ export function buildPub(scene, o) {
   [[2, 3], [5, 3], [7.6, 3]].forEach(([x, z]) => b.lamp(x, 2.4, z, '#ffb860', 2.5, 5));
   person(b, 5, 0.45, 0, { skin: '#d8a888', hair: '#2a1a10', cloth: '#ececec', mous: 1 });
   const npcs = {};
-  npcs.haines = person(b, 7.6, 4.8, Math.PI, o.P.haines, { sit: true });
+  npcs.haines = npc(b, 7.6, 4.8, Math.PI, o.P.haines, { sit: true });
   talkItem(b, 'haines', npcs.haines, o.P);
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: true, npcs, spawn: { x: 2, z: 5.4, yaw: -0.6 }, exit: p => p.z > 6.25 });
@@ -295,7 +296,7 @@ export function buildChemist(scene, o) {
   [[1.0, '#8a1a2a'], [6.0, '#1a5a3a']].forEach(([x, c]) => { b.sphere(0.35, x, 1.6, 5.6, M(c, { transparent: true, opacity: 0.7, emissive: c, emissiveIntensity: 0.4 }), { cast: false }); b.cyl(0.08, 0.15, 0.3, x, 2.05, 5.6, M(c, { transparent: true, opacity: 0.7 })); });
   b.lamp(3.5, 2.4, 2.8, '#ffd890', dark ? 2.2 : 0.8, 6);
   const npcs = {};
-  npcs.price = person(b, 3.5, 1.5, 0, o.P.price); b.solid(3.25, 3.75, 1.25, 1.75);
+  npcs.price = npc(b, 3.5, 1.5, 0, o.P.price); b.solid(3.25, 3.75, 1.25, 1.75);
   b.item({ id: 'e0', kind: 'hs', label: 'Zehir defteri', mesh: poison, reach: 2.0 });
   b.item({ id: 'e1', kind: 'hs', label: 'Reçete dosyası', mesh: rx, reach: 2.0, hidden: true });
   talkItem(b, 'price', npcs.price, o.P);
@@ -315,7 +316,7 @@ export function buildHarley(scene, o) {
   b.box(0.8, 1.0, 0.04, 1.2, 2.0, 0.12, M('#ffffff', { map: T.picture('royal', 64, 80, (g, w, h) => { g.fillStyle = '#2a1a10'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8b090'; g.beginPath(); g.ellipse(32, 36, 16, 22, 0, 0, 7); g.fill(); }) }));
   b.lamp(3.5, 1.4, 2.2, '#ffe0a0', dark ? 2 : 0.6, 5);
   const npcs = {};
-  npcs.broadwood = person(b, 3.5, 1.5, 0, o.P.broadwood); b.solid(3.25, 3.75, 1.25, 1.75);
+  npcs.broadwood = npc(b, 3.5, 1.5, 0, o.P.broadwood); b.solid(3.25, 3.75, 1.25, 1.75);
   talkItem(b, 'broadwood', npcs.broadwood, o.P);
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark, npcs, spawn: { x: 5.8, z: 5.3, yaw: 0.4 }, exit: p => p.z > 6.25 });
@@ -332,7 +333,7 @@ export function buildLambethPolice(scene, o) {
   for (let i = 0; i < 3; i++) b.box(0.6, 1.4, 0.5, 0.5, 0.7, 2 + i * 0.65, M('#3a3a34', { metalness: 0.3 }), { solid: true });
   lampHang(b, 4, 2.4, 2.5, dark, false, 4);
   const npcs = {};
-  npcs.tolley = person(b, 4, 0.65, 0, o.P.tolley, { sit: true }); b.solid(3.7, 4.3, 0.35, 0.95);
+  npcs.tolley = npc(b, 4, 0.65, 0, o.P.tolley, { sit: true }); b.solid(3.7, 4.3, 0.35, 0.95);
   b.item({ id: 'p0', kind: 'hs', label: 'Amerika\'dan gelen telgraf', mesh: tel, reach: 2.0 });
   talkItem(b, 'tolley', npcs.tolley, o.P);
   scene.add(b.g);
