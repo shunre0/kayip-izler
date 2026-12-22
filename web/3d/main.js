@@ -16,7 +16,7 @@ import { buildLancaster, buildRavine, buildRookHouse, buildHaleHouse, buildTownH
 import { buildCrumbles, buildBungalow, buildTent, buildWaterloo, buildMalloryHome, buildKennington, buildIronmonger, buildEthelRoom, buildTypistOffice } from './scenes7.js';
 import { buildLambeth, buildStamford, buildCloverRoom, buildCraneRoom, buildBackstage, buildPub, buildChemist, buildHarley, buildLambethPolice, buildHomeOfficeLab } from './scenes8.js';
 import { buildEnglewood, buildCallowhill, buildFidelity, buildCarrieRoom, buildMoyamensing, buildTorontoCellar, buildCastleShop, buildCastleUpstairs, buildCastleBasement, buildMorgue } from './scenes9.js';
-import { initMenu, menuOpen, openMenu } from './menu.js';
+import { initMenu, menuOpen, openMenu, guardEsc } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
 import { person, glassMat } from './kit.js';
 import { detective, preloadDetective, useModels } from './detective.js';
@@ -82,6 +82,8 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   body.w3dtalk .talk .list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
   body.w3dpanel #app>.wrap{position:fixed;top:var(--w3top,72px);left:50%;transform:translateX(-50%);width:min(980px,100%);bottom:0;z-index:6;overflow:auto;background:rgba(14,6,8,.94);border:1px solid #4a2730;border-radius:14px 14px 0 0;margin:0}
   body.w3dtalk #w3dJoy, body.w3dtalk #w3dAct, body.w3dpanel #w3dJoy, body.w3dpanel #w3dAct, body.w3dtalk #w3dCross, body.w3dpanel #w3dCross, body.w3dtalk #w3dClick, body.w3dpanel #w3dClick, body.w3dtalk #w3dHelp{display:none!important}
+  body.w3dpanel #app>.wrap>.phead{position:sticky;top:0;z-index:2;margin:0 -16px 8px;padding:12px 16px;background:#14080a}
+  body.w3dpanel #app>.wrap{padding-top:0}
   #w3dEnd{position:absolute;right:12px;top:12px;display:none;z-index:7}
   body.w3dtalk #w3dEnd{display:block}
   /* telefonda oyun bütün ekranı kaplar: üst çubuk saydam, düğmeler küçük simge, hepsi kenarlarda */
@@ -292,11 +294,9 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     document.body.classList.toggle('w3d', !!m);
     document.body.classList.toggle('w3dtalk', ui === 'talk');
     document.body.classList.toggle('w3dpanel', ui === 'panel');
-    if (ui && ui !== uiNow) exitLock();
-    if (!ui && uiNow && m) setTimeout(relock, 60);
     uiNow = ui;
     talkTarget = null; // sadece sorgu sırasında, o sahnedeki kişiye bakılır
-    if (!m) { mode = null; talkTarget = null; exitLock(); lifeSync(null); return; }
+    if (!m) { mode = null; talkTarget = null; releaseLock(); lifeSync(null); return; }
     resize();
     const key = m + '|' + (m === 'home' ? '' : st.S.cs.id) + '|' + st.ch + '|' + skyBucket(st.hour);
     const entering = m !== mode;
@@ -338,7 +338,8 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     const html = say ? say.innerHTML : '';
     if (html && html !== lastMsg) showMsg(say);
     if (!html) hideMsg();
-    lastMsg = html;
+    if (!ui) lastMsg = html;   // sorgudan çıkınca önceki ipucunun yazısı yeniden açılıp sıradaki tıklamayı yemesin
+    releaseLock();
     lifeSync(m);
   }
   window.KI_after = sync;
@@ -353,7 +354,6 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       clone.querySelectorAll('button').forEach(b => b.remove());
       box.innerHTML = `<div class="in">${clone.innerHTML}<button class="pri" id="w3dBioOk">Yataktan kalk</button></div>`;
       box.style.display = 'block';
-      exitLock();
       box.querySelector('#w3dBioOk').onclick = () => { const ok = $('#bioOk'); ok && ok.click(); standUp(); };
       lastBio = true;
     } else {
@@ -371,7 +371,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     if (acts.length) {
       const d = document.createElement('div'); d.className = 'acts';
       acts.forEach(a => { const b = document.createElement('button'); b.textContent = a.querySelector('b') ? a.querySelector('b').textContent : a.textContent.replace('←', '').trim(); b.disabled = a.disabled; if (a.id === 'goOut') b.className = 'pri'; b.onclick = () => a.click(); d.appendChild(b); });
-      box.appendChild(d); exitLock();   // seçilecek düğme var: fare serbest
+      box.appendChild(d);   // seçilecek düğme var: fare serbest (needsCursor)
     } else if (!isMobile()) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = 'E ya da tıkla: kapat'; box.appendChild(h); }
     box.querySelector('.x').onclick = hideMsg;
     box.style.display = 'block';
@@ -379,8 +379,6 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   }
   function hideMsg() { $('#w3dMsg').style.display = 'none'; msgAt = null; }
   function msgOpen() { return $('#w3dMsg').style.display === 'block'; }
-  // konuşma/panel bitince fareyi kendiliğinden yeniden kilitle (son seçeneğe tıklamak kullanıcı hareketi sayılır)
-  function relock() { if (!mode || isMobile() || lying || menuOpen() || document.pointerLockElement || !renderer.domElement.requestPointerLock) return; try { const r = renderer.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
 
   /* ---------------- etkileşim noktaları ---------------- */
   // bir mekandaki ipuçları: ipucu ya da bayrak veren inceleme noktaları; ortağın bulduğu da sayılır
@@ -642,6 +640,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     if (!it || busy) return;
     const st = KI.st(); if (st.cine) return;
     busy = true; setTimeout(() => { busy = false; }, 250);
+    if (it.kind === 'home' || it.kind === 'hs') lastMsg = '';   // aynı şeye ikinci kez bakınca yazısı yine açılsın
     if (it.kind === 'home') {
       const inBed = ['bed', 'win', 'item', 'pet'].includes(it.id);
       if (st.homeRoom !== (inBed ? 'bed' : 'salon') && it.id !== 'front') click(`[data-home="${inBed ? 'toBed' : 'toSalon'}"]`);
@@ -687,32 +686,68 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   }
 
   const keys = {};
-  let locked = false;
-  let quietUnlock = false;
-  function exitLock() { if (document.pointerLockElement) { quietUnlock = true; document.exitPointerLock(); } }
-  document.addEventListener('pointerlockchange', () => {
-    const was = locked;
-    locked = document.pointerLockElement === renderer.domElement;
-    // Esc ile fare bırakıldıysa menüyü aç
-    if (was && !locked && mode && !quietUnlock && !menuOpen()) { if (msgOpen()) hideMsg(); else openMenu(); }   // yazı açıkken Esc sadece yazıyı kapatır
-    if (!locked) quietUnlock = false;
-    updateClickHint();
-  });
-  initMenu({ onChange(open) {
-    if (open) exitLock();
-    else if (mode && !isMobile() && !lying && renderer.domElement.requestPointerLock) { try { renderer.domElement.requestPointerLock(); } catch (e) {} }
-    updateClickHint();
-  } });
-  function updateClickHint() {
-    $('#w3dClick').style.display = (!locked && mode && !isMobile() && !lying && !menuOpen() && $('#w3dBio').style.display !== 'block' && !(msgOpen() && $('#w3dMsg').querySelector('button:not(.x)'))) ? 'block' : 'none';   // kapı ekranı gibi düğmeli mesajlarda gerek yok
+  /* ---------------- fare kilidi ----------------
+     Tek kural: ekranda tıklanacak bir şey varsa imleç serbest, yoksa fare bakışa kilitli. Kilidi buradan başka
+     hiçbir yer alıp bırakmaz; her karede kural yeniden uygulanır, geç gelen kilit de böylece hemen bırakılır. */
+  let locked = false, byUs = false, asking = false, askT = 0, nextAsk = 0, askUntil = 0, wanted = false, wantedAt = 0;
+  const isOn = sel => { const el = $(sel); return !!el && el.classList.contains('on'); };
+  const msgHasButtons = () => msgOpen() && !!$('#w3dMsg .acts');
+  // oyunun üstünü kaplayan yan pencereler: defter, sohbet, kurucu notu
+  const sideOpen = () => isOn('#nb') || isOn('#chatBox') || isOn('#bldBox');
+  function needsCursor() {
+    return !!uiNow || KI.st().cine || menuOpen() || sideOpen() || msgHasButtons() || $('#w3dBio').style.display === 'block' || !!document.querySelector('.modal');
   }
+  const wantLock = () => !!(mode && world) && !isMobile() && !lying && !needsCursor();
+  function releaseLock() {
+    if (document.pointerLockElement && !wantLock()) { byUs = true; document.exitPointerLock(); }
+  }
+  function askLock() {
+    const el = renderer.domElement, now = performance.now();
+    if (!el.requestPointerLock || document.pointerLockElement || (asking && now - askT < 1500)) return;
+    asking = true; askT = now; nextAsk = now + 250;
+    const done = () => { asking = false; };
+    try { const q = el.requestPointerLock(); if (q && q.then) q.then(done, done); } catch (e) { done(); }
+  }
+  // tarayıcı, Esc'den sonra yaklaşık bir saniye kilidi reddeder: birkaç saniye boyunca yeniden denenir
+  function lockTick() {
+    const want = wantLock(), now = performance.now();
+    if (want && !wanted) { wantedAt = now; askUntil = now + 3000; }
+    wanted = want;
+    if (!want) releaseLock();
+    else if (!locked && now < askUntil && now >= nextAsk) askLock();
+    const hint = want && !locked && now - wantedAt > 700 ? 'block' : 'none', el = $('#w3dClick');
+    if (el.style.display !== hint) el.style.display = hint;
+  }
+  function retryLock() { if (!wantLock()) return; askUntil = performance.now() + 3000; nextAsk = 0; lockTick(); }
+  document.addEventListener('pointerlockerror', () => { asking = false; });
+  document.addEventListener('pointerlockchange', () => {
+    const was = locked, ours = byUs;
+    locked = document.pointerLockElement === renderer.domElement;
+    asking = false; byUs = false; lastMove = 0;
+    if (locked) { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); releaseLock(); return; }   // odak düğmede kalırsa Boşluk/Enter ona basar
+    if (was && !ours && wantLock()) {   // kilidi oyuncu Esc ile bıraktı
+      guardEsc();
+      if (msgOpen()) { hideMsg(); askUntil = performance.now() + 3000; } else openMenu();   // yazı açıkken Esc sadece yazıyı kapatır
+    }
+  });
+  initMenu({ onChange() { lockTick(); } });
   renderer.domElement.addEventListener('mousedown', e => {
     if (isMobile()) return;
-    if (!locked) { renderer.domElement.requestPointerLock && renderer.domElement.requestPointerLock(); return; }
+    if (!locked) {
+      // sahneye tıklamak yan pencereyi ve düğmeli yazıyı kapatıp oyuna döndürür; sorgu ve panel açıkken hiçbir şey yapmaz
+      if (!uiNow && !menuOpen()) { if (isOn('#nb')) KI.toggleNb(); if (isOn('#chatBox')) $('#chatBtn').click(); if (msgHasButtons()) hideMsg(); }
+      retryLock(); return;
+    }
     if (e.button === 0) { if (msgOpen()) { hideMsg(); return; } activate(focus); }   // açık yazı tıkla/E ile kapanır, Esc gerekmez
   });
+  // kilitliyken imleç yazının üstüne gidemez: uzun yazı tekerlekle kayar
+  document.addEventListener('wheel', e => { if (locked && msgOpen()) $('#w3dMsg').scrollTop += e.deltaY; }, { passive: true });
+  let lastMove = 0;
   document.addEventListener('mousemove', e => {
-    if (!locked || !mode || lying) return;
+    if (!locked || !mode || lying || needsCursor()) return;
+    // Windows'ta Chrome ara sıra tek olayda yüzlerce piksellik sahte sıçrama gönderir: bakış savrulmasın
+    const mag = Math.hypot(e.movementX, e.movementY), jump = mag > 250 && mag > lastMove * 4 + 100; lastMove = mag;
+    if (jump) return;
     const k = 0.0022 * settings.sens;
     P.yaw -= e.movementX * k;
     P.pitch = Math.max(-1.35, Math.min(1.35, P.pitch - e.movementY * k));
@@ -723,6 +758,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     if (/^[0-9]$/.test(e.key) && !uiNow) { e.stopImmediatePropagation(); e.preventDefault(); return; }
     const k = e.key.toLowerCase();
     keys[k] = true; keys[e.code] = true;
+    if (!locked && /^(w|a|s|d|e|shift|arrow\w+)$/.test(k)) retryLock();   // yürümeye başlayınca da fare kilitlenir
     if (k === 'e' || (k === 'enter' && !KI.st().cine && !document.querySelector('.modal'))) { if (msgOpen()) hideMsg(); else activate(focus); e.preventDefault(); }
   }, true);
   document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; keys[e.code] = false; });
@@ -873,9 +909,10 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
     const paused = menuOpen();
-    if (!mode || !world) { lifeTick({ paused, pos: null }); return; }
+    if (!mode || !world) { lockTick(); lifeTick({ paused, pos: null }); return; }
+    lockTick();
     const st = KI.st();
-    const frozen = paused || !!uiNow || st.cine || !!document.querySelector('.modal') || $('#w3dBio').style.display === 'block';
+    const frozen = paused || !!uiNow || st.cine || !!document.querySelector('.modal') || $('#w3dBio').style.display === 'block' || (!isMobile() && sideOpen());
 
     // yataktan kalkma geçişi
     if (standTarget && $('#w3dBio').style.display !== 'block') {
@@ -885,7 +922,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       P.x = f.x + (standTarget.x - f.x) * k; P.z = f.z + (standTarget.z - f.z) * k;
       P.yaw = f.yaw + (standTarget.yaw - f.yaw) * k; P.pitch = f.pitch * (1 - k);
       lying = 1 - k;
-      if (f.t >= 1) { lying = 0; standTarget = null; updateClickHint(); }
+      if (f.t >= 1) { lying = 0; standTarget = null; }
     }
 
     let fx = 0, fz = 0;

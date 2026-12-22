@@ -30,6 +30,7 @@ export function initMenu(o) {
   // Esc: oyunda her zaman bu menüyü aç/kapat
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    if (performance.now() < escGuard) { e.stopImmediatePropagation(); e.preventDefault(); return; }
     const s = KI.st();
     if (open) { e.stopImmediatePropagation(); e.preventDefault(); if (page !== 'main') { page = 'main'; draw(); } else closeMenu(); return; }
     if (s.view !== 'game' || s.cine) return;
@@ -42,6 +43,9 @@ export function initMenu(o) {
   const fm = document.querySelector('#fabMenu');
   if (fm) fm.onclick = () => { const s = KI.st(); if (s.view === 'game') openMenu(); else KI.go('cases'); };
 }
+// fare kilidini bırakan Esc bazı ortamlarda (.exe) tuş olarak da gelir: aynı basış menüyü açıp hemen kapatmasın
+let escGuard = 0;
+export function guardEsc() { escGuard = performance.now() + 250; }
 export const menuOpen = () => open;
 export function openMenu() { unlock(); open = true; page = 'main'; draw(); el.classList.add('on'); onChange(true); }
 export function closeMenu() { open = false; el.classList.remove('on'); onChange(false); }

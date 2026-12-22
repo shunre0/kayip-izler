@@ -270,10 +270,12 @@ export function buildMoyamensing(scene, o) {
   const npcs = {};
   npcs.gayle = npc(b, 6.5, 1.15, 0, o.P.gayle, { sit: true }); b.solid(6.2, 6.8, 0.85, 1.45);
   npcs.webb = npc(b, 1.4, 3.5, Math.PI / 2, o.P.webb); b.solid(1.15, 1.65, 3.25, 3.75);
+  npcs.hedley = npc(b, 1.4, 5.65, Math.PI / 2, o.P.hedley); b.solid(1.15, 1.65, 5.4, 5.9);   // kadavra planını anlatan tanık: o olmadan vaka çözülemez
   b.item({ id: 'p0', kind: 'hs', label: 'Webb\'in teneke kutusu', mesh: tin, reach: 2.0 });
   b.item({ id: 'p1', kind: 'hs', label: 'Webb\'in cebinden çıkanlar', mesh: pocket, reach: 2.0 });
   talkItem(b, 'gayle', npcs.gayle, o.P);
   talkItem(b, 'webb', npcs.webb, o.P, 2.8);
+  talkItem(b, 'hedley', npcs.hedley, o.P, 2.8);
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: true, npcs, spawn: { x: 7, z: 6.3, yaw: 0.3 }, exit: p => p.z > 7.25 });
 }
