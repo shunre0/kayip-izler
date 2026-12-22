@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kayıp İzler</title>
 <meta name="claude:search" content="Kayıp İzler, gerçek çözülmüş cinayet vakalarından uyarlanmış, birlikte oynanan bir dedektiflik oyunu. Oyuncular olay yerlerini arar, şüphelileri birinci şahıs bakışla sorgular, yalanları kanıtla çürütür ve katili suçlar. Tek başına ya da oda koduyla bir arkadaşla aynı anda oynanır; karanlık, sinematik bir noir görünümü vardır.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#170a0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kayıp İzler">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Special+Elite&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -106,6 +114,7 @@ input{background:#120709;border:1px solid var(--line);border-radius:10px;padding
 .dev svg{display:block;margin:0 auto 10px}
 body.mobil .pconly{display:none}
 body.pc .mobonly{display:none}
+body:not(.pwaekle) .pwabtn{display:none}
 body.mobil .stage{max-height:none}
 body.mobil .wrap{padding-bottom:90px}
 .fab{position:fixed;right:14px;bottom:14px;z-index:20;display:none;gap:8px}
@@ -420,7 +429,7 @@ device:()=>`<div class="wrap"><h1>Kayıp İzler</h1><h2>Nereden oynuyorsun?</h2>
 <div class="dev"><button data-dev="pc"><svg width="90" height="70" viewBox="0 0 90 70"><rect x="6" y="4" width="78" height="48" rx="4" fill="none" stroke="#5fd4c8" stroke-width="4"/><rect x="28" y="56" width="34" height="8" fill="#5fd4c8"/></svg>Bilgisayar</button>
 <button data-dev="mobil"><svg width="90" height="70" viewBox="0 0 90 70"><rect x="28" y="2" width="34" height="66" rx="6" fill="none" stroke="#5fd4c8" stroke-width="4"/><circle cx="45" cy="60" r="3" fill="#5fd4c8"/></svg>Mobil / Tablet</button></div></div>`,
 menu:()=>`<section class="hero">${ART.town()}<div class="in"><h1>Kayıp İzler</h1><p>Gerçek, çözülmüş cinayet vakalarından uyarlanmış bir dedektiflik oyunu. Tek başına ya da bir ortakla, aynı anda.</p>
-<div class="menu"><button class="pri" data-go="new">Yeni oyun</button><button data-go="join">Odaya katıl</button><button data-go="saves">Son oynanan saveler</button><button data-go="controls">Kontroller</button><button data-go="settings">Ayarlar</button></div></div></section>
+<div class="menu"><button class="pri" data-go="new">Yeni oyun</button><button data-go="join">Odaya katıl</button><button data-go="saves">Son oynanan saveler</button><button data-go="controls">Kontroller</button><button data-go="settings">Ayarlar</button><button class="pwabtn mobonly" data-pwa="1">Ana ekrana ekle</button></div></div></section>
 <div class="wrap"><p class="mut small">${db?'Bulut kaydı açık. Oda kodunu paylaşarak birlikte oynayabilirsiniz.':'Bulut kaydına bağlanılıyor… Bağlanamazsa oyun bu cihazda kaydedilir.'} Cihaz: ${device==='pc'?'Bilgisayar':'Mobil'}.</p></div>`,
 settings:()=>`${top('Ayarlar')}<div class="wrap col" style="max-width:560px">
 <div><p>Cihaz: <b>${device==='pc'?'Bilgisayar':'Mobil / Tablet'}</b></p><div class="row"><button data-dev="pc">Bilgisayar</button><button data-dev="mobil">Mobil / Tablet</button></div></div></div>`,
@@ -777,5 +786,6 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 }
 </script>
 <script src="3d.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>
