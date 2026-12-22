@@ -8,7 +8,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { buildHome, buildRosaHouse } from './scenes.js';
-import { buildTown, buildStation, buildSquare, buildWell } from './scenes2.js';
+import { buildTown, buildStation, buildSquare } from './scenes2.js';
 import { buildLondon, buildCollinsHouse, buildOffice, buildGuild, buildPharmacy, buildYard } from './scenes3.js';
 import { buildVillage, buildChateau, buildMill, buildVillagePharmacy, buildCourt, buildCemetery } from './scenes4.js';
 import { buildSeaside, buildLodging, buildSurgery, buildInsurance, buildArchive, buildPolice } from './scenes5.js';
@@ -204,11 +204,11 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   }
 
   /* ---------------- hangi sahne? ---------------- */
-  // sahne: home | town | house | station | square | well. ui: null | 'talk' | 'panel'
+  // sahne: home | town | house | station | square... ui: null | 'talk' | 'panel'
   // her vakanın kendi haritası (sokak) ve mekanları
   const CASE3D = {
-    rojas: { town: buildTown, scenes: { house: buildRosaHouse, station: buildStation, square: buildSquare, well: buildWell },
-      place: { house: 'house', station: 'station', square: 'square', well: 'well', lab: 'station' } },
+    rojas: { town: buildTown, scenes: { house: buildRosaHouse, station: buildStation, square: buildSquare },
+      place: { house: 'house', station: 'station', square: 'square', well: 'town', lab: 'station' } },
     crippen: { town: buildLondon, scenes: { house: buildCollinsHouse, office: buildOffice, guild: buildGuild, pharmacy: buildPharmacy, yard: buildYard },
       place: { house: 'house', office: 'office', guild: 'guild', pharmacy: 'pharmacy', yard: 'yard', lab: 'yard' } },
     lafarge: { town: buildVillage, scenes: { house: buildChateau, mill: buildMill, pharmacy: buildVillagePharmacy, court: buildCourt, cemetery: buildCemetery },
@@ -324,6 +324,10 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
         else place(world.spawn);
         lying = 0;
       }
+      // sokağın parçası olan yer (bahçe): kapıdan yürüyerek girilir; başka yoldan gelindiyse içine, çıkıldıysa kapının önüne konur
+      const yard = world.yards && world.yards[c.place];
+      if (yard && (entering || !(yard.inside(P) || Math.hypot(P.x - yard.gate.x, P.z - yard.gate.z) < 3.5))) { place(yard.spawn); yard.been = true; }
+      else if (!yard && world.yards) for (const [id, y] of Object.entries(world.yards)) if (y.inside(P)) place(world.spawnAt[id]);
       if (c.place) lastPlace = c.place;
       else if (m === 'town' && !entering) lastPlace = null;
       refreshItems(st); updateMarkers(st);
@@ -392,7 +396,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   }
   function updateClueHud(st) {
     const el = $('#w3dClues'), c = st.S && st.S.cs;
-    const pl = c && c.place && mode !== 'town' && mode !== 'home' && KI.PLACES[c.place];
+    const pl = c && c.place && mode !== 'home' && KI.PLACES[c.place];
     const k = pl && !pl.lab ? placeClues(st, c.place) : null;
     const on = !!(k && k.n);
     el.style.display = on ? 'block' : 'none'; document.body.classList.toggle('w3dclues', on);
@@ -467,7 +471,10 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     if (it.sign) return makeHangSign(it);
     world.g.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(it.mesh), ctr = box.getCenter(new THREE.Vector3());
-    if (placedSigns.length && placedSigns[0].w !== world) placedSigns = [];
+    if (!placedSigns.length || placedSigns[0].w !== world) {   // yeri elle verilmiş levhalar (rapor levhasında altındaki zille) baştan dolu sayılır
+      placedSigns = [{ x: 1e6, y: 0, z: 1e6, w: world }];
+      world.items.filter(i => i.sign).forEach(i => { const o = i.sign, H = o.h || 0.62, bell = i.kind === 'acc' ? 0.5 : 0; placedSigns.push({ x: o.x, y: o.y - bell / 2, z: o.z, w: world, W: o.w || 1.6, H: H + bell }); });
+    }
     world.g.updateMatrixWorld(true);   // sahne henüz hiç çizilmediyse ışınlar duvarları bulamaz
     // kapının hangi yanı sokak: yürünebilen ve geriye bakınca duvar gören taraf
     let nx = 0, nz = 0, best = -1;
@@ -485,7 +492,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     let pick = null;
     for (const [a, y] of cands) {
       const cx = ctr.x + sx * a, cz = ctr.z + sz * a;
-      if (placedSigns.some(q => Math.hypot(q.x - cx, q.z - cz) < W + 0.15 && Math.abs(q.y - y) < H + 0.1)) continue;
+      if (placedSigns.some(q => Math.hypot(q.x - cx, q.z - cz) < (W + (q.W || W)) / 2 + 0.15 && Math.abs(q.y - y) < (H + (q.H || H)) / 2 + 0.1)) continue;
       const grid = []; for (const u of [-0.55, -0.27, 0, 0.27, 0.55]) for (const v of [-0.28, 0, 0.28]) grid.push([u, v]);
       const objs = [];
       const ds = grid.map(([u, v]) => { const d = wallDepth(cx + sx * u, y + v, cz + sz * u, nx, nz); objs.push(lastWallObj); return d; });
@@ -544,7 +551,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       if (!it.marker) it.marker = makeSign(it);
       let kind = 'open', sub = '', name = (it.sign && it.sign.title) || (P2 && P2.t) || it.label;
       if (it.kind === 'acc') { name = (KI.CD && KI.CD.chief) || 'Komiser'; sub = 'rapor ve suçlama'; }
-      else if (it.enabled === false) { it.marker.g.visible = false; return; }
+      else if (it.enabled === false && st.S.cs.place !== it.id) { it.marker.g.visible = false; return; }
       else if (it.locked) { kind = 'lock'; sub = 'kapalı'; }
       else {
         const k = placeClues(st, it.id), talks = (P2.talk || []).length;
@@ -570,7 +577,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       } else if (it.kind === 'place') {
         const P2 = KI.PLACES[it.id];
         it.locked = !!(P2 && P2.need && !has(P2.need));
-        it.enabled = !(P2 && P2.secret && it.locked);   // gizli yer (kuyu gibi), bilinene kadar sıradan görünür
+        it.enabled = !(P2 && P2.secret && it.locked) && c.place !== it.id;   // gizli yer (kuyu gibi), bilinene kadar sıradan görünür
       } else if (it.kind === 'talk') {
         it.enabled = !!(pl && (pl.talk || []).includes(it.id));
       }
@@ -657,6 +664,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     }
     if (it.kind === 'place') {
       if (it.locked) { toast3d('Buraya gitmek için henüz bir sebebin yok.'); return; }
+      if (world.yards && world.yards[it.id]) creak();
       if (!click(`[data-place="${it.id}"]`)) toast3d('Şu an buraya gidemezsin.');
       return;
     }
@@ -860,7 +868,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     x0 -= 2; z0 -= 2; x1 += 2; z1 += 2;
     const W = Math.ceil((x1 - x0) / S), H = Math.ceil((z1 - z0) / S), seen = new Uint8Array(W * H);
     const cell = (x, z) => [Math.round((x - x0) / S), Math.round((z - z0) / S)];
-    const seeds = [sp].concat(Object.values(world.spawnAt || {}), world.items.filter(i => i.kind === 'tp' && i.to).map(i => i.to)), q = [];
+    const seeds = [sp].concat(Object.values(world.spawnAt || {}), Object.values(world.yards || {}).map(y => y.spawn), world.items.filter(i => i.kind === 'tp' && i.to).map(i => i.to)), q = [];
     seeds.forEach(s => { for (const [ox, oz] of [[0, 0], [S, 0], [-S, 0], [0, S], [0, -S]]) { const [i, j] = cell(s.x + ox, s.z + oz); if (i >= 0 && j >= 0 && i < W && j < H && !seen[j * W + i] && !blocked(x0 + i * S, z0 + j * S)) { seen[j * W + i] = 1; q.push([i, j]); } } });
     while (q.length) {
       const [i, j] = q.pop();
@@ -991,11 +999,17 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     }
     // olay yeri: ön kapıdan çıkınca haritaya dön
     // yürüyerek geçilen geçitler (item.walk): bölgeye girince E'ye basmadan gidilir; bölgeden bir kez çıkmadan tekrar tetiklenmez
-    if (mode === 'town' && !frozen && !uiNow) for (const it of world.items) {
+    if (mode !== 'home' && !frozen && !uiNow) for (const it of world.items) {
       const w = it.walk; if (!w || it.enabled === false) continue;
       const inside = P.x > w.x0 && P.x < w.x1 && P.z > w.z0 && P.z < w.z1;
       if (!inside) it.walkArm = true;
       else if (it.walkArm) { it.walkArm = false; activate(it); }
+    }
+    // bahçe kapısı: sokağa çıkınca ya da içeri girmeden uzaklaşınca arkandan kapanır
+    const yard = mode === 'town' && !frozen && world.yards && st.S.cs.place && world.yards[st.S.cs.place];
+    if (yard) {
+      if (yard.inside(P)) yard.been = true;
+      else if (yard.outside(P) && (yard.been || Math.hypot(P.x - yard.gate.x, P.z - yard.gate.z) > 3.5)) { yard.been = false; creak(); click('#gBack'); }
     }
     if (mode !== 'home' && !frozen && world.exit && world.exit(P)) { const sp = world.spawn; P.x = sp.x; P.z = sp.z; click('#gBack'); }
     // mesaj kutusu: uzaklaşınca kapansın
