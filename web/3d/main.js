@@ -245,13 +245,17 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   function build(m, st) {
     if (world) {
       scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      if (world.mirror) world.mirror.dispose();
     }
     scene = new THREE.Scene();
     scene.add(camera);
     const opts = { hour: st.hour, shadows: !isMobile(), mobile: isMobile() };
     renderer.shadowMap.enabled = opts.shadows;
     opts.P = KI.P;
-    if (m === 'home') world = buildHome(scene, Object.assign(opts, { ch: homeLook(st.ch), chId: st.ch }));
+    if (m === 'home') {
+      world = buildHome(scene, Object.assign(opts, { ch: homeLook(st.ch), chId: st.ch }));
+      if (KI.CH[st.ch]) { const me = detectiveBody(st.ch, P.x, P.z, 0); me.visible = false; scene.add(me); world.mirror.userData.self = me; }
+    }
     else {
       const def = CASE3D[st.S.cs.id] || CASE3D.rojas;
       world = m === 'town' ? def.town(scene, opts) : def.scenes[m](scene, opts);
@@ -765,6 +769,20 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
 
   /* ---------------- ortak oyun: ortağın bedeni ----------------
      Aynı sahnedeki öteki dedektif, kendi kıyafetiyle orada durur ve yürür: kimin nerede olduğu görünsün. */
+  function detectiveBody(ch, x, z, ry) {
+    const f = KI.CH[ch].face;
+    const look = { skin: f.skin, hair: f.hair, cloth: f.cloth, legs: '#1e1a18', female: !!f.female, hat: ch === 'kemal' ? '#2a2420' : null, mous: !!f.mous };
+    // model inmezse (bağlantı koptuysa) eski sade beden görünür
+    return detective(ch, x, z, ry, g0 => g0.add(person({ add() {} }, 0, 0, 0, look)));
+  }
+  // aynadaki kendin: oyuncunun yerinde durur, baktığı yere bakar
+  function updateSelf(dt) {
+    const g = world.mirror && world.mirror.userData.self; if (!g) return;
+    const d = Math.hypot(P.x - g.position.x, P.z - g.position.z);
+    g.position.set(P.x, lying > 0 ? -9 : 0, P.z); g.rotation.y = P.yaw + Math.PI;
+    g.userData.head.rotation.x = Math.max(-0.5, Math.min(0.5, -P.pitch * 0.7));
+    g.userData.walk(dt > 0 ? Math.min(5, d / dt) : 0, dt);
+  }
   const mateObjs = new Map();
   function updateMates(st, sc, dt) {
     const seen = new Set();
@@ -776,10 +794,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       let o = mateObjs.get(p.id);
       if (o && (o.scene !== scene || o.ch !== pr.ch)) { o.g.parent && o.g.parent.remove(o.g); o = null; }
       if (!o) {
-        const f = KI.CH[pr.ch].face;
-        const look = { skin: f.skin, hair: f.hair, cloth: f.cloth, legs: '#1e1a18', female: !!f.female, hat: pr.ch === 'kemal' ? '#2a2420' : null, mous: !!f.mous };
-        // model inmezse (bağlantı koptuysa) eski sade beden görünür
-        const g = detective(pr.ch, pr.x, pr.z, (pr.ry || 0) + Math.PI, g0 => g0.add(person({ add() {} }, 0, 0, 0, look)));
+        const g = detectiveBody(pr.ch, pr.x, pr.z, (pr.ry || 0) + Math.PI);
         scene.add(g);
         o = { g, scene, ch: pr.ch }; mateObjs.set(p.id, o);
       }
@@ -963,7 +978,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     if (focus && focus.hidden && !focus.revealed && !noticed.has(focus.id)) { noticed.add(focus.id); notice = true; }
     const sc = mode !== 'home' && st.S && st.S.cs ? mode + '|' + st.S.cs.id : null;
     lifeTick({ paused, notice, pos: sc ? { sc, x: P.x, z: P.z, yaw: P.yaw } : null });
-    updateMates(st, sc, dt);
+    updateMates(st, sc, dt); updateSelf(dt);
     if (!helpShown && locked) { helpShown = performance.now(); }
     if (helpShown && performance.now() - helpShown > 12000) $('#w3dHelp').style.opacity = '0';
 

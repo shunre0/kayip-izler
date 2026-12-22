@@ -1,4 +1,5 @@
 // Sahneler: dedektifin evi ve Rosa'nın evi (Vaka 1 olay yeri).
+import { mirror } from './mirror.js';
 import * as THREE from 'three';
 import { Builder, M, T, skyDome, skyColors, rain, fixUV } from './kit.js';
 
@@ -277,6 +278,14 @@ export function buildHome(scene, o) {
   const coat = b.box(0.36, 0.9, 0.18, 9.6, 1.25, 3.7, M('#ffffff', { map: T.fabric(isAsli ? '#2a2a32' : '#5a4632') }));
   coat.rotation.y = 0.3;
 
+  // boy aynası: koltukla portmanto arasındaki duvarda
+  const glass = mirror(0.72, 1.8, o.mobile); glass.position.set(8.35, 1.08, 4.375); glass.rotation.y = Math.PI; b.add(glass);
+  b.box(0.86, 1.94, 0.03, 8.35, 1.08, 4.405, woodD);
+  [-0.395, 0.395].forEach(x => b.box(0.07, 1.94, 0.06, 8.35 + x, 1.08, 4.38, woodL));
+  [0.145, 2.015].forEach(y => b.box(0.86, 0.07, 0.06, 8.35, y, 4.38, woodL));
+  b.solid(7.92, 8.78, 4.2, 4.5);
+  b.lamp(8.35, 2.2, 3.6, '#ffe2bc', 2.4, 4);   // aynaya bakanın yüzü karanlıkta kalmasın
+
   // ön kapı (menteşe x=10, z=1.8)
   const doorPivot = new THREE.Group(); doorPivot.position.set(9.97, 0, 1.8);
   const doorM = M('#ffffff', { map: T.wood('#3a2216') });
@@ -314,6 +323,7 @@ export function buildHome(scene, o) {
     spawnSalon: { x: 8.9, z: 2.3, yaw: Math.PI / 2 },
     doorway: { x: 10, z: 2.3 },
     outsideX: 10.25,
+    mirror: glass,
     bounds: { x0: 0.1, x1: 11.5, z0: 0.1, z1: 4.4 }
   });
 }
