@@ -1,6 +1,7 @@
 // Vaka 2 (Londra, 1910): sisli sokak, Collins'lerin evi ve bodrumu, ofis, dernek, eczane, Scotland Yard.
+import { npc } from './detective.js';
 import * as THREE from 'three';
-import { Builder, M, T, person } from './kit.js';
+import { Builder, M, T } from './kit.js';
 import { environment } from './scenes.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -377,8 +378,8 @@ export function buildOffice(scene, o) {
   lampHang(b, 4, H - 0.6, 2.5, dark, false); lampHang(b, 6.6, H - 0.6, 3.6, dark, false);
   b.lamp(4, 1.2, 1.2, '#ffd890', dark ? 2 : 0.6, 3.5);
   const npcs = {};
-  npcs.harvey = person(b, 4, 0.55, 0, o.P.harvey, { sit: true });
-  npcs.edith = person(b, 5.95, 3.4, Math.PI / 2, o.P.edith, { sit: true });
+  npcs.harvey = npc(b, 4, 0.55, 0, o.P.harvey, { sit: true });
+  npcs.edith = npc(b, 5.95, 3.4, Math.PI / 2, o.P.edith, { sit: true });
   b.solid(3.7, 4.3, 0.3, 0.8); b.solid(5.7, 6.2, 3.1, 3.7);
   b.item({ id: 'o1', kind: 'hs', label: 'Duvardaki takvim', mesh: cal, reach: 2.0 });
   b.item({ id: 'o2', kind: 'hs', label: 'Collins\'in çekmecesi', mesh: drawer, reach: 1.8, hidden: true });
@@ -426,7 +427,7 @@ export function buildGuild(scene, o) {
   lampHang(b, 4.5, H - 0.6, 3.5, dark, false);
   b.lamp(5.5, 2.5, 1.2, '#ffd8a0', dark ? 3 : 1, 4);
   const npcs = {};
-  npcs.lillian = person(b, 6.4, 4.2, -Math.PI / 2 - 0.4, o.P.lillian, { sit: true });
+  npcs.lillian = npc(b, 6.4, 4.2, -Math.PI / 2 - 0.4, o.P.lillian, { sit: true });
   b.solid(6.1, 6.7, 3.9, 4.5);
   b.item({ id: 'g1', kind: 'hs', label: 'Pano: gelen mektuplar', mesh: board, reach: 2.0 });
   b.item({ id: 'g2', kind: 'hs', label: 'Duvardaki afiş', mesh: poster, reach: 2.4 });
@@ -466,7 +467,7 @@ export function buildPharmacy(scene, o) {
   [['#3a7a5a', 1.2], ['#8a2a3a', 5.8]].forEach(([c, x]) => { b.box(0.4, 0.9, 0.4, x, 0.45, 4.6, dw, { solid: true }); b.sphere(0.22, x, 1.15, 4.6, M(c, { emissive: c, emissiveIntensity: 0.6, transparent: true, opacity: 0.8 })); });
   lampHang(b, 3.5, H - 0.6, 2.2, dark, false);
   const npcs = {};
-  npcs.pike = person(b, 3.2, 1.25, 0, o.P.pike);
+  npcs.pike = npc(b, 3.2, 1.25, 0, o.P.pike);
   b.solid(2.95, 3.45, 1.0, 1.5);
   b.item({ id: 'f1', kind: 'hs', label: 'Zehir satış defteri', mesh: book, reach: 2.0 });
   talkItem(b, 'pike', npcs.pike, o.P, 2.8);
@@ -504,7 +505,7 @@ export function buildYard(scene, o) {
   b.box(0.8, 0.08, 0.5, 8.9, 0.97, 4.8, M('#8a8a8a', { metalness: 0.7, roughness: 0.3 }));
   lampHang(b, 3, H - 0.6, 2, dark, false); lampHang(b, 8.2, H - 0.6, 4.6, true, false);
   const npcs = {};
-  npcs.dale = person(b, 3, 1.0, 0, o.P.dale, { sit: true });
+  npcs.dale = npc(b, 3, 1.0, 0, o.P.dale, { sit: true });
   b.solid(2.7, 3.3, 0.7, 1.3);
   b.item({ id: 'y1', kind: 'hs', label: 'Kayıp kişi dosyası', mesh: file, reach: 2.2 });
   b.item({ id: 'y2', kind: 'hs', label: 'Amerika\'dan gelen telgraf', mesh: tele, reach: 2.2 });
