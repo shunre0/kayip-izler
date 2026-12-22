@@ -11,14 +11,15 @@ const css = `
 #pause .box{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#1c0c10;border:1px solid #4a2730;border-radius:16px;padding:22px;display:grid;gap:10px}
 #pause h2{margin:0 0 6px;font-family:Cinzel,serif}
 #pause .big{font-size:18px;padding:14px 18px;text-align:left}
-#pause label.rng{display:grid;grid-template-columns:1fr 140px 44px;gap:10px;align-items:center}
-#pause input[type=range]{width:100%;padding:0;accent-color:#ec4a4f}
-#pause label.chk{display:flex;gap:10px;align-items:center}
-#pause label.chk input{width:22px;height:22px}
+.gset{display:grid;gap:10px}
+.gset label.rng{display:grid;grid-template-columns:1fr 140px 44px;gap:10px;align-items:center}
+.gset input[type=range]{width:100%;padding:0;accent-color:#ec4a4f}
+.gset label.chk{display:flex;gap:10px;align-items:center}
+.gset label.chk input{width:22px;height:22px}
 #pause table{width:100%;border-collapse:collapse}
 #pause td{padding:7px 4px;border-bottom:1px solid #4a2730;vertical-align:top}
 #pause .kbd{font-family:"Special Elite",monospace;background:#0f0608;border:1px solid #4a2730;border-radius:6px;padding:1px 8px}
-#pause .note{color:#c4b2a4;font-size:14px}
+#pause .note,.gset .note{color:#c4b2a4;font-size:14px}
 `;
 
 export function initMenu(o) {
@@ -26,6 +27,9 @@ export function initMenu(o) {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   el = document.createElement('div'); el.id = 'pause'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Oyun menüsü');
   document.body.appendChild(el);
+  // ana menüdeki Ayarlar sayfası (index.html) aynı ayarları gösterir
+  window.KI_settings = fillSettings;
+  const box = document.querySelector('#gameSet'); if (box) fillSettings(box);
   el.addEventListener('click', e => { if (e.target === el) closeMenu(); });
   // Esc: oyunda her zaman bu menüyü aç/kapat
   document.addEventListener('keydown', e => {
@@ -54,6 +58,21 @@ function voiceNote() {
   return canSpeak() ? '<p class="note">Her karakterin kendi sesi var.</p>' : '<p class="note">Bu sürümde ses dosyaları yok, konuşmalar altyazı olarak gösteriliyor.</p>';
 }
 
+// Ses, bakış ve görüntü ayarları: hem Esc menüsü hem ana menüdeki Ayarlar sayfası bunu kullanır
+export function fillSettings(box) {
+  const mobile = KI.st().device === 'mobil';
+  const rng = (k, l) => `<label class="rng"><span>${l}</span><input type="range" min="0" max="1" step="0.05" value="${settings[k]}" data-k="${k}"><span data-v="${k}">${Math.round(settings[k] * 100)}</span></label>`;
+  box.innerHTML = `${rng('music', 'Müzik')}${rng('sfx', 'Ortam ve efekt sesleri')}${rng('voice', 'Konuşmalar')}
+    <label class="rng"><span>${mobile ? 'Bakış hassasiyeti' : 'Fare hassasiyeti'}</span><input type="range" min="0.3" max="2.5" step="0.1" value="${settings.sens}" data-k="sens"><span data-v="sens">${settings.sens.toFixed(1)}</span></label>
+    <label class="chk"><input type="checkbox" data-c="tts" ${settings.tts ? 'checked' : ''}> Karakter seslerini çal</label>
+    ${mobile ? '' : `<label class="chk"><input type="checkbox" data-c="fx" ${settings.fx !== false ? 'checked' : ''}> Görüntü efektleri (ışık parlaması, film greni). Yavaşsa kapat.</label>`}
+    ${voiceNote()}`;
+  box.querySelectorAll('input[type=range]').forEach(i => i.oninput = () => {
+    const k = i.dataset.k; settings[k] = +i.value; box.querySelector(`[data-v="${k}"]`).textContent = k === 'sens' ? settings.sens.toFixed(1) : Math.round(settings[k] * 100); saveSettings();
+  });
+  box.querySelectorAll('input[type=checkbox]').forEach(i => i.onchange = () => { settings[i.dataset.c] = i.checked; saveSettings(); });
+}
+
 function draw() {
   const mobile = KI.st().device === 'mobil';
   if (page === 'main') {
@@ -66,18 +85,10 @@ function draw() {
       <button class="big ghost" data-a="menu">Ana menüye çık</button>
       <p class="note">${mobile && KI.st().S ? `Oda kodu: <b class="code">${KI.st().S.code}</b><br>` : ''}Oyun her adımda kendiliğinden kaydedilir.</p></div>`;
   } else if (page === 'settings') {
-    const rng = (k, l) => `<label class="rng"><span>${l}</span><input type="range" min="0" max="1" step="0.05" value="${settings[k]}" data-k="${k}"><span data-v="${k}">${Math.round(settings[k] * 100)}</span></label>`;
     el.innerHTML = `<div class="box"><h2>Ayarlar</h2>
-      ${rng('music', 'Müzik')}${rng('sfx', 'Ortam ve efekt sesleri')}${rng('voice', 'Konuşmalar')}
-      <label class="rng"><span>${mobile ? 'Bakış hassasiyeti' : 'Fare hassasiyeti'}</span><input type="range" min="0.3" max="2.5" step="0.1" value="${settings.sens}" data-k="sens"><span data-v="sens">${settings.sens.toFixed(1)}</span></label>
-      <label class="chk"><input type="checkbox" data-c="tts" ${settings.tts ? 'checked' : ''}> Karakter seslerini çal</label>
-      ${mobile ? '' : `<label class="chk"><input type="checkbox" data-c="fx" ${settings.fx !== false ? 'checked' : ''}> Görüntü efektleri (ışık parlaması, film greni). Yavaşsa kapat.</label>`}
-      ${voiceNote()}
+      <div class="gset"></div>
       <button data-a="back">← Geri</button></div>`;
-    el.querySelectorAll('input[type=range]').forEach(i => i.oninput = () => {
-      const k = i.dataset.k; settings[k] = +i.value; el.querySelector(`[data-v="${k}"]`).textContent = k === 'sens' ? settings.sens.toFixed(1) : Math.round(settings[k] * 100); saveSettings();
-    });
-    el.querySelectorAll('input[type=checkbox]').forEach(i => i.onchange = () => { settings[i.dataset.c] = i.checked; saveSettings(); });
+    fillSettings(el.querySelector('.gset'));
   } else if (page === 'controls') {
     el.innerHTML = `<div class="box"><h2>Kontroller</h2>
       <h3 style="margin:6px 0 0">Bilgisayar</h3><table>

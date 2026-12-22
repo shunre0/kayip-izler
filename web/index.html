@@ -448,6 +448,7 @@ menu:()=>`<section class="hero">${ART.town()}<div class="in"><h1>Kayıp İzler</
 <div class="menu"><button class="pri" data-go="new">Yeni oyun</button><button data-go="join">Odaya katıl</button><button data-go="saves">Son oynanan kayıtlar</button><button data-go="controls">Kontroller</button><button data-go="settings">Ayarlar</button><button class="pwabtn mobonly" data-pwa="1">Ana ekrana ekle</button></div></div></section>
 <div class="wrap"><p class="mut small">${db?'Bulut kaydı açık. Oda kodunu paylaşarak birlikte oynayabilirsiniz.':'Bulut kaydına bağlanılıyor… Bağlanamazsa oyun bu cihazda kaydedilir.'} Cihaz: ${device==='pc'?'Bilgisayar':'Mobil'}.</p></div>`,
 settings:()=>`${top('Ayarlar')}<div class="wrap col" style="max-width:560px">
+<div id="gameSet" class="gset"></div>
 <div><p>Cihaz: <b>${device==='pc'?'Bilgisayar':'Mobil / Tablet'}</b></p><div class="row"><button data-dev="pc">Bilgisayar</button><button data-dev="mobil">Mobil / Tablet</button></div></div><p class="mut small">Aslı ve Kemal'in 3D modelleri <a href="https://www.tripo3d.ai" target="_blank" rel="noopener" style="color:var(--acc)">Tripo AI</a> ile üretildi.</p></div>`,
 controls:()=>`${top('Kontroller')}<div class="wrap"><div class="ctlgrid">
 <div class="card"><h3>Bilgisayar</h3><table><tbody>
@@ -475,7 +476,7 @@ char:()=>{const taken=Object.entries(S.chars||{}).filter(([k])=>k!==ME()).map(([
 };
 const bind={
 device(){document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();go('menu')})},
-settings(){document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();render();toast('Cihaz değiştirildi')})},
+settings(){if(window.KI_settings)window.KI_settings($('#gameSet'));document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();render();toast('Cihaz değiştirildi')})},
 new(){$('#mk').onclick=()=>{const s=makeSave($('#nameIn').value.trim());openSave(s,'own');push();toast('Oda kodun: '+s.code)}},
 join(){const ci=$('#codeIn');ci.oninput=()=>{ci.value=ci.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};const f=async()=>{const code=ci.value.trim();if(code===BUILDER){const d=ls.get('dz_save_'+BUILDER,null)||Object.assign(makeSave('Kurucu modu'),{code:BUILDER});openSave(d,'own');toast('Kurucu modu açık');return}if(code.length<6)return toast('Kod 6 karakter olmalı');$('#jn').disabled=true;$('#jn').textContent='Aranıyor…';const d=await fetchRoom(code);if(!d){toast('Bu kodla bir oda bulunamadı');$('#jn').disabled=false;$('#jn').textContent='Katıl';return}openSave(d,d.owner===(uid||PID)?'own':'joined')};$('#jn').onclick=f;ci.onkeydown=e=>{if(e.key==='Enter')f()}},
 async saves(){const r=await loadRecents();const el=$('#recList');if(!el)return;if(!r.length){el.innerHTML='<p class="mut">Henüz bir kayıt yok. Yeni oyun aç ya da bir odaya katıl.</p>';return}
