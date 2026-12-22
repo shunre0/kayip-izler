@@ -69,7 +69,7 @@ PLACES:{
  ],talk:['rook']},
  hale:{t:'Mrs. Hale\'in evi',d:'Kasabanın arka sokağında küçük bir işçi evi. Mrs. Hale haftada üç gün Rook\'ların evini temizliyor.',art:'house',hs:[
    {id:'h0',x:40,y:60,l:'Avludaki halılar',c:'halilar',txt:'Avluda ipe asılmış iki merdiven halısı. Kenarları kaskatı, kahverengi. Yıkanmış ama su kızıl akmış. Mrs. Hale "Doktor verdi, eski diye" diyor.'},
-   {id:'h1',x:62,y:50,l:'Askıdaki takım elbise',c:'takim',hidden:1,txt:'Kapının arkasında asılı bir erkek takımı. Yeleğin içi ve pantolonun dizleri kurumuş kanla kaplı.'}
+   {id:'h1',x:62,y:50,l:'Askıdaki takım elbise',c:'takim',hidden:1,txt:'Kapının iç yüzünde asılı bir erkek takımı. Yeleğin içi ve pantolonun dizleri kurumuş kanla kaplı.'}
  ],talk:['hale']},
  townhall:{t:'Belediye binası',d:'Meydandaki belediye binası. Kâtip Robert Edwards üst kattaki odasında.',art:'station',hs:[
    {id:'e0',x:50,y:55,l:'Duvardaki afiş',c:'dans',txt:'"Belediye Sonbahar Dansı, 14 Eylül Cumartesi, gece yarısına kadar." Altında düzenleme kurulu: R. Edwards.'}
