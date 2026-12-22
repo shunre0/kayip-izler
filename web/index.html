@@ -129,6 +129,7 @@ body.mobil.ingame .fab{display:flex}
 .bio h2{font-family:Cinzel,serif}
 .chars{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .chars .face{aspect-ratio:1/1}
+.chars .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .real{border-left:3px solid var(--acc);padding-left:12px}
 .recap h3{font-size:22px;margin:18px 0 6px}
 .recap .rc{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-left:3px solid var(--acc);border-radius:10px;padding:14px 20px;margin:14px 0}
@@ -432,7 +433,7 @@ menu:()=>`<section class="hero">${ART.town()}<div class="in"><h1>Kayıp İzler</
 <div class="menu"><button class="pri" data-go="new">Yeni oyun</button><button data-go="join">Odaya katıl</button><button data-go="saves">Son oynanan saveler</button><button data-go="controls">Kontroller</button><button data-go="settings">Ayarlar</button><button class="pwabtn mobonly" data-pwa="1">Ana ekrana ekle</button></div></div></section>
 <div class="wrap"><p class="mut small">${db?'Bulut kaydı açık. Oda kodunu paylaşarak birlikte oynayabilirsiniz.':'Bulut kaydına bağlanılıyor… Bağlanamazsa oyun bu cihazda kaydedilir.'} Cihaz: ${device==='pc'?'Bilgisayar':'Mobil'}.</p></div>`,
 settings:()=>`${top('Ayarlar')}<div class="wrap col" style="max-width:560px">
-<div><p>Cihaz: <b>${device==='pc'?'Bilgisayar':'Mobil / Tablet'}</b></p><div class="row"><button data-dev="pc">Bilgisayar</button><button data-dev="mobil">Mobil / Tablet</button></div></div></div>`,
+<div><p>Cihaz: <b>${device==='pc'?'Bilgisayar':'Mobil / Tablet'}</b></p><div class="row"><button data-dev="pc">Bilgisayar</button><button data-dev="mobil">Mobil / Tablet</button></div></div><p class="mut small">Aslı ve Kemal'in 3D modelleri <a href="https://www.tripo3d.ai" target="_blank" rel="noopener" style="color:var(--acc)">Tripo AI</a> ile üretildi.</p></div>`,
 controls:()=>`${top('Kontroller')}<div class="wrap"><div class="ctlgrid">
 <div class="card"><h3>Bilgisayar</h3><table><tbody>
 <tr><td>Fare tıklaması</td><td>İncele, konuş, seç</td></tr><tr><td><span class="kbd">1</span>–<span class="kbd">9</span></td><td>Soru ya da seçenek seç</td></tr>
@@ -455,7 +456,7 @@ cases:()=>{
   <div class="grid" style="margin-top:12px">${CASES.map(card).join('')}${all||window.KAYIP_DEBUG||isBuilder()?card(FINAL):''}</div></div>`},
 game:()=>gameScreen(),
 char:()=>{const taken=Object.entries(S.chars||{}).filter(([k])=>k!==ME()).map(([,v])=>v);
-  return `${top('Dedektifini seç','cases')}<div class="wrap"><p class="mut">Hangi dedektifi oynayacaksın? Birlikte oynuyorsanız her biriniz farklı birini seçer.</p><div class="chars">${Object.entries(CH).map(([k,c])=>`<div class="card col"><div class="face">${face(c.face,'n')}<div class="fp"></div><div class="plate"><b>${esc(c.name)}</b><span class="small mut">${c.age} yaşında</span></div></div><p>${esc(c.tag)}</p>${taken.includes(k)?'<button disabled>Ortağın bu dedektifi seçti</button>':`<button class="pri" data-char="${k}">${esc(c.short)} olarak oyna</button>`}</div>`).join('')}</div></div>`}
+  return `${top('Dedektifini seç','cases')}<div class="wrap"><p class="mut">Hangi dedektifi oynayacaksın? Birlikte oynuyorsanız her biriniz farklı birini seçer.</p><div class="chars">${Object.entries(CH).map(([k,c])=>`<div class="card col"><div class="face"><img src="img/${k}.webp" alt="${esc(c.name)}"><div class="fp"></div><div class="plate"><b>${esc(c.name)}</b><span class="small mut">${c.age} yaşında</span></div></div><p>${esc(c.tag)}</p>${taken.includes(k)?'<button disabled>Ortağın bu dedektifi seçti</button>':`<button class="pri" data-char="${k}">${esc(c.short)} olarak oyna</button>`}</div>`).join('')}</div></div>`}
 };
 const bind={
 device(){document.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>{device=b.dataset.dev;ls.set('dz_device',device);applyDevice();go('menu')})},
