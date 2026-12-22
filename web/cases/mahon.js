@@ -49,29 +49,29 @@ CL:{
 PLACES:{
  station:{t:'Waterloo emanet bürosu',d:'Londra\'nın en işlek emanet bürosu. Tezgâhın arkası bavul dolu. Mr. Baird hâlâ burada, Mallory\'yi yakalattığı köşede.',art:'station',hs:[
    {id:'s0',x:40,y:55,l:'Gladstone çantası',c:'canta',txt:'Çantayı açıyorsunuz. Kan kokusu ve dezenfektan. Kanlı bir kadın iç çamaşırı, yepyeni bir aşçı bıçağı, bir kanvas torba.'},
-   {id:'s1',x:60,y:50,l:'Kanvas torbanın dikişi',c:'harfler',hidden:1,need:'canta',txt:'Torbanın iç dikişinde mürekkeple yazılmış üç harf: E.B.C.'}
+   {id:'s1',x:60,y:50,l:'Kanvas torbanın dikişi',c:'harfler',hidden:1,txt:'Torbanın iç dikişinde mürekkeple yazılmış üç harf: E.B.C.'}
  ],talk:['baird']},
  home:{t:'Mallory\'lerin evi, Richmond',d:'Sakin bir sokakta düzenli bir ev. Janet Mallory perdeleri kapatmış, gazetecilerden saklanıyor.',art:'house',hs:[
    {id:'h0',x:40,y:50,l:'Gardıroptaki takım',c:'bilet',txt:'Mallory\'nin takımı. Cebinde artık bir şey yok ama Janet fişi buradan bulduğunu gösteriyor: "Bir kadını mı var diye baktım. Keşke sadece bir kadın olsaydı."'}
  ],talk:['janet']},
  police:{t:'Kennington karakolu',d:'Mallory burada gözaltında. Başmüfettiş Sawyer onun eşyalarını masasına yaymış.',art:'station',hs:[
-   {id:'p0',x:40,y:55,l:'Mallory\'nin cüzdanı',c:'kira',need:'canta',txt:'Cüzdanın içinde katlanmış bir kira makbuzu: "Officer\'s House, Crumbles, Langney. Nisan. Mr. Waller." Mallory\'nin el yazısı.'},
-   {id:'p1',x:60,y:55,l:'Paltosunun iç cebi',c:'telgraf',hidden:1,need:'kira',txt:'İç cepte buruşturulmuş bir telgraf kopyası. 17 Nisan. "Paskalya\'da sahilde beklerim. Pat." Alıcı: Miss Ethel Dunn.'}
+   {id:'p0',x:40,y:55,l:'Mallory\'nin cüzdanı',c:'kira',txt:'Cüzdanın içinde katlanmış bir kira makbuzu: "Officer\'s House, Crumbles, Langney. Nisan. Mr. Waller." Mallory\'nin el yazısı.'},
+   {id:'p1',x:60,y:55,l:'Paltosunun iç cebi',c:'telgraf',hidden:1,txt:'İç cepte buruşturulmuş bir telgraf kopyası. 17 Nisan. "Paskalya\'da sahilde beklerim. Pat." Alıcı: Miss Ethel Dunn.'}
  ],talk:['sawyer','mallory']},
- bungalow:{crime:1,t:'Crumbles bungalovu',d:'Çakıllı, rüzgârlı, ıssız bir kumsalın ortasında tek başına duran bir bungalov. Perdeler kapalı. Polis kapıda bekliyor.',art:'house',need:'kira',hs:[
+ bungalow:{crime:1,t:'Crumbles bungalovu',d:'Çakıllı, rüzgârlı, ıssız bir kumsalın ortasında tek başına duran bir bungalov. Perdeler kapalı. Polis kapıda bekliyor.',art:'house',hs:[
    {id:'b0',x:30,y:50,l:'Şömine',c:'yanik',txt:'Külleri karıştırıyorsunuz. Küçük, beyaz, kırık parçalar. Kemik. Ve erimiş bir ayakkabı tokası.'},
    {id:'b1',x:50,y:55,l:'Kömürlük',c:'komurluk',txt:'Şöminenin yanında teneke bir kömürlük. Elinize alıyorsunuz: hafif, ince. Ve tertemiz. Mallory\'nin hikâyesindeki "demir kömürlük" bu mu?'},
-   {id:'b2',x:70,y:50,l:'Kilitli yatak odası',c:'sandik',lock:'anahtar',lockTxt:'Kapı kilitli. Anahtar Mallory\'nin üzerinden çıkan anahtarlıkta olmalı.',txt:'Oda soğuk. Köşede büyük, kilitli bir sandık. Kapağını kaldırıyorsunuz ve geri çekiliyorsunuz. İçinde E.B.C. harfli bir valiz ve...'},
+   {id:'b2',x:70,y:50,l:'Kapalı yatak odası',c:'sandik',txt:'Kapı kilitli. Omuz verince kilit kırılıyor. Oda soğuk. Köşede büyük, kilitli bir sandık. Kapağını kaldırıyorsunuz ve geri çekiliyorsunuz. İçinde E.B.C. harfli bir valiz ve...'},
    {id:'b3',x:60,y:35,l:'Mutfak ocağı',c:'tencere',hidden:1,txt:'Ocağın üstünde büyük bir tencere. Kapağını kaldırıyorsunuz. Kokuyu asla unutmayacaksınız. Yanında yağla dolu bir bisküvi kutusu.'}
  ],talk:[]},
- shop:{t:'Hırdavatçı, Victoria Caddesi',d:'Londra\'da dar bir dükkân. Tavanda asılı testereler, tezgâhta bıçaklar.',art:'station',need:'bicakiz',hs:[
-   {id:'d0',x:50,y:55,l:'Satış defteri',c:'fatura',open:[9,17],txt:'Mr. Pratt defteri açıyor, parmağıyla satırları izliyor. "12 Nisan. Bir aşçı bıçağı, bir et testeresi. Nakit. Bıyıksız, iyi giyimli bir bey. Hatırlıyorum, çok kibardı."'}
+ shop:{t:'Hırdavatçı, Victoria Caddesi',d:'Londra\'da dar bir dükkân. Tavanda asılı testereler, tezgâhta bıçaklar.',art:'station',hs:[
+   {id:'d0',x:50,y:55,l:'Satış defteri',c:'fatura',txt:'Mr. Pratt defteri açıyor, parmağıyla satırları izliyor. "12 Nisan. Bir aşçı bıçağı, bir et testeresi. Nakit. Bıyıksız, iyi giyimli bir bey. Hatırlıyorum, çok kibardı."'}
  ],talk:['pratt']},
- ethel:{t:'Ethel Dunn\'ın odası, Richmond',d:'Bir pansiyonda küçük, temiz bir oda. Ethel gazeteleri okumuş, yüzü bembeyaz.',art:'house',need:'telgraf',hs:[],talk:['ethel']},
- office:{t:'Emily\'nin bürosu',d:'Şehirde bir yazıhane. Daktiloların sesi. Emily\'nin masası Nisan\'dan beri boş.',art:'station',need:'emily',hs:[
+ ethel:{t:'Ethel Dunn\'ın odası, Richmond',d:'Bir pansiyonda küçük, temiz bir oda. Ethel gazeteleri okumuş, yüzü bembeyaz.',art:'house',hs:[],talk:['ethel']},
+ office:{t:'Emily\'nin bürosu',d:'Şehirde bir yazıhane. Daktiloların sesi. Emily\'nin masası Nisan\'dan beri boş.',art:'station',hs:[
    {id:'o0',x:50,y:55,l:'Emily\'nin masası',txt:'Masada bir takvim. 7 Nisan\'ın üstüne yazılmış: "P. ile Güney Afrika!" Altı çizili. Bir kalp çizilmiş.'}
  ],talk:['warren']},
- lab:{t:'Bahçedeki çadır',d:'Bungalovun bahçesi.',art:'lab',need:'kira',lab:1}
+ lab:{t:'Bahçedeki çadır',d:'Bungalovun bahçesi.',art:'lab',lab:1}
 },
 TALK:{
  mallory:{intro:'Karakolun masasında, temiz bir takım, düzgün taranmış saç. Sigarasını ikram etmeye çalışıyor. "Dedektifler. Bütün bunlar korkunç bir yanlış anlaşılma. Bir satıcıyım ben, cinayetle ne işim olur?"',ex:'n',q:[

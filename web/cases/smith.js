@@ -50,18 +50,18 @@ PLACES:{
    {id:'b4',x:40,y:70,l:'Su kovaları',txt:'Banyonun köşesinde iki teneke kova. Evde sıcak su borusu yok, su mutfakta ısıtılıp yukarı taşınıyor. Mrs. Croft o akşam suyu Shaw\'un taşıdığını söylemişti.'}
  ],talk:['croft']},
  surgery:{t:'Dr. Bell\'in muayenehanesi',d:'Sahil yolunun arkasında küçük bir muayenehane.',art:'station',hs:[
-   {id:'d0',x:50,y:55,l:'Hasta kayıtları',c:'doktor',open:[9,18],txt:'Dr. Bell kayıt defterini açıyor. Ölümden bir gün önceki satır: "Mrs. Shaw. Baş ağrısı. Kocası olası nöbetlerden söz etti."'}
+   {id:'d0',x:50,y:55,l:'Hasta kayıtları',c:'doktor',txt:'Dr. Bell kayıt defterini açıyor. Ölümden bir gün önceki satır: "Mrs. Shaw. Baş ağrısı. Kocası olası nöbetlerden söz etti."'}
  ],talk:['bell']},
  insurance:{t:'Sigorta şirketi',d:'Kasabanın tek sigorta acentesi.',art:'station',hs:[
-   {id:'s0',x:50,y:55,l:'Poliçe dosyası',c:'sigorta',open:[9,17],txt:'Mr. Prior isteksizce dosyayı açıyor. Alice Burnley adına yapılmış bir poliçe.'}
+   {id:'s0',x:50,y:55,l:'Poliçe dosyası',c:'sigorta',txt:'Mr. Prior isteksizce dosyayı açıyor. Alice Burnley adına yapılmış bir poliçe.'}
  ],talk:['prior']},
  archive:{t:'Gazete okuma salonu',d:'Kütüphanenin üst katı. Eski gazeteler ve soruşturma kayıtları.',art:'station',hs:[
-   {id:'a0',x:40,y:55,l:'Son gazeteler',c:'gazete',need:'mektup',txt:'Mr. Burnley\'nin mektubunda söz ettiği haber. Aralık 1914 tarihli bir Londra gazetesi.'},
-   {id:'a1',x:60,y:55,l:'Eski soruşturma kayıtları',c:'arsiv',hidden:1,need:'gazete',txt:'Tozlu dosyalar arasında "küvet" kelimesini arıyorsun. Saatler geçiyor. Sonunda 1912 tarihli bir kayıt.'}
+   {id:'a0',x:40,y:55,l:'Son gazeteler',c:'gazete',txt:'Aralık 1914 tarihli bir Londra gazetesi. Küçük bir haber gözüne takılıyor: bir gelin, düğününden bir gün sonra küvette ölmüş.'},
+   {id:'a1',x:60,y:55,l:'Eski soruşturma kayıtları',c:'arsiv',hidden:1,txt:'Tozlu dosyalar arasında "küvet" kelimesini arıyorsun. Saatler geçiyor. Sonunda 1912 tarihli bir kayıt.'}
  ],talk:['maud']},
  police:{t:'Karakol',d:'Müfettiş Neale\'in odası ve nezarethane. Shaw burada tutuluyor.',art:'station',hs:[
    {id:'k0',x:40,y:55,l:'Soruşturma dosyası',c:'sorusturma',txt:'Alice Shaw\'un ölüm soruşturması dosyası. Karar sayfasında tek kelime altı çizili: "Kaza."'},
-   {id:'k1',x:60,y:55,l:'Nikâh kaydı',c:'kayit',need:'ayniadam',txt:'Neale\'in masasında nikâh defterinin bir kopyası. Shaw\'un yazdığı isim ve meslek, bildiğiniz hiçbir şeye uymuyor.'}
+   {id:'k1',x:60,y:55,l:'Nikâh kaydı',c:'kayit',txt:'Neale\'in masasında nikâh defterinin bir kopyası. Shaw\'un yazdığı isim ve meslek, bildiğiniz hiçbir şeye uymuyor.'}
  ],talk:['neale','burnley','shaw']},
  lab:{t:'Küvet deneyi',d:'Karakolun arka odası.',art:'lab',need:'kuvetler',lab:1}
 },

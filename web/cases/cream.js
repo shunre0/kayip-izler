@@ -54,22 +54,22 @@ PLACES:{
    {id:'c1',x:62,y:60,l:'Matilda\'nın sandığı',c:'fred',hidden:1,txt:'Sandığın dibinde katlanmış bir mektup. "Bu akşam yedi buçukta Canterbury\'nin önünde bekle. Bu mektubu yanında getir. Fred." Matilda getirmemiş. O yüzden hâlâ burada.'}
  ],talk:['phelps']},
  musichall:{t:'Canterbury Müzikholü',d:'Westminster Köprüsü yolunda, ışıklı, gürültülü bir müzikhol. Lou Harper sahne arkasında.',art:'square',hs:[
-   {id:'m0',x:50,y:40,l:'Kapıdaki afiş',open:[18,24],txt:'"Bu gece: Miss Lou Harper, Lambeth\'in bülbülü!" Gösteri saat yedide başlıyor.'}
+   {id:'m0',x:50,y:40,l:'Kapıdaki afiş',txt:'"Bu gece: Miss Lou Harper, Lambeth\'in bülbülü!" Gösteri saat yedide başlıyor.'}
  ],talk:['lou']},
  lodging:{t:'Lambeth Palace Yolu 103',d:'Crane\'in kaldığı pansiyon. Odası ikinci katta. Crane genellikle akşamları dışarıda.',art:'house',hs:[
-   {id:'l0',x:40,y:50,l:'Dolabın içi',c:'odakapsul',lock:'arama',lockTxt:'Ev sahibesi izin vermiyor: "Doktor beyin odasına arama izniyle girilir."',txt:'Dolabın arkasında küçük bir kutu. İçinde yedi şişe "striknin" etiketli şişe ve yarısı boş bir kutu jelatin kapsül.'},
-   {id:'l1',x:62,y:56,l:'Masadaki not defteri',c:'defter',lock:'arama',lockTxt:'Masa kilitli.',hidden:1,txt:'Küçük, deri kaplı bir defter. Sayfalarda baş harfler ve tarihler. Dikkatli, düzgün bir yazı.'}
+   {id:'l0',x:40,y:50,l:'Dolabın içi',c:'odakapsul',txt:'Dolabın arkasında küçük bir kutu. İçinde yedi şişe "striknin" etiketli şişe ve yarısı boş bir kutu jelatin kapsül.'},
+   {id:'l1',x:62,y:56,l:'Masadaki not defteri',c:'defter',hidden:1,txt:'Küçük, deri kaplı bir defter. Sayfalarda baş harfler ve tarihler. Dikkatli, düzgün bir yazı.'}
  ],talk:['crane']},
  pharmacy:{t:'Price eczanesi, Parliament Sokağı',d:'Köprünün öbür yakasında, cilalı ahşap raflı bir eczane.',art:'station',hs:[
-   {id:'e0',x:40,y:55,l:'Zehir defteri',c:'striknin',open:[8,20],need:'kapsul',txt:'Mr. Price defteri isteksizce açıyor. Zehir satışları imzayla yapılır. Ekim 1891, Nisan 1892: "Dr. T. Crane". Striknin. Bir de kutu kutu jelatin kapsül.'},
-   {id:'e1',x:62,y:50,l:'Reçete dosyası',c:'recete',hidden:1,need:'striknin',txt:'Dosyanın içinde Crane\'in kendi eliyle yazdığı bir reçete. Eğik, düzgün bir yazı. "d" harflerinin kuyruğu geriye kıvrılıyor.'}
+   {id:'e0',x:40,y:55,l:'Zehir defteri',c:'striknin',txt:'Mr. Price defteri isteksizce açıyor. Zehir satışları imzayla yapılır. Ekim 1891, Nisan 1892: "Dr. T. Crane". Striknin. Bir de kutu kutu jelatin kapsül.'},
+   {id:'e1',x:62,y:50,l:'Reçete dosyası',c:'recete',hidden:1,txt:'Dosyanın içinde Crane\'in kendi eliyle yazdığı bir reçete. Eğik, düzgün bir yazı. "d" harflerinin kuyruğu geriye kıvrılıyor.'}
  ],talk:['price']},
  surgery:{t:'Dr. Broadwood\'un muayenehanesi',d:'Harley Sokağı\'nda, mermer basamaklı bir muayenehane. Dr. Broadwood sinirli.',art:'station',hs:[],talk:['broadwood']},
  pub:{t:'Westminster Köprüsü yolundaki meyhane',d:'Islak talaşlı zemin, gaz lambaları. John Haines köşedeki masada.',art:'square',hs:[],talk:['haines']},
  police:{t:'Lambeth karakolu',d:'Müfettiş Tolley\'in odası. Masada üç ayrı dosya: Stamford Sokağı, Matilda Glover, şantaj mektupları. Henüz kimse onları birleştirmedi.',art:'station',hs:[
-   {id:'p0',x:50,y:55,l:'Amerika\'dan gelen telgraf',c:'gecmis',need:'tur',txt:'Tolley\'in Chicago polisinden istediği bilgi. Telgrafı okurken eliniz soğuyor.'}
+   {id:'p0',x:50,y:55,l:'Amerika\'dan gelen telgraf',c:'gecmis',txt:'Tolley\'in Chicago polisinden istediği bilgi. Telgrafı okurken eliniz soğuyor.'}
  ],talk:['tolley']},
- lab:{t:'İçişleri bakanlığı laboratuvarı',d:'Westminster.',art:'lab',need:'mezarizni',lab:1}
+ lab:{t:'İçişleri bakanlığı laboratuvarı',d:'Westminster.',art:'lab',lab:1}
 },
 TALK:{
  crane:{intro:'Kapıyı kendisi açıyor. Silindir şapkası askıda, gözlükleri burnunun ucunda. Gülümsüyor ama gözleri gülmüyor. "Dedektifler! Lambeth zehircisini mi arıyorsunuz? Ben de onu arıyorum. Çok şey biliyorum, size yardım edebilirim."',ex:'n',q:[

@@ -93,13 +93,11 @@ function cemeteryPath(b, night) {
   const arch = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.045, 6, 20, Math.PI), iron); arch.position.set(x, 2.5, gz); arch.scale.y = 0.75; b.add(arch);
   b.box(2.2, 0.3, 0.04, x, 2.62, gz, sign('CIMETIÈRE', 2.2, 0.3, '#1a1a1a', '#d8d0bc'), { cast: false });
   b.box(0.07, 0.6, 0.05, x, 3.6, gz, iron); b.box(0.36, 0.07, 0.05, x, 3.7, gz, iron);
-  const leaves = [-1, 1].map(s => {
-    const g = new THREE.Group(); g.position.set(x + s * 1.03, 0, gz); b.add(g);
+  [-1, 1].forEach(s => {   // iki kanat da açık duruyor
+    const g = new THREE.Group(); g.position.set(x + s * 1.03, 0, gz); g.rotation.y = -s * 1.35; b.add(g);
     for (let i = 0; i <= 6; i++) b.box(0.03, 1.75, 0.03, -s * (0.04 + i * 0.155), 0.95, 0, iron, { parent: g, cast: false });
     [0.25, 1.65].forEach(y => b.box(1.0, 0.05, 0.04, -s * 0.5, y, 0, iron, { parent: g, cast: false }));
-    return [g, s];
   });
-  const col = { x0: x - 1.1, x1: x + 1.1, z0: gz - 0.15, z1: gz + 0.15 }; b.cols.push(col);
   // arkada, sisin içinde mezarlar; oyuncu kapıdan geçince mezarlık sahnesine gider
   b.solid(-16, 9, gz - 2.2, gz - 1.6);
   const cross = M('#4a4640', { roughness: 1 });
@@ -111,7 +109,7 @@ function cemeteryPath(b, night) {
   // kapı feneri
   b.box(0.2, 0.3, 0.2, x + 1.35, 2.78, gz, M('#e8b070', { emissive: night ? '#ffa040' : '#000', emissiveIntensity: night ? 0.8 : 0 }), { cast: false });
   if (night) b.lamp(x + 0.9, 2.5, gz + 1.2, '#ffb060', 2.4, 8);
-  return { x, gz, setOpen(o) { leaves.forEach(([g, s]) => { g.rotation.y = o ? -s * 1.35 : 0; }); const i = b.cols.indexOf(col); if (o && i >= 0) b.cols.splice(i, 1); else if (!o && i < 0) b.cols.push(col); } };
+  return { x, gz };
 }
 
 /* ======================================================================
@@ -218,7 +216,7 @@ export function buildVillage(scene, o) {
   const at = d => d.side ? { x: d.doorX + 1.8, z: d.doorZ, yaw: -Math.PI / 2 } : { x: d.doorX, z: d.doorZ + d.dir * 1.6, yaw: d.dir > 0 ? Math.PI : 0 };
   const spawnAt = Object.fromEntries(Object.entries(doors).map(([k, d]) => [k, at(d)]));
   spawnAt.cemetery = { x: yol.x, z: yol.gz + 2.4, yaw: Math.PI };
-  return Object.assign(b, { api: {}, dark: night, update: st => yol.setOpen(st.S.cs.clues.includes('izin') || !!st.S.cs.flags.izin), spawn: { x: 10, z: 1, yaw: Math.PI / 2 }, spawnAt, exit: () => false });
+  return Object.assign(b, { api: {}, dark: night, spawn: { x: 10, z: 1, yaw: Math.PI / 2 }, spawnAt, exit: () => false });
 }
 
 /* ======================================================================

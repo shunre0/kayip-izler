@@ -57,15 +57,15 @@ PLACES:{
    {id:'m0',x:30,y:60,l:'Gazeteye sarılı paket',c:'gazete',txt:'Islak gazete kâğıdı. Tarih okunuyor: 15 Eylül 1935, Sunday Graphic. Sayfanın köşesinde küçük bir baskı numarası var: 1067.'},
    {id:'m1',x:50,y:55,l:'Yün tulum',c:'tulum',txt:'Bir paketin sargısı küçük, yün bir çocuk tulumu. Yakasında elle atılmış bir düğüm. Bunu kim böyle düğümler?'},
    {id:'m2',x:66,y:62,l:'Kayaların arasındaki kumaş',c:'bluz',hidden:1,txt:'Akıntının taşa sıkıştırdığı bir bluz. Koltuk altında farklı renk iplikle yapılmış bir yama.'},
-   {id:'m3',x:40,y:40,l:'Kalıntıların üstündeki larvalar',c:'kurtcuk',day:1,dark:'Hava kararmış. Feneriniz larvaları görmeye yetmiyor. Gün ışığında gelmelisiniz.',txt:'Kalıntıların üzerinde beyaz larvalar. Bir kavanoza topluyorsunuz. Midenize rağmen.'},
-   {id:'m4',x:76,y:46,l:'Bir sol el',c:'el',hidden:1,wait:2,waitTxt:'Dere gece yağan yağmurla taşmış. Kayaların arasına ancak su çekilince, yarın inebilirsiniz.',txt:'Diğer ellerin parmak uçları kesilmiş. Bu elinki değil. Derisi suda kalıp sertleşmiş. Katil bunu gözden kaçırmış.'}
+   {id:'m3',x:40,y:40,l:'Kalıntıların üstündeki larvalar',c:'kurtcuk',txt:'Kalıntıların üzerinde beyaz larvalar. Bir kavanoza topluyorsunuz. Midenize rağmen.'},
+   {id:'m4',x:76,y:46,l:'Bir sol el',c:'el',hidden:1,txt:'Diğer ellerin parmak uçları kesilmiş. Bu elinki değil. Derisi suda kalıp sertleşmiş. Katil bunu gözden kaçırmış.'}
  ],talk:['glaston']},
  house:{crime:1,t:'Rook\'un evi, Dalton Meydanı 2',d:'Üç katlı, taş bir ev. Alt katta muayenehane, üstte aile. Çocuklar akrabalarda. Dr. Rook evde, kapıyı kendisi açıyor.',art:'house',hs:[
    {id:'r0',x:40,y:50,l:'Merdiven',c:'merdiven',txt:'Halılar sökülmüş. Basamakların kenarlarında çivi izleri. Korkuluğun alt kısmı yeni zımparalanmış ama tahtaya işlemiş kahverengi lekeler çıkmamış.'},
    {id:'r1',x:60,y:56,l:'Banyo küveti',c:'kuvetleke',hidden:1,txt:'Küvet pırıl pırıl. Fazla pırıl pırıl. Eğiliyorsun: emayenin iç kenarında, gidere doğru inen sarımsı kahverengi bir halka.'},
-   {id:'r2',x:20,y:60,l:'Arka bahçe',c:'yanik',day:1,dark:'Bahçe zifiri karanlık. Gündüz bakmalısınız.',txt:'Bahçenin köşesinde bir ateş çukuru. Küllerin arasında yanmamış kumaş parçaları, bir bluz yakası, kan lekeli gazete kâğıtları.'},
-   {id:'r3',x:70,y:40,l:'Randevu defteri',c:'iptal',open:[8,20],txt:'Muayenehanenin defteri. Her gün dolu. Bir gün hariç: 15 Eylül Pazartesi. Bütün randevuların yanına aynı not: "Doktor rahatsız."'},
-   {id:'r4',x:30,y:30,l:'Kilitli yatak odası',c:'esyalar',lock:'anahtar',lockTxt:'Kapı kilitli. Rook anahtarı bulamadığını söylüyor.',txt:'Molly\'nin odası. Yatak toplanmamış. Aynanın kenarında, tarağın sapında, krem kavanozunun kapağında parmak izleri. Kimse dokunmamış.'}
+   {id:'r2',x:20,y:60,l:'Arka bahçe',c:'yanik',txt:'Bahçenin köşesinde bir ateş çukuru. Küllerin arasında yanmamış kumaş parçaları, bir bluz yakası, kan lekeli gazete kâğıtları.'},
+   {id:'r3',x:70,y:40,l:'Randevu defteri',c:'iptal',txt:'Muayenehanenin defteri. Her gün dolu. Bir gün hariç: 15 Eylül Pazartesi. Bütün randevuların yanına aynı not: "Doktor rahatsız."'},
+   {id:'r4',x:30,y:30,l:'Hizmetçinin yatak odası',c:'esyalar',txt:'Kapı kilitli. Omuz verince eski kilit açılıyor. Molly\'nin odası. Yatak toplanmamış. Aynanın kenarında, tarağın sapında, krem kavanozunun kapağında parmak izleri. Kimse dokunmamış.'}
  ],talk:['rook']},
  hale:{t:'Mrs. Hale\'in evi',d:'Kasabanın arka sokağında küçük bir işçi evi. Mrs. Hale haftada üç gün Rook\'ların evini temizliyor.',art:'house',hs:[
    {id:'h0',x:40,y:60,l:'Avludaki halılar',c:'halilar',txt:'Avluda ipe asılmış iki merdiven halısı. Kenarları kaskatı, kahverengi. Yıkanmış ama su kızıl akmış. Mrs. Hale "Doktor verdi, eski diye" diyor.'},
@@ -76,15 +76,15 @@ PLACES:{
  ],talk:['edwards']},
  police:{t:'Lancaster karakolu',d:'Kasabanın karakolu. Komiser Vance\'in odası. Rook buraya neredeyse her gün gelip "dedikodulardan" şikâyet ediyor.',art:'station',hs:[
    {id:'p0',x:40,y:55,l:'Kayıp ihbarı',c:'ihbar',txt:'Rogers ailesinin ihbarı. Tarih: 25 Eylül. "Kızımız Molly 14 Eylül\'den beri yok. Doktor bize Blackpool\'a gittiğini söyledi."'},
-   {id:'p1',x:60,y:55,l:'Gazete dağıtım kaydı',c:'ozelbaski',need:'gazete',txt:'Vance\'in gazete şirketinden istediği kayıt. 1067 numaralı baskı: yerel bir karnaval için basılmış özel bir sayfa. Sadece Lancaster ve Morecambe bölgesinde satılmış.'}
+   {id:'p1',x:60,y:55,l:'Gazete dağıtım kaydı',c:'ozelbaski',txt:'Vance\'in gazete şirketinden istediği kayıt. 1067 numaralı baskı: yerel bir karnaval için basılmış özel bir sayfa. Sadece Lancaster ve Morecambe bölgesinde satılmış.'}
  ],talk:['vance']},
  rogers:{t:'Rogers ailesinin evi',d:'Kasabanın dışında, kanal kenarında küçük bir ev. Molly\'nin üvey annesi kapıda.',art:'house',hs:[
    {id:'f0',x:50,y:55,l:'Şöminenin üstündeki kartpostallar',c:'mektuplar',txt:'Şöminenin üstünde sıra sıra kartpostallar. Her hafta bir tane. En sonuncusu 12 Eylül tarihli.'}
  ],talk:['rogers']},
  grange:{t:'Grange, Mrs. Holt\'un pansiyonu',d:'Körfezin karşı yakasında, sakin bir sahil köyü. Rook\'lar yazı burada geçirdi.',art:'house',hs:[
-   {id:'g0',x:50,y:50,l:'Fotoğraf albümü',c:'portre',need:'tulumkimlik',txt:'Mrs. Holt albümü açıyor. Yazdan fotoğraflar. Bir tanesi stüdyoda çekilmiş: Belle Rook, tam karşıdan, gülümsemeden. "Bunu alabilirsiniz. Geri getirin ama."'}
+   {id:'g0',x:50,y:50,l:'Fotoğraf albümü',c:'portre',txt:'Mrs. Holt albümü açıyor. Yazdan fotoğraflar. Bir tanesi stüdyoda çekilmiş: Belle Rook, tam karşıdan, gülümsemeden. "Bunu alabilirsiniz. Geri getirin ama."'}
  ],talk:['holt']},
- lab:{t:'Edinburgh anatomi bölümü',d:'Üniversitenin bodrumu.',art:'lab',need:'edinburgh',lab:1}
+ lab:{t:'Edinburgh anatomi bölümü',d:'Üniversitenin bodrumu.',art:'lab',lab:1}
 },
 TALK:{
  rook:{intro:'Kapıyı kendisi açıyor. Sağ eli sargılı. Hızlı, telaşlı konuşuyor. "Dedektifler! Gelin, gelin. Bu kasabada herkes benim hakkımda konuşuyor. Karım beni bıraktı, o kadar. Bir erkeğe bundan büyük utanç olur mu?"',ex:'a',q:[

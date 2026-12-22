@@ -59,38 +59,38 @@ PLACES:{
  callowhill:{crime:1,t:'Callowhill Sokağı 1316, Philadelphia',d:'Dar bir sokakta, kapısında "B. F. Barry, Patentler, Alınır Satılır" yazan iki katlı bir bina. Üst kattaki odada hâlâ yanık kokusu var.',art:'house',hs:[
    {id:'c0',x:40,y:55,l:'Cesedin bulunduğu yer',c:'duzyatis',txt:'Tahtaların üstünde tebeşirle çizilmiş bir insan silüeti. Kolları iki yanında, bacakları bitişik. Dümdüz. Sanki biri onu yatırmış.'},
    {id:'c1',x:58,y:60,l:'Kırık şişe',c:'kloroform',txt:'Kırık camların kenarında hâlâ tatlımsı, baş döndüren bir koku. Kloroform. Duvarlarda, tavanda tek bir is lekesi yok.'},
-   {id:'c2',x:70,y:45,l:'Masanın altı',c:'sahnelenmis',hidden:1,need:'kloroform',txt:'Masanın altında yanmış bir kibrit, ağzı açık bir benzin şişesi ve dolu bir pipo. Pipoyu koklayın: hiç yakılmamış.'}
+   {id:'c2',x:70,y:45,l:'Masanın altı',c:'sahnelenmis',hidden:1,txt:'Masanın altında yanmış bir kibrit, ağzı açık bir benzin şişesi ve dolu bir pipo. Pipoyu koklayın: hiç yakılmamış.'}
  ],talk:['ezra']},
  insurance:{t:'Fidelity Karşılıklı Sigorta, Philadelphia',d:'Mermer merdivenler, pirinç lambalar. Müfettiş Garrett\'ın masası dosyalarla dolu.',art:'station',hs:[
    {id:'i0',x:40,y:55,l:'Fessel\'in poliçesi',c:'police10',txt:'On bin dolar. Lehdar: Carrie Fessel. Ama ödeme makbuzunda iki imza daha var: bir avukat ve "teşhis eden yakın dost" Dr. H. Webb.'},
-   {id:'i1',x:62,y:50,l:'Garrett\'ın çekmecesi',c:'hedleymektup',hidden:1,need:'police10',txt:'Garrett\'ın "deliler ve ihbarcılar" diye etiketlediği çekmece. En üstte St. Louis cezaevi damgalı bir mektup. Kimse ciddiye almamış.'}
+   {id:'i1',x:62,y:50,l:'Garrett\'ın çekmecesi',c:'hedleymektup',hidden:1,txt:'Garrett\'ın "deliler ve ihbarcılar" diye etiketlediği çekmece. En üstte St. Louis cezaevi damgalı bir mektup. Kimse ciddiye almamış.'}
  ],talk:['garrett']},
  carrie:{t:'Carrie Fessel\'in odası, St. Louis',d:'Kiralık, soğuk bir oda. Masada üç küçük fincan. Pencerenin önünde bir kadın, postacıyı bekliyor.',art:'house',hs:[
    {id:'f0',x:45,y:45,l:'Çerçevedeki fotoğraf',c:'cocuklar',txt:'Üç çocuk, en büyükleri ciddi bakıyor, en küçüğü gülmemek için dudaklarını ısırıyor. Ada, Nell ve Harry. Arkasında: "Eylül 1894, gitmeden bir gün önce."'}
  ],talk:['carrie']},
  police:{t:'Moyamensing cezaevi, Philadelphia',d:'Taş koridorlar, demir kapılar. Webb sigorta dolandırıcılığından burada tutuluyor. Dedektif Gayle eşyalarını bir masaya yaymış.',art:'station',hs:[
-   {id:'p0',x:42,y:55,l:'Webb\'in teneke kutusu',c:'mektuplar',need:'cocuklar',txt:'Kutunun içinde bir deste mektup. Çocuk el yazısı. Pulları yapıştırılmış ama hiçbiri postalanmamış. Webb onları saklamış. Neden?'},
+   {id:'p0',x:42,y:55,l:'Webb\'in teneke kutusu',c:'mektuplar',txt:'Kutunun içinde bir deste mektup. Çocuk el yazısı. Pulları yapıştırılmış ama hiçbiri postalanmamış. Webb onları saklamış. Neden?'},
    {id:'p1',x:62,y:50,l:'Webb\'in cebinden çıkanlar',txt:'Bir saat, birkaç kartvizit: "Dr. H. Webb", "H. M. Howard", "A. E. Holt". Dört farklı şehir, dört farklı ad.'}
  ],talk:['gayle','webb','hedley']},
- toronto:{crime:1,t:'St. Vincent Sokağı 16, Toronto',d:'Karlı, sessiz bir sokakta boş bir kiralık ev. Pencerelerinde perde yok. Komşu kadın kapısının önünden izliyor.',art:'house',need:'rota',hs:[
+ toronto:{crime:1,t:'St. Vincent Sokağı 16, Toronto',d:'Karlı, sessiz bir sokakta boş bir kiralık ev. Pencerelerinde perde yok. Komşu kadın kapısının önünden izliyor.',art:'house',hs:[
    {id:'t0',x:35,y:55,l:'Komşunun küreği',c:'kurek',txt:'Komşu kadın küreği gösteriyor: "Kiracı bunu istedi. Patates için bodruma çukur kazacağım dedi. Kibar adamdı. İki gün sonra geri getirdi, tertemiz yıkamıştı."'},
-   {id:'t1',x:55,y:65,l:'Bodrumun zemini',c:'kizlar',hidden:1,need:'kurek',txt:'Bir köşede toprak ötekilerden daha koyu, daha gevşek. Kazıyorsunuz. Bir metre değil, yarım metre bile değil. Önce bir saç örgüsü.',cine:'bodrum'},
-   {id:'t2',x:72,y:50,l:'Büyük sandık',c:'hortum',hidden:1,need:'kizlar',txt:'Bodrumun öbür köşesinde büyük, boş bir sandık. Kapağında el yapımı küçük, yuvarlak bir delik. Yerde kesik bir lastik gaz hortumu.'}
+   {id:'t1',x:55,y:65,l:'Bodrumun zemini',c:'kizlar',hidden:1,txt:'Bir köşede toprak ötekilerden daha koyu, daha gevşek. Kazıyorsunuz. Bir metre değil, yarım metre bile değil. Önce bir saç örgüsü.',cine:'bodrum'},
+   {id:'t2',x:72,y:50,l:'Büyük sandık',c:'hortum',hidden:1,txt:'Bodrumun öbür köşesinde büyük, boş bir sandık. Kapağında el yapımı küçük, yuvarlak bir delik. Yerde kesik bir lastik gaz hortumu.'}
  ],talk:[]},
- castle:{t:'Webb\'in binası, 63. Cadde, Chicago',d:'Englewood\'da, yükseltilmiş tren hattının altında üç katlı koca bir bina. Zemin katta eczane. Komşular ona "kale" diyor.',art:'square',need:'kale',hs:[
+ castle:{t:'Webb\'in binası, 63. Cadde, Chicago',d:'Englewood\'da, yükseltilmiş tren hattının altında üç katlı koca bir bina. Zemin katta eczane. Komşular ona "kale" diyor.',art:'square',hs:[
    {id:'k0',x:40,y:50,l:'Otel defteri',c:'kayit',txt:'1893 fuar yazı. Sayfa sayfa genç kadın adı: daktilocular, öğretmenler, fuarı görmeye gelmiş kızlar. "Giriş" sütunu dolu. "Çıkış" sütunu çoğunlukla boş.'},
    {id:'k1',x:62,y:55,l:'Eczanenin rafları',hidden:1,txt:'Kloroform, eter, arsenik. Bir mahalle eczanesi için çok fazla. Satış defterinde aylardır hiçbiri satılmamış. Hepsi "dükkân kullanımı".'}
  ],talk:['quill']},
- upstairs:{t:'Kalenin üst katı',d:'Uzun, karanlık koridorlar. Kapılar, kapılar, kapılar. Bazıları tuğla duvara açılıyor.',art:'house',need:'kale',hs:[
+ upstairs:{t:'Kalenin üst katı',d:'Uzun, karanlık koridorlar. Kapılar, kapılar, kapılar. Bazıları tuğla duvara açılıyor.',art:'house',hs:[
    {id:'u0',x:35,y:50,l:'Koridorun sonundaki kapı',c:'labirent',txt:'Kapıyı açıyorsunuz: tuğla duvar. Yandaki kapı: tuğla duvar. Merdiven: tavana çıkıyor ve bitiyor. Bu bina birini kaybetmek için yapılmış.'},
-   {id:'u1',x:55,y:45,l:'Webb\'in yatak odasındaki dolap',c:'gaz',hidden:1,need:'labirent',txt:'Dolabın arka tahtası oynuyor. Arkasında bir sıra pirinç vana. Her birinin üstünde bir numara: 3, 5, 6, 9, 11. Konuk odalarının numaraları.'},
-   {id:'u2',x:72,y:55,l:'Çelik kapı',c:'kasa',lock:'kasaanahtar',lockTxt:'Çelik bir kapı, kalın bir kilit. Anahtarı binayı en iyi bilen kişide olmalı.',txt:'Kasa odası. Bir dolaptan biraz büyük, penceresiz, havasız. Lambayı kapının iç yüzüne tutuyorsunuz: cilanın üstünde bir ayak izi. Çıplak, küçük. Bir kadının.',cine:'kasa'}
+   {id:'u1',x:55,y:45,l:'Webb\'in yatak odasındaki dolap',c:'gaz',hidden:1,txt:'Dolabın arka tahtası oynuyor. Arkasında bir sıra pirinç vana. Her birinin üstünde bir numara: 3, 5, 6, 9, 11. Konuk odalarının numaraları.'},
+   {id:'u2',x:72,y:55,l:'Çelik kapı',c:'kasa',txt:'Kasa odası. Bir dolaptan biraz büyük, penceresiz, havasız. Lambayı kapının iç yüzüne tutuyorsunuz: cilanın üstünde bir ayak izi. Çıplak, küçük. Bir kadının.',cine:'kasa'}
  ],talk:[]},
- basement:{t:'Kalenin bodrumu',d:'Rutubet, kireç ve başka bir şey kokuyor. Lambanın ışığı köşelere yetmiyor.',art:'well',need:'labirent',hs:[
+ basement:{t:'Kalenin bodrumu',d:'Rutubet, kireç ve başka bir şey kokuyor. Lambanın ışığı köşelere yetmiyor.',art:'well',hs:[
    {id:'b0',x:40,y:55,l:'Büyük fırın',c:'firin',txt:'İnsan boyunda, demir kapaklı bir fırın. "Cam bükmek için" demiş Webb. Küllerin içinde küçük, beyaz parçalar. Bir saat zinciri. Kemik düğmeler.'},
-   {id:'b1',x:65,y:60,l:'Tahtalarla örtülü köşe',c:'kirec',hidden:1,need:'firin',txt:'Tahtaları kaldırıyorsunuz. Sönmemiş kireç dolu bir çukur, gözlerinizi yakıyor. Yanında taş bir masa ve kayışlar.'}
+   {id:'b1',x:65,y:60,l:'Tahtalarla örtülü köşe',c:'kirec',hidden:1,txt:'Tahtaları kaldırıyorsunuz. Sönmemiş kireç dolu bir çukur, gözlerinizi yakıyor. Yanında taş bir masa ve kayışlar.'}
  ],talk:[]},
- lab:{t:'Philadelphia morgu',d:'Morgun soğuk odası.',art:'lab',need:'police10',lab:1}
+ lab:{t:'Philadelphia morgu',d:'Morgun soğuk odası.',art:'lab',lab:1}
 },
 TALK:{
  webb:{intro:'Hücresinde, tıraşlı, ütülü. Sizi görünce ayağa kalkıp eğiliyor. "Dedektifler. Ne büyük onur. Sigorta şirketini dolandırdığımı kabul ettim zaten. Ama siz başka bir şey için gelmişsiniz, değil mi? Gözlerinizden anlıyorum."',ex:'n',q:[
@@ -180,7 +180,7 @@ CINE:{
  ],
  mezar:[{a:'lab',t:'Gece yarısı, bir mezarlık. Kürekler soğuk toprağa giriyor.'},{a:'locked',t:'Matthews tabutun kapağını kaldırıyor, lambayı yaklaştırıyor. Uzun süre bakıyor.'},{a:'lab',t:'"Bu bir kadavra değil, dedektifler. Bu, birinin kocası."'}],
  bodrum:[{a:'locked',t:'Kürek bir şeye değiyor. Yumuşak bir şeye.'},{a:'well',t:'Komşu kadın kapının önünde dua etmeye başlıyor. Gayle şapkasını çıkarıyor.'},{a:'locked',t:'İki kız kardeş. Yan yana. Ada, Nell\'in elini tutuyor.'}],
- kasa:[{a:'locked',t:'Anahtar dönüyor. Çelik kapı ağır ağır açılıyor. İçeriden hapsolmuş, eski bir hava çıkıyor.'},{a:'locked',t:'Lambayı yükseltiyorsun. Kapının iç yüzünde bir ayak izi. Küçük. Çıplak. Ve dört tırnak izi.'},{a:'locked',t:'Duvarda, bir tuğla diğerlerinden açık renkli. Arkası boş. İçinde siyah, deri bir şey.'}],
+ kasa:[{a:'locked',t:'Çelik kapı kilitli değil, ağır ağır açılıyor. İçeriden hapsolmuş, eski bir hava çıkıyor.'},{a:'locked',t:'Lambayı yükseltiyorsun. Kapının iç yüzünde bir ayak izi. Küçük. Çıplak. Ve dört tırnak izi.'},{a:'locked',t:'Duvarda, bir tuğla diğerlerinden açık renkli. Arkası boş. İçinde siyah, deri bir şey.'}],
  solved:[
   {a:'station',t:'Philadelphia, Kasım 1895. Jüri iki buçuk saat düşünüyor. Karar: Henry Webb, Benjamin Fessel\'i kasten öldürmekten suçlu.'},
   {a:'locked',t:'Harry\'nin izi Indianapolis yakınlarında kiralık bir evin sobasında bulunuyor. Gayle o gün eve dönüp kendi oğlunu uzun süre kucaklıyor.'},
