@@ -402,6 +402,12 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       [-1, 1].forEach(k => { const band = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.14), signIron); band.position.set(0, k * H * 0.3, -0.05); g.add(band); });
       board.position.z = 0.01;
       g.traverse(q => { if (o.click) q.userData.item = it; else q.raycast = () => {}; });   // click: tabelaya tıklamak da mekana götürür
+      if (it.kind === 'acc') {   // rapor noktası her vakada aynı: levhanın altında pirinç düğmeli zil kutusu
+        const bell = new THREE.Group(); bell.position.set(0, -H / 2 - 0.3, 0.0); g.add(bell);
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.07), new THREE.MeshStandardMaterial({ color: '#8a6a3a', roughness: 0.6 })); bell.add(plate);
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), new THREE.MeshStandardMaterial({ color: '#d8b060', metalness: 0.85, roughness: 0.25, emissive: '#3a2a08' })); knob.position.set(0, 0.02, 0.06); bell.add(knob);
+        bell.traverse(q => { q.userData.item = it; q.castShadow = true; });
+      }
       world.g.add(g);
       return { g, faceM, faceM2 };
     }
@@ -653,7 +659,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     updateClickHint();
   } });
   function updateClickHint() {
-    $('#w3dClick').style.display = (!locked && mode && !isMobile() && !lying && !menuOpen() && $('#w3dBio').style.display !== 'block') ? 'block' : 'none';
+    $('#w3dClick').style.display = (!locked && mode && !isMobile() && !lying && !menuOpen() && $('#w3dBio').style.display !== 'block' && !(msgOpen() && $('#w3dMsg').querySelector('button:not(.x)'))) ? 'block' : 'none';   // kapı ekranı gibi düğmeli mesajlarda gerek yok
   }
   renderer.domElement.addEventListener('mousedown', e => {
     if (isMobile()) return;

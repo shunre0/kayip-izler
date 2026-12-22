@@ -31,7 +31,7 @@ export function environment(b, scene, hour, opts) {
     b.add(moon); b.add(moon.target);
   }
   // gündüz iç mekana pencerelerden yansıyan ışık
-  if (!s.night && opts.fill) opts.fill.forEach(([x, y, z]) => { const l = new THREE.PointLight(hour >= 17 ? '#ffc8a0' : '#e8eeff', s.sun * 4, 9, 1.2); l.position.set(x, Math.max(y, 2.45), z); b.add(l); });   // tavana yakın: yüzlerin dibinde parlamasın
+  if (!s.night && opts.fill) opts.fill.forEach(([x, y, z]) => { const l = new THREE.PointLight(hour >= 17 ? '#ffc8a0' : '#e8eeff', s.sun * 4, 9, 1.2); l.position.set(x, Math.max(y, 2.2), z); b.add(l); });   // tavana yakın: yüzlerin dibinde parlamasın
   return s;
 }
 
@@ -376,22 +376,23 @@ export function buildRosaHouse(scene, o) {
 
   // yatak odası kapı çerçevesi (iz burada)
   const frameM = M('#ffffff', { map: T.wood('#5a4028') });
-  const postA = b.box(0.26, 2.0, 0.1, 6, 1.0, 1.75, frameM);
-  const postB = b.box(0.26, 2.0, 0.1, 6, 1.0, 2.85, frameM);
+  // direkler duvar boşluğunun kenarını tam ortalar: kenar yüzeyleri direğin içinde kalır, geçerken titreşmez
+  const postA = b.box(0.26, 2.06, 0.13, 6, 1.03, 1.8, frameM);
+  const postB = b.box(0.26, 2.06, 0.13, 6, 1.03, 2.8, frameM);
   b.box(0.26, 0.12, 1.2, 6, 2.04, 2.3, frameM);
   const print = T.picture('thumb', 64, 64, (g, w, h) => {
     g.clearRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(52,18,10,.85)'; g.lineWidth = 2.2;
+    g.strokeStyle = 'rgba(150,22,12,.95)'; g.lineWidth = 2.6;
     for (let r = 4; r < 22; r += 3.2) { g.beginPath(); g.ellipse(32, 34, r * 0.75, r, 0.2, Math.PI * 0.1, Math.PI * 1.95); g.stroke(); }
-    g.fillStyle = 'rgba(60,22,12,.3)'; g.beginPath(); g.ellipse(32, 34, 17, 23, 0.2, 0, 7); g.fill();
+    g.fillStyle = 'rgba(140,18,10,.45)'; g.beginPath(); g.ellipse(32, 34, 17, 23, 0.2, 0, 7); g.fill();
   });
-  const thumb = b.plane(0.05, 0.065, 6, 1.36, 2.795, M('#ffffff', { map: print, transparent: true, roughness: 0.9, depthWrite: false }), { recv: false });
+  const thumb = b.plane(0.05, 0.065, 6, 1.36, 2.795, M('#ffffff', { map: print, transparent: true, roughness: 0.9, depthWrite: false, emissive: '#5a0c06', emissiveMap: print, emissiveIntensity: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }), { recv: false });
   thumb.rotation.y = Math.PI; // ana odaya bakan yüz değil; çerçevenin iç yüzü
   thumb.position.set(5.995, 1.36, 2.797);
   thumb.rotation.y = 0;
   // izi direğin ana odaya bakan yüzüne yerleştir
-  thumb.position.set(5.865, 1.36, 2.85); thumb.rotation.y = -Math.PI / 2;
-  b.item({ id: 'h1', kind: 'hs', hidden: true, label: 'Kapı çerçevesi', pos: new THREE.Vector3(5.86, 1.36, 2.85), r: 0.14, reach: 1.4 });
+  thumb.position.set(5.866, 1.36, 2.8); thumb.rotation.y = -Math.PI / 2; thumb.scale.set(1.2, 1.2, 1);
+  b.item({ id: 'h1', kind: 'hs', hidden: true, label: 'Kapı çerçevesi', pos: new THREE.Vector3(5.86, 1.36, 2.8), r: 0.14, reach: 1.4 });
 
   // ön kapı (açık, içeri doğru) ve sürgü
   const doorPivot = new THREE.Group(); doorPivot.position.set(2.3, 0, 4.88);

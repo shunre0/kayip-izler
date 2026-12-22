@@ -157,7 +157,7 @@ export function buildLambeth(scene, o) {
   L('lab', 'Köprüden karşıya geç: bakanlık laboratuvarı', [bx + 0.1, bz - 0.85], 0.6).sign = { x: bx + 0.03, y: 1.45, z: bz - 0.85, ry: Math.PI / 2, mount: 1, w: 1.55, h: 0.62, click: 1 };
   // fayton kuzeyde, atın önünde kendi direkli levhası
   L('surgery', 'Faytona bin: Harley Sokağı (Dr. Broadwood)', [-20, 0], 1.0, 3).sign = { x: -16.1, y: 1.4, z: 0.9, ry: Math.PI / 2, post: 1, click: 1 };
-  b.item({ id: 'acc', kind: 'acc', label: 'Müfettiş Tolley\'e raporu sun', pos: new THREE.Vector3(doors.police.doorX + 2.0, 1.6, ZF + 0.1), r: 0.35, reach: 2.6, sign: { x: doors.police.doorX + 2.0, y: 1.6, z: ZF + 0.08, ry: 0, mount: 1, w: 1.5, h: 0.6, click: 1 } });   // duvara çakılı ilan levhası, tıklanınca rapor
+  b.item({ id: 'acc', kind: 'acc', label: 'Müfettiş Tolley\'e raporu sun', pos: new THREE.Vector3(doors.police.doorX + 2.0, 1.35, ZF + 0.12), r: 0.3, reach: 2.6, sign: { x: doors.police.doorX + 2.0, y: 1.95, z: ZF + 0.08, ry: 0, mount: 1, w: 1.5, h: 0.6, click: 1 } });   // duvara çakılı ilan levhası, tıklanınca rapor
   b.item({ id: 'home', kind: 'goHome', label: 'Kiralık arabaya bin, eve dön', pos: new THREE.Vector3(35, 1.2, 5), r: 0.6, reach: 2.6 });
   b.box(1.4, 0.35, 0.05, 35, 2.1, 5.5, sign('CAB STAND', 1.4, 0.35, '#1a1a1a', '#e8e0c8')); b.cyl(0.05, 0.05, 2.0, 35, 1.0, 5.5, M('#2a2a2a'));
   scene.add(b.g);

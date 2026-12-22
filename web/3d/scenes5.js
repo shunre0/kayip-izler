@@ -267,7 +267,7 @@ export function buildSeaside(scene, o) {
   L('archive', 'Kütüphaneye gir (okuma salonu)', doors.archive);
   L('police', 'Karakola gir', doors.police);
   L('lab', 'Karakolun arka odasına gir (küvetler)', doors.lab);
-  b.item({ id: 'acc', kind: 'acc', label: 'Müfettiş Neale\'e raporu sun', pos: new THREE.Vector3(30.2, 1.5, ZF + 0.1), r: 0.3 });
+  b.item({ id: 'acc', kind: 'acc', label: 'Müfettiş Neale\'e raporu sun', pos: new THREE.Vector3(30.2, 1.35, ZF + 0.12), r: 0.3, reach: 2.6, sign: { x: 30.2, y: 1.95, z: ZF + 0.08, ry: 0, mount: 1, w: 1.4, h: 0.6, click: 1 } });
   b.item({ id: 'home', kind: 'goHome', label: 'Tramvaya bin, eve dön', pos: new THREE.Vector3(-38.3, 1.3, 0.27), r: 1.4, reach: 3 });
 
   scene.add(b.g);

@@ -150,7 +150,7 @@ export function buildLondon(scene, o) {
   [['#3a7a5a', -2.2], ['#8a2a3a', -1.6], ['#2a4a8a', 2.0]].forEach(([c, dx]) => b.box(0.35, 0.6, 0.3, 13 + dx, 1.3, -5.9, M(c, { emissive: c, emissiveIntensity: night ? 0.8 : 0.2, transparent: true, opacity: 0.85 }), { cast: false }));
   // güney sıra (ön yüz -z'ye bakar, z=6)
   doors.guild = S(-8, 10, 6.2, { lit: true, sign: "MUSIC HALL LADIES' GUILD", signW: 4.2, signBg: '#3a1a2a', signFg: '#f0d8b0', brick: '#5a3a30' });
-  doors.yard = S(19, 14, 8.4, { lit: true, sign: 'METROPOLITAN POLICE', signW: 4.2, signBg: '#1a2238', signFg: '#e8e8f0', brick: '#4a4440', doorOff: -3, skipWin: [19.9, 21.6, 23.3, 25.0] });   // adli tıp kapısının iki yanında pencere yok
+  doors.yard = S(19, 14, 8.4, { lit: true, sign: 'METROPOLITAN POLICE', signW: 4.2, signBg: '#1a2238', signFg: '#e8e8f0', brick: '#4a4440', doorOff: -3, skipWin: [14.6, 19.9, 21.6, 23.3, 25.0] });   // adli tıp kapısının iki yanında pencere yok
   // boşlukları sıradan evlerle doldur
   const bricks = ['#5a3428', '#62382a', '#4a3026', '#6a3e30', '#553a32'];
   const fill = (row, put) => {
@@ -183,7 +183,6 @@ export function buildLondon(scene, o) {
   b.box(1.0, 2.2, 0.08, 22.5, 1.1, 5.96, M('#ffffff', { map: T.wood('#2a2a2a') }));
   b.box(1.4, 0.35, 0.05, 22.5, 2.45, 5.93, sign('ADLİ TIP', 1.4, 0.35, '#2a2a2a', '#d8e8e0'));
   doors.lab = { doorX: 22.5, doorZ: 5.6, dir: -1 };
-  b.box(0.3, 0.4, 0.08, 14.6, 1.5, 5.95, M('#8a6a3a'));
   b.sphere(0.07, 14.6, 1.55, 5.88, M('#c9a060', { metalness: 0.8, roughness: 0.3 }));
   // fayton (eve dönüş)
   const cab = new THREE.Group(); cab.position.set(-35, 0, 1.5);
@@ -215,7 +214,7 @@ export function buildLondon(scene, o) {
   L('guild', 'Müzikhol Kadınlar Derneği\'ne gir', doors.guild);
   L('yard', 'Scotland Yard\'a gir', doors.yard);
   L('lab', 'Adli tıp odasına gir', doors.lab);
-  b.item({ id: 'acc', kind: 'acc', label: 'Müfettiş Dale\'e raporu sun', pos: new THREE.Vector3(14.6, 1.5, 5.85), r: 0.3 });
+  b.item({ id: 'acc', kind: 'acc', label: 'Müfettiş Dale\'e raporu sun', pos: new THREE.Vector3(14.6, 1.35, 5.85), r: 0.3, reach: 2.6, sign: { x: 14.6, y: 1.95, z: 5.92, ry: Math.PI, mount: 1, w: 1.4, h: 0.6, click: 1 } });
   b.item({ id: 'home', kind: 'goHome', label: 'Faytona bin, eve dön', pos: new THREE.Vector3(-35, 1.3, 1.5), r: 1.2, reach: 3 });
 
   scene.add(b.g);

@@ -143,7 +143,7 @@ export function buildEnglewood(scene, o) {
     const x = DX - 3.0 + (i % 3) * 1.4, y = i < 3 ? 2.05 : 1.3;
     L(id, label, [x, DF - 0.1], 0.35).sign = { x, y, z: DF - 0.05, ry: Math.PI, mount: 1, w: 1.3, h: 0.58, click: 1 };
   });
-  b.item({ id: 'acc', kind: 'acc', label: 'Dedektif Gayle\'e telgraf çek: raporu sun', pos: new THREE.Vector3(DX + 1.55, 1.55, DF - 0.1), r: 0.35, reach: 2.6, sign: { x: DX + 1.55, y: 1.55, z: DF - 0.05, ry: Math.PI, mount: 1, w: 1.1, h: 0.6, click: 1 } });   // gişenin yanında telgraf levhası
+  b.item({ id: 'acc', kind: 'acc', label: 'Dedektif Gayle\'e telgraf çek: raporu sun', pos: new THREE.Vector3(DX + 1.55, 1.35, DF - 0.12), r: 0.3, reach: 2.6, sign: { x: DX + 1.55, y: 1.95, z: DF - 0.05, ry: Math.PI, mount: 1, w: 1.1, h: 0.6, click: 1 } });   // gişenin yanında telgraf levhası
   // bekleyen siyah kiralık araba (atlı), tıklanınca eve dönülür
   const cab = new THREE.Group(); cab.position.set(30.6, 0, 5.4);
   const black = M('#121212', { roughness: 0.35, metalness: 0.2 });

@@ -175,7 +175,7 @@ export function buildVillage(scene, o) {
   L('court', 'Adliyeye gir', doors.court).sign = { x: 4, y: 3.4, z: -7.93, ry: 0, mount: 1, w: 1.7, h: 0.55, click: 1 };   // MAIRIE · JUSTICE levhasının üstünde
   L('lab', 'Marsh aygıtının odasına gir', doors.lab);
   L('cemetery', 'Mezarlığa gir', doors.cemetery);
-  b.item({ id: 'acc', kind: 'acc', label: 'Yargıç Moreau\'ya raporu sun', pos: new THREE.Vector3(1.8, 1.6, -7.9), r: 0.35, reach: 2.6, sign: { x: 1.8, y: 1.65, z: -7.93, ry: 0, mount: 1, w: 1.5, h: 0.6, click: 1 } });   // pencere yerine duvarda levha
+  b.item({ id: 'acc', kind: 'acc', label: 'Yargıç Moreau\'ya raporu sun', pos: new THREE.Vector3(1.8, 1.4, -7.85), r: 0.3, reach: 2.6, sign: { x: 1.8, y: 2.0, z: -7.93, ry: 0, mount: 1, w: 1.5, h: 0.6, click: 1 } });   // pencere yerine duvarda levha
   b.item({ id: 'home', kind: 'goHome', label: 'Posta arabasına bin, eve dön', pos: new THREE.Vector3(23.2, 1.4, -1.2), r: 1.2, reach: 3 });
 
   scene.add(b.g);

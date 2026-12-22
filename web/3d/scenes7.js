@@ -131,7 +131,7 @@ export function buildCrumbles(scene, o) {
   b.cyl(0.08, 0.1, 5, -0.6, 2.5, -9, M('#2a2a2a')); const arm = b.box(0.9, 0.18, 0.05, -0.2, 4.6, -9, M('#a8201a')); arm.rotation.z = night ? 0 : 0.6;
   b.sphere(0.07, -0.6, 4.4, -8.95, M('#ff3020', { emissive: '#ff2010', emissiveIntensity: night ? 2 : 0.5 }), { cast: false });
   // peronun doğu ucu: telgraf (rapor) ve taksi (eve dönüş), ayrı direklerde
-  b.item({ id: 'acc', kind: 'acc', label: 'Başmüfettiş Sawyer\'a telgraf çek (rapor)', pos: new THREE.Vector3(-2.0, 1.3, -5.6), r: 0.45, reach: 2.6, sign: { x: -2.0, y: 1.3, z: -5.6, ry: 0, post: 1 } });
+  b.item({ id: 'acc', kind: 'acc', label: 'Başmüfettiş Sawyer\'a telgraf çek (rapor)', pos: new THREE.Vector3(-2.0, 1.2, -5.6), r: 0.4, reach: 2.6, sign: { x: -2.0, y: 1.75, z: -5.6, ry: 0, post: 1, click: 1 } });
   b.cyl(0.05, 0.05, 2.4, 1.4, 1.2, -5.6, iron, { solid: true }); b.box(1.0, 0.34, 0.05, 1.4, 2.25, -5.57, sign('TAXI', 1.0, 0.34, '#e8e4d8', '#1a1a1a'));
   // bekleyen siyah taksi (1920'ler), TAXI tabelasının yanında
   const taxi = new THREE.Group(); taxi.position.set(4.4, 0, -5.9);

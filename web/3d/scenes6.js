@@ -197,7 +197,7 @@ export function buildLancaster(scene, o) {
   S('grange', 'Otobüsle Grange\'a git (Mrs. Holt)', [-16.6, 5.0], { x: -16.34, y: 1.75, z: 5.0, ry: Math.PI / 2, mount: 1, w: 1.2, h: 0.5, title: 'Otobüs: Grange' }, 0.7, 2.6);
   S('lab', 'Trenle Edinburgh\'a git (anatomi bölümü)', [-19.66, -0.6], { x: -19.59, y: 1.7, z: -0.6, ry: Math.PI / 2, mount: 1, w: 1.2, h: 0.5, title: 'Tren: Edinburgh' });
   S('rogers', 'Kanal yolundan Rogers\'ların evine yürü', [-21.2, 2.2], { x: -21.45, y: 2.1, z: 2.2, ry: Math.PI / 2, hang: 2.46, w: 1.3, h: 0.5, title: 'Kanal yolu: Rogers evi' }, 0.9, 2.8);
-  b.item({ id: 'acc', kind: 'acc', label: 'Komiser Vance\'e raporu sun', pos: new THREE.Vector3(doors.police.doorX + 1.9, 1.3, 6.9), r: 0.45, sign: { x: doors.police.doorX + 1.9, y: 1.3, z: 6.9, ry: Math.PI, post: 1 } });   // kaldırımda direkli ilan tahtası
+  b.item({ id: 'acc', kind: 'acc', label: 'Komiser Vance\'e raporu sun', pos: new THREE.Vector3(doors.police.doorX + 1.9, 1.2, 6.9), r: 0.4, sign: { x: doors.police.doorX + 1.9, y: 1.75, z: 6.9, ry: Math.PI, post: 1, click: 1 } });   // kaldırımda direkli ilan tahtası
   b.item({ id: 'home', kind: 'goHome', label: 'Taksiye bin, eve dön', pos: new THREE.Vector3(-13, 1.3, 6.2), r: 0.7, reach: 2.4 });
 
   scene.add(b.g);
