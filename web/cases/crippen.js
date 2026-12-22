@@ -49,8 +49,7 @@ PLACES:{
    {id:'c3',x:70,y:40,l:'Salondaki yazı masası',txt:'Masada yarım kalmış bir mektup: "Sevgili dostlar, Kora\'nın Kaliforniya\'daki ölümünü size bildirmek..." Kâğıt Collins\'in ofisinin antetli kâğıdı. Mürekkep lekeli, birkaç kez baştan yazılmış.'},
    {id:'c4',x:30,y:78,l:'Kömür küreği',flag:'kurek',txt:'Kömürlüğün köşesinde ağır, demir uçlu bir kürek. Ucunda kömür tozu değil, kurumuş kireç var.'},
    {id:'c5',x:50,y:84,l:'Kömürlüğün tuğla zemini',c:'kalinti',hidden:1,lock:'kurek',lockTxt:'Bir tuğla ayağının altında hafifçe oynuyor. Etrafındaki harç diğerlerinden yeni. Ama çıplak elle kaldıramazsın, bir alet lazım.',cine:'cellar',txt:'Küreği tuğlanın kenarına sokuyorsun. Tuğlalar birer birer kalkıyor. Altta toprak, kireç ve dayanılmaz bir koku.'},
-   {id:'c6',x:58,y:86,l:'Kalıntıların arasındaki kumaş',c:'pijama',need:'kalinti',txt:'Kireçten bir kumaş parçası çekiyorsun. Çizgili bir pijama üstü. Yakasında hâlâ okunabilen bir etiket: "Jones Kardeşler, Holloway".'},
-   {id:'c7',x:42,y:86,l:'Toprakta parlayan bir şey',c:'sac',need:'kalinti',hidden:1,txt:'Metal bir kadın bigudisi. Etrafına sarılı bir tutam saç, sarıya boyanmış.'}
+   {id:'c6',x:52,y:86,l:'Kirecin içindeki kalıntılar',c:'pijama',more:['sac'],need:'kalinti',txt:'Kireçten çizgili bir pijama üstü çekiyorsun, yakasındaki etiket hâlâ okunuyor. Altından metal bir kadın bigudisi çıkıyor. Etrafına bir tutam saç dolanmış.'}
  ]},
  office:{t:'Albion Binası, Collins\'in ofisi',d:'Collins\'in ilaç satış bürosu. Edith Lane de burada çalışıyor.',art:'station',hs:[
    {id:'o1',x:40,y:55,l:'Duvardaki takvim',txt:'1910 takvimi. 31 Ocak\'ın yanına kurşunkalemle küçük bir not: "Moretti\'ler, akşam yemeği." 1 Şubat boş. 2 Şubat\'ın üstünde silinmiş bir şey var.'},

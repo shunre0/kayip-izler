@@ -60,7 +60,7 @@ function draw() {
       <button class="big" data-a="nb">Defter</button>
       <button class="big" data-a="files">Vaka dosyalarına dön</button>
       <button class="big ghost" data-a="menu">Ana menüye çık</button>
-      <p class="note">Oyun her adımda kendiliğinden kaydedilir.</p></div>`;
+      <p class="note">${mobile && KI.st().S ? `Oda kodu: <b class="code">${KI.st().S.code}</b><br>` : ''}Oyun her adımda kendiliğinden kaydedilir.</p></div>`;
   } else if (page === 'settings') {
     const rng = (k, l) => `<label class="rng"><span>${l}</span><input type="range" min="0" max="1" step="0.05" value="${settings[k]}" data-k="${k}"><span data-v="${k}">${Math.round(settings[k] * 100)}</span></label>`;
     el.innerHTML = `<div class="box"><h2>Ayarlar</h2>

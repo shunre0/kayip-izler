@@ -2,9 +2,17 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kayıp İzler</title>
 <meta name="claude:search" content="Kayıp İzler, gerçek çözülmüş cinayet vakalarından uyarlanmış, birlikte oynanan bir dedektiflik oyunu. Oyuncular olay yerlerini arar, şüphelileri birinci şahıs bakışla sorgular, yalanları kanıtla çürütür ve katili suçlar. Tek başına ya da oda koduyla bir arkadaşla aynı anda oynanır; karanlık, sinematik bir noir görünümü vardır.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#170a0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kayıp İzler">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Special+Elite&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -106,6 +114,7 @@ input{background:#120709;border:1px solid var(--line);border-radius:10px;padding
 .dev svg{display:block;margin:0 auto 10px}
 body.mobil .pconly{display:none}
 body.pc .mobonly{display:none}
+body:not(.pwaekle) .pwabtn{display:none}
 body.mobil .stage{max-height:none}
 body.mobil .wrap{padding-bottom:90px}
 .fab{position:fixed;right:14px;bottom:14px;z-index:20;display:none;gap:8px}
@@ -377,7 +386,7 @@ let pres3d={};
 let chatMine=[],chatLog=[],chatCode=null,chatUnread=0;
 function sendPresence(){try{curRoom&&curRoom.presence(Object.assign({},pres3d,{nick:(CH[myChar()]?CH[myChar()].short:'Dedektif seçiyor'),where:where(),ch:myChar()||'',chat:chatMine.slice(-15)}))}catch(e){}}
 function where(){syncCase();if(!S||!S.cs)return 'dosyalar';if(view==='game'&&loc==='home')return 'evde';const c=S.cs;if(c.talk)return P[c.talk]?.name||'sorgu';if(c.place)return PLACES[c.place]?.t||'';return c.scene==='accuse'?'suçlama':'harita'}
-function renderPeers(){const el=$('#peers');if(!el)return;el.innerHTML=(peers||[]).filter(p=>p.kind==='viewer').map(p=>{const pr=p.presence||{};return `<span class="peer">${esc(pr.nick||'Dedektif')}${p.sameTab?' (sen)':''}${pr.where?' · '+esc(pr.where):''}</span>`}).join('')}
+function renderPeers(){const el=$('#peers');if(!el)return;el.innerHTML=(peers||[]).filter(p=>p.kind==='viewer').map(p=>{const pr=p.presence||{};return `<span class="peer${p.sameTab?' me':''}">${esc(pr.nick||'Dedektif')}${p.sameTab?' (sen)':''}${pr.where?' · '+esc(pr.where):''}</span>`}).join('')}
 
 /* son oynananlar */
 function addRecent(code,name,kind,from){
@@ -420,7 +429,7 @@ device:()=>`<div class="wrap"><h1>Kayıp İzler</h1><h2>Nereden oynuyorsun?</h2>
 <div class="dev"><button data-dev="pc"><svg width="90" height="70" viewBox="0 0 90 70"><rect x="6" y="4" width="78" height="48" rx="4" fill="none" stroke="#5fd4c8" stroke-width="4"/><rect x="28" y="56" width="34" height="8" fill="#5fd4c8"/></svg>Bilgisayar</button>
 <button data-dev="mobil"><svg width="90" height="70" viewBox="0 0 90 70"><rect x="28" y="2" width="34" height="66" rx="6" fill="none" stroke="#5fd4c8" stroke-width="4"/><circle cx="45" cy="60" r="3" fill="#5fd4c8"/></svg>Mobil / Tablet</button></div></div>`,
 menu:()=>`<section class="hero">${ART.town()}<div class="in"><h1>Kayıp İzler</h1><p>Gerçek, çözülmüş cinayet vakalarından uyarlanmış bir dedektiflik oyunu. Tek başına ya da bir ortakla, aynı anda.</p>
-<div class="menu"><button class="pri" data-go="new">Yeni oyun</button><button data-go="join">Odaya katıl</button><button data-go="saves">Son oynanan saveler</button><button data-go="controls">Kontroller</button><button data-go="settings">Ayarlar</button></div></div></section>
+<div class="menu"><button class="pri" data-go="new">Yeni oyun</button><button data-go="join">Odaya katıl</button><button data-go="saves">Son oynanan saveler</button><button data-go="controls">Kontroller</button><button data-go="settings">Ayarlar</button><button class="pwabtn mobonly" data-pwa="1">Ana ekrana ekle</button></div></div></section>
 <div class="wrap"><p class="mut small">${db?'Bulut kaydı açık. Oda kodunu paylaşarak birlikte oynayabilirsiniz.':'Bulut kaydına bağlanılıyor… Bağlanamazsa oyun bu cihazda kaydedilir.'} Cihaz: ${device==='pc'?'Bilgisayar':'Mobil'}.</p></div>`,
 settings:()=>`${top('Ayarlar')}<div class="wrap col" style="max-width:560px">
 <div><p>Cihaz: <b>${device==='pc'?'Bilgisayar':'Mobil / Tablet'}</b></p><div class="row"><button data-dev="pc">Bilgisayar</button><button data-dev="mobil">Mobil / Tablet</button></div></div></div>`,
@@ -516,7 +525,7 @@ function placeView(k){
   const talks=(p.talk||[]);
   const last=c.seen._last&&hs.find(h=>h.id===c.seen._last);
   return `<h2>${esc(p.t)}</h2><div class="stage">${(ART[p.art]||ART.house)()}<div class="tint" style="background:${tintFor(hourOf())}"></div>${hs.map((h,i)=>`<button class="hot ${c.seen[h.id]?'done':''}" style="left:${h.x}%;top:${h.y}%" data-hs="${h.id}" aria-label="${esc(h.l)}">${i+1}</button>`).join('')}</div>
-  ${c.seen._msg?`<div class="say" style="margin-top:12px">${esc(c.seen._msg)}</div>`:last?`<div class="say" style="margin-top:12px"><div class="who">${esc(last.l)}</div>${esc(last.txt)}${last.c?`<div class="clue" style="margin-top:10px"><b>${esc(CL[last.c].t)}</b>${esc(CL[last.c].x)}</div>`:''}</div>`:''}
+  ${c.seen._msg?`<div class="say" style="margin-top:12px">${esc(c.seen._msg)}</div>`:last?`<div class="say" style="margin-top:12px"><div class="who">${esc(last.l)}</div>${esc(last.txt)}${(last.c?[last.c]:[]).concat(last.more||[]).map(k=>`<div class="clue" style="margin-top:10px"><b>${esc(CL[k].t)}</b>${esc(CL[k].x)}</div>`).join('')}</div>`:''}
   <div class="list qs">${hs.map((h,i)=>`<button data-hs="${h.id}" class="${c.seen[h.id]?'done':''}"><span class="n">${i+1}</span>${esc(h.l)}${c.seen[h.id]?' <span class="mut small">· incelendi</span>':''}</button>`).join('')}
   ${(p.hs||[]).some(h=>h.hidden)?`<button id="search" ${hiddenLeft?'':'disabled'}><span class="n">?</span><span><b>Etrafı dikkatlice ara</b><br><span class="mut small">${hiddenLeft?'30 dakika sürer. Gözden kaçan bir şey olabilir.':'Burada aranacak başka yer kalmadı.'}</span></span></button>`:''}
   ${talks.map((t,i)=>`<button data-talk="${t}"><span class="n">${hs.length+i+1}</span><span><b>Sorgula: ${esc(P[t].name)}</b><br><span class="mut small">${esc(P[t].role)}</span></span></button>`).join('')}</div>`;
@@ -558,7 +567,7 @@ function bindGame(){
     if(h.lock&&!flag(h.lock)){c.seen._msg=h.lockTxt;commit();return}
     if(h.day&&(hr<8||hr>=17)){c.seen._msg=h.dark;commit();return}
     if(h.wait&&c.day<h.wait){c.seen._msg=h.waitTxt;commit();return}
-    const first=!c.seen[h.id];c.seen[h.id]=1;c.seen._last=h.id;if(h.flag)c.flags[h.flag]=1;if(h.c)addClue(h.c);
+    const first=!c.seen[h.id];c.seen[h.id]=1;c.seen._last=h.id;if(h.flag)c.flags[h.flag]=1;if(h.c)addClue(h.c);(h.more||[]).forEach(addClue);
     if(h.cine&&first){commit();playCine(h.cine,()=>{});return}commit()});
   document.querySelectorAll('[data-talk]').forEach(b=>b.onclick=()=>{c.talk=b.dataset.talk;commit()});
   document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=TALK[c.talk].q.find(x=>x.id===b.dataset.q);if(!c.asked[q.id]&&!spend(10))return;c.asked[q.id]=1;c.seen['_t_'+c.talk]={you:q.q,a:q.a,ex:q.ex||'n'};if(q.flag)c.flags[q.flag]=1;if(q.c)addClue(q.c);if(q.flag==='ramon_iftira'||q.c==='gormedi'){}commit()});
@@ -704,8 +713,9 @@ function chatDraw(){const lg=$('#chatLog');if(!lg)return;
   lg.innerHTML=chatLog.length?chatLog.map(m=>`<p class="m${m.me?' me':''}"><b>${esc(m.n)}</b><i>${hm(m.t)}</i><br>${esc(m.x)}</p>`).join(''):'<p class="e">Henüz mesaj yok. Ortağın odadayken yazdıkların ona görünür.</p>';
   lg.scrollTop=lg.scrollHeight;const b=$('#chatBtn');b.classList.toggle('new',chatUnread>0);b.querySelector('b').textContent=chatUnread>9?'9+':chatUnread}
 function chatPos(){const b=$('#chatBtn'),box=$('#chatBox');const bar=document.querySelector('.topbar'),code=bar&&bar.querySelector('.code');
-  const show=!!(S&&view==='game'&&code&&code.offsetParent&&!cineQ);b.style.display=show?'block':'none';document.body.classList.toggle('chaton',show);if(!show){box.classList.remove('on');return}
+  const full=document.body.classList.contains('mobil')&&document.body.classList.contains('w3d');const show=!!(S&&view==='game'&&code&&(full||code.offsetParent)&&!cineQ);b.style.display=show?'block':'none';document.body.classList.toggle('chaton',show);if(!show){box.classList.remove('on');return}
   // sağ üst kenar: üst çubuğun en sağında, oda kodunun hizasında (çubuk ona yer bırakır)
+  if(full){b.style.top=b.style.right='';box.style.top='calc(54px + env(safe-area-inset-top))';box.style.right='10px';return}
   const r=code.getBoundingClientRect(),br=bar.getBoundingClientRect();b.style.top=Math.round(r.top+r.height/2-b.offsetHeight/2)+'px';b.style.right='10px';
   box.style.top=(br.bottom+6)+'px';box.style.right='10px'}
 function chatToggle(on){const box=$('#chatBox');on=on==null?!box.classList.contains('on'):on;box.classList.toggle('on',on);
@@ -742,7 +752,7 @@ $('#bldGoBtn').onclick=()=>{const k=$('#bldGo').value;if(!k||!S||!S.cs)return;if
 $('#bldClues').onclick=()=>{if(!S||!S.cs)return toast('Önce bir vakaya gir');const c=S.cs;Object.keys(CL).forEach(k=>{if(!c.clues.includes(k))c.clues.push(k)});
   const walk=o=>{if(!o||typeof o!=='object')return;for(const k in o){const v=o[k];if((k==='need'||k==='flag')&&typeof v==='string'&&!CL[v])c.flags[v]=1;else if(typeof v==='object')walk(v)}};walk(PLACES);walk(TALK);commit();toast('Bütün ipuçları ve kilitler açıldı')};
 function bldPos(){const b=$('#bldBtn'),cb=$('#chatBtn');const on=isBuilder()&&view==='game'&&cb.style.display==='block';b.style.display=on?'block':'none';document.body.classList.toggle('bldon',on);
-  if(!on){$('#bldBox').classList.remove('on');return}b.style.top=cb.style.top;b.style.right=(10+cb.offsetWidth+8)+'px'}
+  if(!on){$('#bldBox').classList.remove('on');return}if(cb.style.top===''){b.style.top='54px';b.style.right='10px';return}b.style.top=cb.style.top;b.style.right=(10+cb.offsetWidth+8)+'px'}
 window.addEventListener('keydown',e=>{if(!isBuilder())return;const open=$('#bldBox').classList.contains('on');
   if(e.key==='Escape'&&open){e.stopImmediatePropagation();e.preventDefault();bldOpen(false);return}
   if(e.target.id==='bldIn'){e.stopImmediatePropagation();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#bldAdd').click();return}
@@ -777,5 +787,6 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 }
 </script>
 <script src="3d.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

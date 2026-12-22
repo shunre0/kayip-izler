@@ -1,6 +1,7 @@
 // web/ klasöründen dist/ üretir: oyuna sunucusuz çok oyunculu katmanı ekler.
 // Oyun dosyası (web/index.html) claude.ai artifact'inden olduğu gibi kopyalanabilir.
-import { cpSync, readFileSync, writeFileSync, rmSync, mkdirSync, existsSync } from 'node:fs';
+import { cpSync, readFileSync, writeFileSync, rmSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { buildSync } from 'esbuild';
 
 rmSync('dist', { recursive: true, force: true });
@@ -23,4 +24,12 @@ html = html
   .replace('Bulut kaydına bağlanılıyor… Bağlanamazsa oyun bu cihazda kaydedilir.', 'Hazırlanıyor…')
   .replace('Bulut kaydı başarısız, bu cihazda saklandı.', 'Ortağına ulaşılamadı, bu cihazda saklandı.');
 writeFileSync('dist/index.html', html);
+
+// çevrimdışı kopya: sesler hariç bütün dosyalar listelenir, sürüm içerikten türetilir
+const files = readdirSync('dist', { recursive: true, withFileTypes: true }).filter(d => d.isFile())
+  .map(d => `${d.parentPath}/${d.name}`.replace(/\\/g, '/').replace(/^dist\//, ''))
+  .filter(f => !f.endsWith('.mp3') && !f.endsWith('.txt') && f !== 'service-worker.js').sort();
+const sw = readFileSync('web/service-worker.js', 'utf8'), hash = createHash('sha256').update(sw);
+for (const f of files) hash.update(f).update(readFileSync('dist/' + f));
+writeFileSync('dist/service-worker.js', sw.replace('__SURUM__', hash.digest('hex').slice(0, 12)).replace('/*__DOSYALAR__*/', files.map(f => JSON.stringify(f)).join(', ')));
 console.log('dist/ hazır');

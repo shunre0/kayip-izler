@@ -1,6 +1,6 @@
 // Oyunu canlandıran katman: müzik ve ortam sesleri, sorgu konuşmalarının seslendirilmesi,
 // karakterin kendi kendine konuşması ve aynı yerdeki iki dedektifin sohbeti.
-import { settings, unlock, setAmbience, startMusic, stopMusic, say, hush, busy, sting, setLineHook, sayRemote, remoteBusy } from './audio.js';
+import { settings, unlock, setAmbience, startMusic, stopMusic, say, hush, busy, sting, setLineHook, sayRemote, hushRemote, remoteBusy } from './audio.js';
 import { SELF, SELF_CASE, DUO, pick } from './lines.js';
 import { spoken } from './voicekey.js';
 
@@ -136,6 +136,7 @@ export function lifeTick(info) {
 
 /* ---------------- ortak oyun: konum paylaşımı ve yakındaki sesler ---------------- */
 let myPos = null, sentAt = 0, sentPos = null, spN = 0, spList = [];
+const heardGen = {};            // ortak yeni soruya geçince (g değişir) eski cevabı burada da kesilir
 const heard = {};               // ortağın kimliği -> en son duyulan konuşma numarası
 const HEAR_FULL = 2.5, HEAR_MAX = 16;   // metre: bu kadar yakında tam, bu kadar uzakta hiç duyulmaz
 function sendPres() {
@@ -151,9 +152,9 @@ function share(pos, now) {
   if ((moved && now - sentAt > 250) || now - sentAt > 3000) sendPres();
 }
 // kendi konuşmalarım: ortağın cihazı yakındaysa duysun
-setLineHook((who, text) => {
+setLineHook((who, text, g) => {
   if (!myPos) return;
-  spList = spList.concat([{ n: ++spN, w: who, t: text }]).slice(-4);
+  spList = spList.concat([{ n: ++spN, w: who, t: text, g }]).slice(-4);
   sendPres();
 });
 function mates(s) { return (s.peers || []).filter(p => !p.sameTab && p.presence); }
@@ -173,9 +174,11 @@ function hearMates(s) {
     const sp = m.presence.sp || [];
     const top = sp.length ? sp[sp.length - 1].n : 0;
     if (heard[m.id] == null || top < heard[m.id]) { heard[m.id] = top; continue; }   // ilk görüş ya da ortak yeniden başladı
-    const fresh = sp.filter(e => e.n > heard[m.id]);
+    const g = sp[sp.length - 1] && sp[sp.length - 1].g;
+    const fresh = sp.filter(e => e.n > heard[m.id] && e.g === g);
     if (!fresh.length) continue;
     heard[m.id] = top;
+    if (heardGen[m.id] !== g) { heardGen[m.id] = g; hushRemote(); }
     const mix = mateMix(m.id);
     if (mix().vol <= 0.02) continue;   // başka yerde: duyulmaz
     sayRemote(fresh.map(e => [e.w, e.t]), mix, (w, t, v) => { if (v > 0.2) subtitle(w, t, false, v); });

@@ -1,6 +1,6 @@
 // Vaka 6 (İngiltere, 1924): Crumbles, ıssız çakıllı bir kumsal; yalnız bungalovlar, dalgakıranlar, çakıl ocağı
-// ve küçük bir tren durağı. Londra'daki mekanlar trenle: Waterloo emanet bürosu, Richmond'daki ev, karakol,
-// hırdavatçı, Ethel'in odası, Emily'nin bürosu. Bungalovun içi ve bahçedeki patolog çadırı.
+// ve yanında kısa bir sokak: karakol, Mallory'lerin evi, Waterloo emanet bürosu, Emily'nin bürosu,
+// Ethel'in pansiyonu, hırdavatçı. Bungalovun içi ve bahçedeki patolog çadırı.
 import * as THREE from 'three';
 import { Builder, M, T, person, rain } from './kit.js';
 import { environment } from './scenes.js';
@@ -46,6 +46,38 @@ function bungalowHut(b, x, z, w, d, o = {}) {
   return { doorX: x + (o.doorOff || 0), doorZ: z + f * (d / 2 + 1.0) };
 }
 
+/* sokaktaki bina: f = 1 yüzü güneye (+z), -1 kuzeye bakar. Her biri kapı, pencere, çatı ve kendi cephesiyle; kapı yanında mekan levhası */
+function streetHouse(b, x, zf, f, o) {
+  const w = o.w || 6.2, h = o.h || 5, d = 5, at = (lx, lz) => [x + f * lx, zf + f * lz];
+  const box = (bw, bh, bd, lx, y, lz, m, q) => { const [px, pz] = at(lx, lz); return b.box(bw, bh, bd, px, y, pz, m, q); };
+  const trim = M(o.trim || '#d8d0bc', { roughness: 0.8 }), roof = M(o.roof || '#33302e', { roughness: 0.8 }), dx = o.doorOff || 0;
+  box(w, h, d, 0, h / 2, -d / 2, o.wall, { solid: true });
+  box(w + 0.02, 0.4, 0.06, 0, 0.2, 0.02, M(o.base || '#4a4640'), { cast: false });
+  if (o.gable) {   // beşik çatı, üçgen alın sokağa bakar
+    const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, 1.9); sh.lineTo(-w / 2, 0);
+    const g = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false }), o.wall2 || o.wall); g.position.set(x, h, f > 0 ? zf - d : zf); b.add(g);
+    const len = Math.hypot(w / 2, 1.9) + 0.35, an = Math.atan2(1.9, w / 2);
+    [-1, 1].forEach(k => { const p = b.box(len, 0.12, d + 0.6, x + k * w / 4 * 1.03, h + 0.98, zf - f * d / 2, roof); p.rotation.z = -k * an; });
+  } else { box(w + 0.3, 0.28, 0.45, 0, h, 0.02, trim); box(w + 0.1, 0.5, d, 0, h + 0.2, -d / 2 - 0.05, roof); }
+  box(0.7, 1.6, 0.6, w / 2 - 0.8, h + (o.gable ? 1.3 : 0.9), -d / 2, o.chim || o.wall);
+  // kapı, kasa, basamak, tokmak
+  const door = box(1.0, 2.2, 0.08, dx, 1.2, 0.03, M('#ffffff', { map: T.wood(o.door) }));
+  box(1.24, 0.12, 0.16, dx, 2.36, 0.08, trim); [-0.56, 0.56].forEach(k => box(0.12, 2.3, 0.12, dx + k, 1.2, 0.05, trim));
+  box(1.4, 0.14, 0.5, dx, 0.07, 0.25, M('#7a766c')); const [kx, kz] = at(dx + 0.36, 0.1); b.sphere(0.035, kx, 1.15, kz, M('#c8a050', { metalness: 0.8, roughness: 0.3 }));
+  // pencereler: [yatay yer, yükseklik, en, boy]
+  (o.wins || []).forEach(([wx, y, ww, wh]) => {
+    const on = o.lit; box(ww + 0.18, wh + 0.18, 0.05, wx, y, 0.02, trim, { cast: false });
+    box(ww, wh, 0.05, wx, y, 0.04, M(on ? '#ffc880' : '#1a2026', on ? { emissive: '#ff9a40', emissiveIntensity: 0.7 } : { roughness: 0.1, metalness: 0.3 }), { cast: false });
+    box(0.05, wh, 0.03, wx, y, 0.075, trim, { cast: false }); box(ww, 0.05, 0.03, wx, y, 0.075, trim, { cast: false }); box(ww + 0.3, 0.08, 0.2, wx, y - wh / 2 - 0.1, 0.08, trim, { cast: false });
+  });
+  if (o.board) box(o.boardW || 3.2, 0.46, 0.08, o.boardX || 0, o.boardY || 2.95, 0.08, sign(o.board, o.boardW || 3.2, 0.46, o.boardBg || '#1a2a22', o.boardFg || '#ece2c8'), { cast: false });
+  // mekan levhası (ad ve ipucu sayısı) kapının yanında
+  const pl = (lx, y) => { const [px, pz] = at(lx, 0.09); return { x: px, y, z: pz, ry: f > 0 ? 0 : Math.PI, mount: 1, click: 1 }; };
+  const [tx, tz] = at(dx, 0.3);
+  if (o.id) b.item({ id: o.id, kind: 'place', label: o.label, mesh: door, reach: 2.8, sign: Object.assign(pl(dx + (o.plate || 1.6), 1.72), { w: 1.55, h: 0.64, title: o.title }) });
+  return { box, at, pl, doorX: tx, doorZ: tz, stand: { x: tx, z: zf + f * 1.7, yaw: f > 0 ? 0 : Math.PI } };
+}
+
 /* ======================================================================
    CRUMBLES (harita yerine)
    ====================================================================== */
@@ -62,8 +94,6 @@ export function buildCrumbles(scene, o) {
   // yoldan bungalova ve çadıra giden patikalar
   b.plane(2.2, 4.2, 12, -0.008, 1.3, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
   b.plane(1.6, 4.4, 19.5, -0.008, 1.4, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
-  b.plane(1.6, 3.6, -12, -0.008, 1.0, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
-  b.plane(1.6, 5.4, -26, -0.008, 1.9, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
   b.plane(1.6, 4.4, 28, -0.008, 1.4, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 2]), roughness: 1 }), { rx: -Math.PI / 2 });
   // deniz (güneyde): dalgalar, köpük
   const seaGeo = new THREE.PlaneGeometry(240, 120, 80, 40); seaGeo.rotateX(-Math.PI / 2);
@@ -79,10 +109,9 @@ export function buildCrumbles(scene, o) {
   b.solid(-50, 50, 15.5, 16); b.solid(-36, -35.5, -14, 16); b.solid(38, 38.5, -14, 16); b.solid(-36, 38, -14.5, -14);
   // deniz çalıları, kuru otlar
   const grass = M('#6a6a48', { roughness: 1, side: THREE.DoubleSide });
-  for (let i = 0; i < (o.mobile ? 60 : 180); i++) { const g = new THREE.Mesh(new THREE.ConeGeometry(rnd(0.1, 0.3), rnd(0.3, 0.7), 4), grass); g.position.set(rnd(-34, 36), 0.15, rnd(-13, 14)); if (Math.abs(g.position.z + 2) < 2) continue; b.add(g); }
-  // telgraf direkleri
-  // telgraf direkleri yolun güney kenarında, kapıların ve peronun önünü kesmez
-  for (const x of [-30, -21, -15.6, -5, 4.5, 15.8, 24, 33]) { b.cyl(0.08, 0.1, 6, x, 3, 0.2, M('#3a2a1e')); b.box(0.08, 0.08, 1.2, x, 5.6, 0.2, M('#3a2a1e')); }
+  for (let i = 0; i < (o.mobile ? 60 : 180); i++) { const g = new THREE.Mesh(new THREE.ConeGeometry(rnd(0.1, 0.3), rnd(0.3, 0.7), 4), grass); g.position.set(rnd(-34, 36), 0.15, rnd(-13, 14)); if (Math.abs(g.position.z + 2) < 2 || (g.position.x > -25 && g.position.x < -1 && g.position.z > -12 && g.position.z < 8)) continue; b.add(g); }
+  // telgraf direkleri yolun güney kenarında, kapıların önünü kesmez
+  for (const x of [-30, 4.5, 15.8, 24, 33]) { b.cyl(0.08, 0.1, 6, x, 3, 0.2, M('#3a2a1e')); b.box(0.08, 0.08, 1.2, x, 5.6, 0.2, M('#3a2a1e')); }
   b.box(70, 0.015, 0.015, 2, 5.62, -0.3, M('#111'), { cast: false }); b.box(70, 0.015, 0.015, 2, 5.62, 0.7, M('#111'), { cast: false });
 
   // BUNGALOV ("Officer's House"): yol sonunda, tek başına, perdeleri kapalı
@@ -99,39 +128,29 @@ export function buildCrumbles(scene, o) {
   b.lamp(19.5, 1.2, 5.2, '#ffd080', night ? 3 : 0.8, 5);
   // polis memuru bahçe kapısında, yola bakıyor
   person(b, 13.7, 1.1, Math.PI, { skin: '#d8b090', hair: '#2a2018', cloth: '#1a1e2a', legs: '#1a1e2a', hat: '#1a1e2a' }); b.solid(13.45, 13.95, 0.85, 1.35);
-  // diğer bungalovlar ve sahil muhafızı kulübeleri (uzakta)
-  bungalowHut(b, -12, 7, 7, 5, { color: '#b8b4a4', lit: night, face: -1 }); bungalowHut(b, -26, 9, 6, 5, { color: '#a8a494', face: -1 });
+  // uzakta bir bungalov daha
   bungalowHut(b, 28, 8, 6, 5, { color: '#c0b8a8', lit: night, face: -1 });
-  for (let i = 0; i < 4; i++) { const cx = -20 + i * 5; b.box(4.6, 3, 5, cx, 1.5, -11, M('#ffffff', { map: T.brick('#5a4a40', [2, 1]) }), { solid: true }); b.box(4.8, 0.15, 5.4, cx, 3.1, -11, M('#2a2a2a')); b.box(0.8, 1.0, 0.05, cx, 1.8, -8.47, M(night && i % 2 ? '#ffc070' : '#14161a', night && i % 2 ? { emissive: '#ff9a30', emissiveIntensity: 0.8 } : {}), { cast: false }); }
-  b.box(5, 0.4, 0.06, -12.5, 3.5, -8.45, sign('COASTGUARD COTTAGES', 5, 0.4, '#e8e4d8', '#2a2a2a'));
-  // çakıl ocağı: dar hat, devrik vagon, çakıl yığınları
-  [-0.35, 0.35].forEach(dz => b.box(30, 0.05, 0.08, -20, 0.03, 13 + dz, M('#4a4440', { metalness: 0.6 }), { cast: false }));
-  for (let x = -34; x <= -6; x += 0.7) b.box(0.15, 0.06, 1.1, x, 0.01, 13, M('#3a2a1e'), { cast: false });
-  const wag = b.box(2.2, 1.0, 1.3, -20, 0.7, 12.4, M('#5a3a2a', { roughness: 0.8, metalness: 0.4 }), { solid: true }); wag.rotation.z = 0.35;
-  [[-33, 8, 2.4], [-8, 12.6, 2], [-33, -6, 2]].forEach(([x, z, r]) => { const h = new THREE.Mesh(new THREE.ConeGeometry(r, r * 0.7, 8), shingleTex(3)); h.position.set(x, r * 0.35, z); b.add(h); b.solid(x - r * 0.7, x + r * 0.7, z - r * 0.7, z + r * 0.7); });
-  // TREN DURAĞI (Langney Halt): peron, saçak, saçaktan sarkan altı sefer tabelası = Londra'daki mekanlara gidiş
-  b.box(18, 0.25, 3, -10, 0.12, -6.5, M('#6a6660'), { cast: false });
-  b.solid(-19, -1, -8.4, -8.1);
-  [-0.4, 0.4].forEach(dz => b.box(60, 0.06, 0.08, -5, 0.03, -9.4 + dz, M('#5a5450', { metalness: 0.6 }), { cast: false }));
+  // SOKAK: Londra'daki altı mekan, yolun iki yanında üçer ayrı bina
+  const N = -5.6, G = 1.8, wbr = (c, a, d2) => M('#ffffff', { map: T.brick(c, [a, d2]), roughness: 1 }), wpl = c => M('#ffffff', { map: T.plaster(c, [2, 2]), roughness: 0.95 });
+  const pave = M('#8a867c', { roughness: 1 }); b.box(21.5, 0.1, 1.5, -13, 0.05, N + 0.75, pave, { cast: false }); b.box(21.5, 0.1, 1.5, -13, 0.05, G - 0.75, pave, { cast: false });
+  // kuzey sıra
+  doors.police = streetHouse(b, -20, N, 1, { id: 'police', title: 'Kennington karakolu', label: 'Karakola gir', wall: wbr('#5a3a30', 3, 2.4), h: 5.4, door: '#1a2a4a', doorOff: -1.6, plate: 1.65, lit: night, wins: [[-1.6, 4.1, 1.0, 1.2], [0.4, 4.1, 1.0, 1.2], [2.2, 4.1, 1.0, 1.2]], board: 'POLICE', boardW: 1.7, boardX: -1.6, boardY: 2.78, boardBg: '#16243e' });
+  const [blx, blz] = doors.police.at(-2.75, 0.32); b.box(0.06, 0.06, 0.3, blx, 2.72, blz - 0.15, M('#1a1a1a')); b.box(0.28, 0.38, 0.28, blx, 2.5, blz, M('#4a80d8', { emissive: '#2a60ff', emissiveIntensity: night ? 1.6 : 0.5 }), { cast: false });
+  b.item({ id: 'acc', kind: 'acc', label: 'Başmüfettiş Sawyer\'a raporu sun', pos: new THREE.Vector3(-18.1, 1.2, N + 0.15), r: 0.01, reach: 2.6, sign: Object.assign(doors.police.pl(2.05, 1.9), { w: 1.5, h: 0.62 }) });
+  doors.home = streetHouse(b, -13, N, 1, { id: 'home', title: 'Mallory\'lerin evi', label: 'Mallory\'lerin evine gir', wall: wpl('#d8ccb0'), h: 3.9, gable: 1, roof: '#7a3e2e', door: '#8a2a22', trim: '#f0eadc', doorOff: -1.5, plate: 1.6, chim: wbr('#7a4a3a', 0.5, 0.7), lit: night, wins: [[1.75, 1.75, 1.5, 1.3], [0, 4.55, 0.9, 0.9]] });
+  { const h = doors.home; h.box(1.6, 0.2, 0.26, 1.75, 0.92, 0.16, M('#5a3a26')); for (let i = 0; i < 9; i++) { const [px, pz] = h.at(1.05 + i * 0.175, 0.18); b.sphere(0.075, px, 1.07, pz, M(['#c83a3a', '#e8c850', '#4a7a3a'][i % 3])); } }
+  doors.station = streetHouse(b, -6, N, 1, { id: 'station', title: 'Waterloo emanet bürosu', label: 'Emanet bürosuna gir', wall: wbr('#8a4432', 3, 2.2), h: 4.8, door: '#2a4a36', doorOff: 1.5, plate: -1.62, trim: '#e0d6ba', lit: night, wins: [[-1.8, 1.7, 1.5, 1.5]], board: 'LEFT LUGGAGE', boardW: 3.4, boardY: 3.1, boardBg: '#1e4632' });
+  { const h = doors.station, [px, pz] = h.at(0, 0.06); const c = b.cyl(0.4, 0.4, 0.08, px, 4.05, pz, M('#efe8d4')); c.rotation.x = Math.PI / 2; const k = b.cyl(0.46, 0.46, 0.05, px, 4.05, pz - 0.02, M('#2a2a2a')); k.rotation.x = Math.PI / 2; h.box(0.035, 0.27, 0.02, 0, 4.16, 0.115, M('#1a1a1a')); h.box(0.2, 0.035, 0.02, 0.09, 4.05, 0.115, M('#1a1a1a'));
+    [[-2.6, 0.55, '#6a4428'], [-2.0, 0.42, '#4a3020']].forEach(([lx, hh, c2]) => { h.box(0.5, hh, 0.3, lx, 0.1 + hh / 2, 0.35, M(c2)); h.box(0.52, 0.04, 0.32, lx, 0.1 + hh * 0.6, 0.35, M('#b89a60')); }); }
+  // güney sıra (yüzü yola, kuzeye)
+  doors.office = streetHouse(b, -20, G, -1, { id: 'office', title: 'Emily\'nin bürosu', label: 'Emily\'nin bürosuna gir', wall: wpl('#9a9c98'), h: 5.6, door: '#3a2a1e', trim: '#c8c8c0', doorOff: 0, plate: 1.62, lit: night, wins: [[-2, 1.7, 1.2, 1.4], [-2, 4.3, 1.0, 1.3], [0, 4.3, 1.0, 1.3], [2, 4.3, 1.0, 1.3]], board: 'TYPISTS & CLERKS', boardW: 3.2, boardBg: '#26262a' });
+  doors.ethel = streetHouse(b, -13, G, -1, { id: 'ethel', title: 'Ethel Dunn\'ın odası', label: 'Ethel Dunn\'ın pansiyonuna gir', wall: wpl('#8fa8a0'), h: 4.1, gable: 1, roof: '#3a4248', door: '#e0dccc', trim: '#f0ece0', doorOff: 1.5, plate: -1.6, lit: night, wins: [[-1.8, 1.75, 1.3, 1.3], [0, 4.75, 0.9, 0.9]], board: 'ROOMS TO LET', boardW: 1.8, boardX: 1.5, boardY: 2.8, boardBg: '#f0ece0', boardFg: '#2a4a48' });
+  doors.shop = streetHouse(b, -6, G, -1, { id: 'shop', title: 'Hırdavatçı', label: 'Hırdavatçıya gir', wall: wbr('#a08c6c', 3, 2.2), h: 4.7, door: '#1e3a2a', trim: '#4a8a62', doorOff: -1.7, plate: 1.5, lit: night, wins: [[1.95, 1.55, 1.7, 1.5], [-1.2, 4.05, 0.9, 0.8], [1.2, 4.05, 0.9, 0.8]], board: 'IRONMONGER', boardW: 3.6, boardY: 3.15, boardBg: '#1e4a32', boardFg: '#f0d890' });
+  { const h = doors.shop; const aw = h.box(2.3, 0.05, 0.8, 1.95, 2.62, 0.42, M('#ffffff', { map: T.wallpaper('#e8e0c8', '#a83a30', [2, 1]), side: THREE.DoubleSide })); aw.rotation.x = -0.35;
+    [1.45, 1.95, 2.45].forEach((lx, i) => { h.box(0.05, 0.4, 0.03, lx, 1.75, 0.12, M('#6a4a2a')); h.box(i === 1 ? 0.26 : 0.16, 0.12, 0.04, lx, 1.95, 0.12, M('#a8aab0', { metalness: 0.8, roughness: 0.3 })); }); }
+  b.solid(-24, -22.9, -11, N); b.solid(-24, -22.9, G, 7);
+  // sokağın doğu ucu: taksi (eve dönüş)
   const iron = M('#2a2a2a', { roughness: 0.5, metalness: 0.4 });
-  b.box(16, 0.12, 3.0, -11.5, 3.15, -6.6, M('#3a3634'));   // saçak
-  b.box(16, 0.3, 0.06, -11.5, 3.3, -5.08, M('#ffffff', { map: T.wood('#3a4a3a') }));
-  for (let x = -19.2; x <= -3.7; x += 3.1) [-5.4, -7.8].forEach(z => b.cyl(0.06, 0.07, 3.1, x, 1.55, z, iron, { solid: true }));
-  b.box(15.6, 0.08, 0.08, -11.5, 3.02, -5.4, iron);
-  b.box(4.2, 0.5, 0.05, -11.5, 3.75, -5.06, sign('LANGNEY HALT', 4.2, 0.5, '#2a3a2a', '#e8e4d8'));
-  b.box(0.06, 0.45, 0.06, -12.9, 3.48, -5.06, iron); b.box(0.06, 0.45, 0.06, -10.1, 3.48, -5.06, iron);
-  b.box(2.2, 0.36, 0.05, -11.5, 0.8, -7.95, sign('TRAINS TO LONDON', 2.2, 0.36, '#1a2a22', '#e8e0c8'));   // arkadaki çit
-  b.box(16, 0.9, 0.05, -11.5, 0.7, -8.0, M('#ffffff', { map: T.wood('#4a4038') }), { cast: false });
-  const boards = [['station', 'Waterloo · emanet bürosu'], ['police', 'Kennington · karakol'], ['home', 'Richmond · Mallory evi'], ['ethel', 'Richmond · Ethel Dunn'], ['office', 'Şehir · Emily\'nin bürosu'], ['shop', 'Victoria Cd. · hırdavatçı']];
-  boards.forEach(([id, l], i) => {
-    const x = -17.7 + i * 2.48;
-    b.item({ id, kind: 'place', label: 'Trene bin: ' + l, pos: new THREE.Vector3(x, 2.25, -5.4), r: 0.6, reach: 3.0,
-      sign: { x, y: 2.35, z: -5.38, ry: 0, hang: 3.0, w: 2.1, h: 0.72, title: l } });
-  });
-  b.cyl(0.08, 0.1, 5, -0.6, 2.5, -9, M('#2a2a2a')); const arm = b.box(0.9, 0.18, 0.05, -0.2, 4.6, -9, M('#a8201a')); arm.rotation.z = night ? 0 : 0.6;
-  b.sphere(0.07, -0.6, 4.4, -8.95, M('#ff3020', { emissive: '#ff2010', emissiveIntensity: night ? 2 : 0.5 }), { cast: false });
-  // peronun doğu ucu: telgraf (rapor) ve taksi (eve dönüş), ayrı direklerde
-  b.item({ id: 'acc', kind: 'acc', label: 'Başmüfettiş Sawyer\'a telgraf çek (rapor)', pos: new THREE.Vector3(-2.0, 1.2, -5.6), r: 0.4, reach: 2.6, sign: { x: -2.0, y: 1.75, z: -5.6, ry: 0, post: 1, click: 1 } });
   b.cyl(0.05, 0.05, 2.4, 1.4, 1.2, -5.6, iron, { solid: true }); b.box(1.0, 0.34, 0.05, 1.4, 2.25, -5.57, sign('TAXI', 1.0, 0.34, '#e8e4d8', '#1a1a1a'));
   // bekleyen siyah taksi (1920'ler), TAXI tabelasının yanında
   const taxi = new THREE.Group(); taxi.position.set(4.4, 0, -5.9);
@@ -151,13 +170,13 @@ export function buildCrumbles(scene, o) {
   const mists = []; for (let i = 0; i < 9; i++) mists.push(b.plane(rnd(14, 22), rnd(5, 8), rnd(-34, 34), 0.3 + i * 0.12, rnd(-12, 14), mistM, { rx: -Math.PI / 2, recv: false }));
   b.anim.push(dt => mists.forEach((m, i) => { m.position.x += dt * (0.8 + i * 0.06); if (m.position.x > 40) m.position.x = -40; }));
   const lampL = (x, z) => { b.cyl(0.05, 0.08, 3, x, 1.5, z, M('#1a1a1a')); b.box(0.3, 0.4, 0.3, x, 3.1, z, M('#ffe2a0', { emissive: night ? '#ffb050' : '#000', emissiveIntensity: night ? 1.8 : 0, transparent: true, opacity: 0.85 }), { cast: false }); if (night) b.lamp(x, 3, z, '#ffbb66', 7, 10); };
-  lampL(-0.4, -4.6); lampL(9.8, 0.9);
+  lampL(-3.4, -4.6); lampL(-9.7, -4.5); lampL(-16.5, 0.7); lampL(9.8, 0.9);
   b.item({ id: 'bungalow', kind: 'place', label: 'Bungalova gir (Officer\'s House)', pos: new THREE.Vector3(doors.bungalow.doorX, 1.4, 4.4), r: 0.7, reach: 2.6, sign: { x: 10.3, y: 1.3, z: 0.95, ry: Math.PI, post: 1 } });
   b.item({ id: 'lab', kind: 'place', label: 'Bahçedeki çadıra gir (Sir Bernard Spencer)', pos: new THREE.Vector3(19.5, 1.2, 3.4), r: 0.7, reach: 2.6, sign: { x: 21.2, y: 1.3, z: 1.0, ry: Math.PI, post: 1 } });
   scene.add(b.g);
-  const st = { x: -10, z: -3.0, yaw: Math.PI };
-  const spawnAt = { bungalow: { x: 12, z: 2.6, yaw: 0 }, lab: { x: 19.5, z: 2.2, yaw: 0 }, station: st, police: st, home: st, ethel: st, office: st, shop: st };
-  return Object.assign(b, { api: {}, dark: night, spawn: { x: -10, z: -3.2, yaw: -Math.PI / 2 }, spawnAt, exit: () => false });
+  const spawnAt = { bungalow: { x: 12, z: 2.6, yaw: 0 }, lab: { x: 19.5, z: 2.2, yaw: 0 } };
+  ['police', 'home', 'station', 'office', 'ethel', 'shop'].forEach(k => { spawnAt[k] = Object.assign({}, doors[k].stand, { yaw: doors[k].stand.yaw + Math.PI }); });
+  return Object.assign(b, { api: {}, dark: night, spawn: { x: -25, z: -1.9, yaw: -Math.PI / 2 }, spawnAt, exit: () => false });
 }
 
 function inside(b, scene, o, fill, fog = '#4a4a48') {
@@ -255,7 +274,7 @@ export function buildWaterloo(scene, o) {
   const clk = T.picture('wclock', 128, 128, (g, w, h) => { g.fillStyle = '#efe6d0'; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.strokeStyle = '#1a1a1a'; g.lineWidth = 4; g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(64, 64); g.lineTo(64, 26); g.moveTo(64, 64); g.lineTo(40, 80); g.stroke(); });
   b.cyl(0.8, 0.8, 0.2, 6, 4.6, 0.3, M('#ffffff', { map: clk }), { rx: Math.PI / 2 });
   b.box(2.2, 0.08, 0.5, 2, 0.48, 6.8, dw); b.solid(0.9, 3.1, 6.5, 7.1);
-  [[3, 4], [9, 4]].forEach(([x, z]) => { b.cyl(0.02, 0.02, 2, x, 5, z, M('#222')); b.sphere(0.25, x, 4, z, M('#fff0d0', { emissive: '#ffd090', emissiveIntensity: 1 }), { cast: false }); b.lamp(x, 3.8, z, '#ffe0a0', 6, 12); });
+  [[3, 4], [9, 4]].forEach(([x, z]) => { b.cyl(0.02, 0.02, 2, x, 5, z, M('#222')); b.sphere(0.25, x, 4, z, M('#fff0d0', { emissive: '#ffd090', emissiveIntensity: 1 }), { cast: false }); b.lamp(x, 3.8, z, '#ffe0a0', 3, 12); });
   const npcs = {};
   npcs.baird = person(b, 2, 6.75, Math.PI, o.P.baird, { sit: true });
   person(b, 6.5, 1.6, 0, { skin: '#d8b090', hair: '#2a2018', cloth: '#2a2a3a', hat: '#2a2a3a' });
@@ -278,7 +297,7 @@ export function buildMalloryHome(scene, o) {
   const dw = M('#ffffff', { map: T.wood('#3a2418') });
   const ward = b.box(1.4, 2.1, 0.6, 6.3, 1.05, 1.0, dw, { solid: true, ry: Math.PI / 2 });
   b.box(1.8, 0.5, 0.8, 3.5, 0.25, 3.8, M('#ffffff', { map: T.fabric('#4a5a5a') }), { solid: true }); b.box(1.8, 0.5, 0.15, 3.5, 0.7, 4.2, M('#ffffff', { map: T.fabric('#4a5a5a') }));
-  b.cyl(0.5, 0.5, 0.05, 3.5, 0.55, 2.6, dw, { solid: true });
+  b.cyl(0.5, 0.5, 0.05, 3.5, 0.55, 2.6, dw, { solid: true }); b.cyl(0.05, 0.05, 0.5, 3.5, 0.28, 2.6, dw); b.cyl(0.24, 0.28, 0.04, 3.5, 0.02, 2.6, dw);
   b.box(0.6, 0.4, 0.02, 1.0, 1.7, 0.11, M('#d8c8a0')); b.box(0.4, 0.5, 0.02, 2.0, 1.6, 0.11, M('#c8b8a0'));
   b.lamp(3.5, 2.1, 2.6, '#ffd890', dark ? 2 : 0.5, 5);
   const npcs = {};

@@ -307,15 +307,15 @@ export function buildCollinsHouse(scene, o) {
   b.box(0.9, 0.25, 0.5, 0, 0.12, 0.06, new THREE.MeshBasicMaterial({ visible: false }), { parent: loose, cast: false, recv: false });
   b.add(loose);
   const pit = new THREE.Group(); pit.position.set(22.6, 0, 1.6); pit.visible = false;
-  b.box(1.4, 0.02, 1.0, 0, 0.012, 0, M('#1a1410'), { parent: pit, cast: false });
-  b.box(1.1, 0.03, 0.7, 0, 0.02, 0, M('#c8c4b8', { roughness: 1 }), { parent: pit, cast: false });
-  b.box(0.5, 0.04, 0.3, 0.2, 0.04, 0.05, M('#5a5040'), { parent: pit, cast: false });
+  const remains = new THREE.Group(); pit.add(remains);   // çukurun tamamı tek etkileşim: kumaş, bigudi ve saç birlikte alınır
+  b.box(1.4, 0.02, 1.0, 0, 0.012, 0, M('#1a1410'), { parent: remains, cast: false });
+  b.box(1.1, 0.03, 0.7, 0, 0.02, 0, M('#c8c4b8', { roughness: 1 }), { parent: remains, cast: false });
+  b.box(0.5, 0.04, 0.3, 0.2, 0.04, 0.05, M('#5a5040'), { parent: remains, cast: false });
   for (let i = 0; i < 8; i++) b.box(0.22, 0.06, 0.11, rnd(-1, 1), 0.03, rnd(0.6, 0.9) * (i % 2 ? 1 : -1), M('#5a463a'), { parent: pit, cast: false });
-  const cloth = b.box(0.35, 0.03, 0.25, -0.25, 0.05, -0.1, M('#ffffff', { map: T.fabric('#8a8aa0') }), { parent: pit, cast: false });
-  const curler = new THREE.Group(); curler.position.set(0.35, 0.05, 0.2); pit.add(curler);
+  b.box(0.35, 0.03, 0.25, -0.25, 0.05, -0.1, M('#ffffff', { map: T.fabric('#8a8aa0') }), { parent: remains, cast: false });
+  const curler = new THREE.Group(); curler.position.set(0.35, 0.05, 0.2); remains.add(curler);
   b.cyl(0.02, 0.02, 0.1, 0, 0, 0, M('#a0a0a8', { metalness: 0.8, emissive: '#3a3a40', emissiveIntensity: 0.6 }), { parent: curler, rz: Math.PI / 2 });
-  b.box(0.45, 0.25, 0.45, 0, 0.08, 0, new THREE.MeshBasicMaterial({ visible: false }), { parent: curler, cast: false, recv: false });
-  b.sphere(0.06, 0.35, 0.05, 0.2, M('#d8b860'), { parent: pit, sx: 1.5, sy: 0.5 });
+  b.sphere(0.06, 0.35, 0.05, 0.2, M('#d8b860'), { parent: remains, sx: 1.5, sy: 0.5 });
   b.add(pit);
   // titreyen yağ lambası
   const cl = b.lamp(22.5, 1.9, 2.2, '#ffb060', 1.6, 6);
@@ -329,8 +329,7 @@ export function buildCollinsHouse(scene, o) {
   b.item({ id: 'c3', kind: 'hs', label: 'Yazı masası', mesh: letter, reach: 2.0 });
   b.item({ id: 'c4', kind: 'hs', label: 'Kömür küreği', mesh: shovel, reach: 2.0 });
   b.item({ id: 'c5', kind: 'hs', label: 'Kömürlüğün tuğla zemini', mesh: loose, reach: 2.0, hidden: true });
-  b.item({ id: 'c6', kind: 'hs', label: 'Kalıntıların arasındaki kumaş', mesh: cloth, reach: 2.0 });
-  b.item({ id: 'c7', kind: 'hs', label: 'Toprakta parlayan bir şey', mesh: curler, reach: 1.8, hidden: true });
+  b.item({ id: 'c6', kind: 'hs', label: 'Kirecin içindeki kalıntılar', mesh: remains, reach: 2.2 });
   b.item({ id: 'down', kind: 'tp', label: 'Bodruma in', mesh: cdoor, reach: 2.0, to: { x: 20.7, z: 2.0, yaw: -Math.PI / 2 - 0.4 } });
   b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(20.7, 1.0, 2.6), r: 0.5, reach: 2.0, to: { x: 1.05, z: 1.0, yaw: Math.PI } });
 
