@@ -163,6 +163,7 @@ export const nowSpeaking = () => speakingWho;
 
 const queue = [];
 let speaking = false, cur = null;
+let gen = 0;   // her susturmada artar: kesilen satırın geç gelen bitiş olayları yeni konuşmaya karışmasın
 /** lines: [[kim, metin], ...]; onLine(kim, metin) altyazı için çağrılır */
 let lineHook = null;
 /** yerel her konuşma satırında çağrılır (ortak oyunda yakındaki ortağa duyurmak için) */
@@ -172,7 +173,7 @@ export function say(lines, onLine, onDone, share, mix) {
   if (!speaking) next();
 }
 export function hush() {
-  queue.length = 0; speaking = false; speakingWho = null;
+  gen++; queue.length = 0; speaking = false; speakingWho = null;
   if (cur) { try { cur.pause(); } catch (e) {} cur = null; }
 }
 export const busy = () => speaking || queue.length > 0;
@@ -184,10 +185,11 @@ function next() {
   speaking = true;
   const [who, text] = ln;
   job.onLine && job.onLine(who, text);
-  if (job.share && lineHook) { try { lineHook(who, text); } catch (e) {} }
+  if (job.share && lineHook) { try { lineHook(who, text, gen); } catch (e) {} }
   const key = voiceKey(who, text);
   let done = false;
-  const fin = () => { if (done) return; done = true; speakingWho = null; cur = null; setTimeout(next, 280); };
+  const g0 = gen;
+  const fin = () => { if (done || g0 !== gen) return; done = true; speakingWho = null; cur = null; setTimeout(() => { if (g0 === gen) next(); }, 280); };
   if (!settings.tts || settings.voice <= 0 || !hasVoice(key)) {
     // ses yok: altyazı okunacak kadar bekle
     setTimeout(fin, Math.max(1800, text.length * 60));
@@ -210,13 +212,13 @@ function next() {
    mix() her an { vol 0..1, pan -1..1 } döner: yaklaştıkça yükselir, uzaklaştıkça kısılır ve boğuklaşır,
    başka bir yerdeyse hiç duyulmaz. Kendi konuşman sürerken ortağınki kısılır, üst üste binmesin. */
 const rq = [];
-let rOn = false, rCur = null;
+let rOn = false, rCur = null, rGen = 0;
 export const remoteBusy = () => rOn;
 export function sayRemote(lines, mix, onLine) {
   rq.push({ lines: lines.slice(), mix, onLine });
   if (!rOn) rNext();
 }
-export function hushRemote() { rq.length = 0; rOn = false; if (rCur) { try { rCur.stop(); } catch (e) {} rCur = null; } }
+export function hushRemote() { rGen++; rq.length = 0; rOn = false; if (rCur) { try { rCur.stop(); } catch (e) {} rCur = null; } }
 const graphOk = () => !!ctx && location.protocol !== 'file:' && !!ctx.createStereoPanner;
 function rNext() {
   const job = rq[0];
@@ -230,7 +232,8 @@ function rNext() {
   job.onLine && job.onLine(who, text, m0.vol);
   const key = voiceKey(who, text);
   let done = false, iv = null;
-  const fin = () => { if (done) return; done = true; clearInterval(iv); if (rCur) { try { rCur.stop(); } catch (e) {} } rCur = null; setTimeout(rNext, 250); };
+  const g0 = rGen;
+  const fin = () => { if (done) return; done = true; clearInterval(iv); if (g0 !== rGen) return; if (rCur) { try { rCur.stop(); } catch (e) {} } rCur = null; setTimeout(() => { if (g0 === rGen) rNext(); }, 250); };
   if (!settings.tts || settings.voice <= 0 || !hasVoice(key)) { setTimeout(fin, Math.max(1800, text.length * 60)); return; }
   try {
     const a = new Audio('voice/' + key + '.mp3');
@@ -253,7 +256,7 @@ function rNext() {
       } else a.volume = v;
     };
     apply(); iv = setInterval(apply, 100);
-    rCur = { stop: () => { try { a.pause(); } catch (e) {} } };
+    rCur = { stop: () => { clearInterval(iv); try { a.pause(); } catch (e) {} } };
     a.onended = fin; a.onerror = fin;
     setTimeout(fin, 4000 + text.length * 140);
     const p = a.play(); if (p && p.catch) p.catch(fin);
