@@ -37,7 +37,8 @@ function adobeHouse(b, x, z, w, d, h, o = {}) {
     // galería: direkler ve öne eğik teneke/kiremit saçak
     const wood = M('#ffffff', { map: T.wood('#4a3424') });
     const vz = z + d / 2 + 1.5;
-    for (let px = x - w / 2 + 0.2; px <= x + w / 2 - 0.1; px += Math.max(1.6, (w - 0.4) / 3)) b.box(0.12, 2.3, 0.12, px, 1.15, vz, wood, { solid: true });
+    const posts = o.posts || [0, 1, 2, 3].map(i => (w - 0.4) * (i / 3 - 0.5));   // evin ortasına göre
+    posts.forEach(px => b.box(0.12, 2.3, 0.12, x + px, 1.15, vz, wood, { solid: true }));
     const vr = b.box(w + 0.4, 0.06, 1.8, x, 2.42, z + d / 2 + 0.75, M('#5a5450', { roughness: 0.5, metalness: 0.4 })); vr.rotation.x = 0.12;
     b.box(w, 0.08, 1.6, x, 0.04, z + d / 2 + 0.8, M('#ffffff', { map: T.wood('#5a4232', [w / 2, 1]) }), { cast: false });
   }
@@ -101,35 +102,34 @@ function lampPost(b, x, z, night, light) {
   if (night && light) b.lamp(x, 3.0, z, '#ffc070', 10, 12);
 }
 
+// tahta perde: x0,z0'dan x1,z1'e; ht yükseklik, inward destek kirişlerinin tarafı
+function plankFence(b, x0, z0, x1, z1, ht = 1.9, inward = 1, solid = true) {
+  const post = M('#5a4430'), L = Math.hypot(x1 - x0, z1 - z0), alongX = z0 === z1, n = Math.max(1, Math.round(L / 0.22));
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(alongX ? 0.2 : 0.04, 1, alongX ? 0.04 : 0.2), M('#ffffff', { map: T.wood('#5f4732') }), n);
+  const m4 = new THREE.Matrix4(), c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const k = (i + 0.5) / n, h = ht + rnd(0, 0.14);
+    m4.makeScale(1, h, 1).setPosition(x0 + (x1 - x0) * k, h / 2, z0 + (z1 - z0) * k); im.setMatrixAt(i, m4);
+    im.setColorAt(i, c.setScalar(rnd(0.75, 1)));
+  }
+  im.castShadow = im.receiveShadow = true; b.add(im);
+  const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, o = 0.05 * inward;
+  [0.24, 0.79].forEach(f => b.box(alongX ? L : 0.05, 0.09, alongX ? 0.05 : L, mx + (alongX ? 0 : o), ht * f, mz + (alongX ? o : 0), post, { cast: false }));
+  if (solid) b.solid(Math.min(x0, x1) - 0.1, Math.max(x0, x1) + 0.1, Math.min(z0, z1) - 0.1, Math.max(z0, z1) + 0.1);
+}
+
 /* Rosa'nın evinin arka bahçesi: evin (x -24..-16, z -12..-6) sağındaki kapıdan dar geçitle arkaya varılır. */
 function backyard(b, night) {
   const X0 = -24.1, X1 = -14.4, Z0 = -20.4, HZ = -12, GZ = -6.2;   // bahçenin solu, sağı, dibi; evin arka duvarı; kapı
   const post = M('#5a4430');
   // tahta perde: bahçe sokaktan görünmesin
-  const fence = (x0, z0, x1, z1) => {
-    const L = Math.hypot(x1 - x0, z1 - z0), alongX = z0 === z1, n = Math.round(L / 0.22);
-    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(alongX ? 0.2 : 0.04, 1, alongX ? 0.04 : 0.2), M('#ffffff', { map: T.wood('#5f4732') }), n);
-    const m4 = new THREE.Matrix4(), c = new THREE.Color();
-    for (let i = 0; i < n; i++) {
-      const k = (i + 0.5) / n, h = 1.9 + rnd(0, 0.14);
-      m4.makeScale(1, h, 1).setPosition(x0 + (x1 - x0) * k, h / 2, z0 + (z1 - z0) * k); im.setMatrixAt(i, m4);
-      im.setColorAt(i, c.setScalar(rnd(0.75, 1)));
-    }
-    im.castShadow = im.receiveShadow = true; b.add(im);
-    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-    [0.45, 1.5].forEach(y => b.box(alongX ? L : 0.05, 0.09, alongX ? 0.05 : L, mx + (alongX ? 0 : mx < -20 ? 0.05 : -0.05), y, mz + (alongX ? 0.05 : 0), post, { cast: false }));
-    b.solid(Math.min(x0, x1) - 0.1, Math.max(x0, x1) + 0.1, Math.min(z0, z1) - 0.1, Math.max(z0, z1) + 0.1);
-  };
-  fence(X1, GZ, X1, Z0); fence(X0, HZ, X0, Z0); fence(X0, Z0, X1, Z0);
-  // kapı: açılınca içeri, evin duvarına doğru döner
+  plankFence(b, X1, GZ, X1, Z0, 1.9, -1); plankFence(b, X0, HZ, X0, Z0); plankFence(b, X0, Z0, X1, Z0);
+  // kapı baştan beri açık: içeri, evin duvarına doğru dönmüş duruyor
   b.box(0.12, 1.5, 0.12, -15.7, 0.75, GZ, post); b.box(0.12, 1.5, 0.12, X1, 0.75, GZ, post);
-  const gate = new THREE.Group(); gate.position.set(-15.64, 0, GZ); b.add(gate);
+  const gate = new THREE.Group(); gate.position.set(-15.64, 0, GZ); gate.rotation.y = 1.45; b.add(gate);
   b.box(1.16, 1.15, 0.06, 0.59, 0.68, 0, M('#ffffff', { map: T.wood('#6a5038') }), { parent: gate });
   [0.35, 1.0].forEach(y => b.box(1.16, 0.09, 0.09, 0.59, y, 0, post, { parent: gate }));
   b.sphere(0.035, 1.08, 0.75, 0.07, M('#1a1a1a', { metalness: 0.6, roughness: 0.5 }), { parent: gate, cast: false });
-  const gateCol = { x0: -15.7, x1: X1, z0: GZ - 0.1, z1: GZ + 0.1 }; b.cols.push(gateCol);
-  let open = false;
-  b.anim.push(dt => { const t = open ? 1.45 : 0; gate.rotation.y += (t - gate.rotation.y) * Math.min(1, dt * 5); });
   // evin arka kapısı ve lambası
   const DX = -18.2;
   b.box(0.95, 2.0, 0.08, DX, 1.0, HZ - 0.03, M('#ffffff', { map: T.wood('#4a3220') }));
@@ -151,7 +151,7 @@ function backyard(b, night) {
   b.cyl(0.012, 0.012, 1.3, wx, 1.55, wz, M('#5a5a5a', { metalness: 0.8, roughness: 0.4 }));
   b.cyl(0.14, 0.11, 0.22, wx, 0.95, wz, M('#ffffff', { map: T.wood('#5a4028') }));
   b.box(1.9, 0.08, 0.9, wx, 2.55, wz, M('#7a3a22'));
-  b.item({ id: 'w1', kind: 'hs', label: 'Kuyunun dibi', mesh: well, reach: 2.2 });
+  b.item({ id: 'w1', kind: 'hs', label: 'Kuyunun dibi', mesh: well, reach: 2.2, at: 'well', early: 'Kuyu karanlık, dibi görünmüyor. Ne aradığını bilmeden kancayı sallamanın anlamı yok.' });
   // arka kapıdan kuyuya çamurda ayak izleri
   const fp = T.picture('fp', 64, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(40,28,18,.55)'; g.beginPath(); g.ellipse(32, 40, 13, 24, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(32, 98, 11, 14, 0, 0, 7); g.fill(); });
   const fpm = M('#ffffff', { map: fp, transparent: true, depthWrite: false });
@@ -163,10 +163,10 @@ function backyard(b, night) {
   if (night) b.lamp(X1 - 1.1, 1.9, HZ - 0.9, '#ffb060', 1.6, 6);
   return {
     gate: { x: -15, z: GZ },
+    deep: p => p.z < GZ - 0.8,   // kapıdan iyice girilmiş
     spawn: { x: -16.2, z: -13.4, yaw: 0.85 },
     inside: p => p.x > X0 && p.x < X1 && p.z > Z0 && p.z < GZ,
-    outside: p => p.z > GZ + 0.55,
-    setOpen(o) { if (o === open) return false; open = o; const i = b.cols.indexOf(gateCol); if (o && i >= 0) b.cols.splice(i, 1); else if (!o && i < 0) b.cols.push(gateCol); return true; }
+    outside: p => p.z > GZ + 0.55
   };
 }
 
@@ -243,12 +243,12 @@ export function buildTown(scene, o) {
   b.plane(80, 7, 0, -0.01, 0, M('#ffffff', { map: T.dirt('#5e5038', [30, 3]), roughness: 1 }), { rx: -Math.PI / 2 });
   // sınırlar (sokağın dışına uzak gitmesin)
   b.solid(-40, 40, 9, 10); b.solid(-40, 40, -22, -21); b.solid(-41, -40, -22, 10); b.solid(40, 41, -22, 10);
-  // evlerin arasından boş arka tarafa geçilmesin (görünmez). Arka bahçeye yalnız bahçe kapısından girilir.
-  [[-40, -24], [-16, -15.6], [-14.4, -12], [6.5, 8], [14, 40]].forEach(([x0, x1]) => b.solid(x0, x1, -9, -6.2));
+  // evlerin arasından boş arka tarafa geçilmesin. Arka bahçeye yalnız bahçe kapısından girilir.
+  [[-40, -24], [-16, -15.6], [-14.4, -12], [6.5, 8], [14, 40]].forEach(([x0, x1]) => { b.solid(x0, x1, -9, -6.2); if (x1 - x0 > 1) plankFence(b, x0, -6.4, x1, -6.4, x1 - x0 > 5 ? 1.3 : 1.9, -1, false); });   // önünde tahta perde: yolun kapalı olduğu görünsün
 
   const doors = {};
   // Rosa'nın evi
-  const rosa = adobeHouse(b, -20, -9, 8, 6, 2.8, { color: '#cdb894', lit: night, veranda: true });
+  const rosa = adobeHouse(b, -20, -9, 8, 6, 2.8, { color: '#cdb894', lit: night, veranda: true, posts: [-3.8, -2.1, 2.1, 3.8] });   // direkler duvardaki levhayı kapatmaz
   doors.house = rosa;
   // evin yanındaki bahçe kapısı ve evin arkasındaki bahçe (kuyu)
   const garden = backyard(b, night);
@@ -276,7 +276,14 @@ export function buildTown(scene, o) {
   const leaf = M('#3a5a2a', { roughness: 1 }), trunk = M('#4a3424');
   [[24, -3], [26, 3], [23, 6], [28, -6]].forEach(([x, z]) => { b.cyl(0.18, 0.25, 2.6, x, 1.3, z, trunk); b.sphere(1.6, x, 3.4, z, leaf, { sy: 0.8 }); });
   // diğer evler
-  adobeHouse(b, -9, -9, 6, 5, 2.6, { color: '#d8c4a4', lit: night && Math.random() < 0.5 });
+  // Doña Inés: Rosa'nın yan komşusu, bahçe kapısının hemen yanındaki evin önünde oturur
+  const ih = adobeHouse(b, -9, -9, 6, 5, 2.6, { color: '#d8c4a4', lit: night, veranda: true, posts: [-2.8, 2.8], windows: [-2] });   // sağdaki pencerenin yerinde levhası
+  const SX = -10.6, SZ = -5.75;
+  b.box(0.5, 0.06, 0.5, SX, 0.45, SZ + 0.15, M('#ffffff', { map: T.wood('#6a4a30') }), { solid: true });
+  [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]].forEach(([x, z]) => b.box(0.05, 0.42, 0.05, SX + x, 0.21, SZ + 0.15 + z, M('#4a3424')));
+  const npcs = { ines: npc(b, SX, SZ, 0, o.P.ines, { sit: true }) };
+  if (night) b.lamp(SX + 0.7, 2.1, SZ + 0.9, '#ffb060', 1.8, 5);
+  const inesYard = { near: true, gate: { x: SX, z: SZ }, spawn: { x: SX, z: SZ + 1.7, yaw: 0 }, inside: p => Math.hypot(p.x - SX, p.z - SZ) < 3.2, outside: p => Math.hypot(p.x - SX, p.z - SZ) > 3.5 };
   adobeHouse(b, 11, -9, 6, 5, 2.6, { color: '#c8b898', lit: night, veranda: true });
   [[-24, 8], [-12, 8], [0, 8], [10, 8]].forEach(([x, z]) => { const h = adobeHouse(b, x, z + 3, 7, 5, 2.7, { color: ['#d2c0a0', '#c4a888', '#d8ccb4', '#b8a080'][Math.abs(x) % 4], lit: night && Math.random() < 0.6 }); });
   // kasabaya ait şeyler: at arabası (eve dönüş)
@@ -288,7 +295,7 @@ export function buildTown(scene, o) {
   b.box(2.3, 0.07, 0.07, 2.2, 1.05, 0.38, cw, { parent: cart }); b.box(2.3, 0.07, 0.07, 2.2, 1.05, -0.38, cw, { parent: cart });
   b.add(cart); b.solid(-34.2, -29.4, 0.6, 2.4);
   b.box(1.4, 0.4, 0.05, -30, 1.6, -2.6, sign('EV ←', 1.4, 0.4, '#3a2a1a', '#f0e0c0'));
-  b.cyl(0.05, 0.05, 1.8, -30, 0.9, -2.62, M('#4a3424'));
+  b.cyl(0.05, 0.05, 1.8, -30, 0.9, -2.69, M('#4a3424'));
   // lambalar
   [[-12, 3.6], [6, 3.6], [-26, -3.6], [14, -3.6]].forEach(([x, z], i) => lampPost(b, x, z, night, !o.mobile || i < 2));
   // çalılar
@@ -301,8 +308,10 @@ export function buildTown(scene, o) {
 
   // etkileşim noktaları
   const L = (id, label, pos, extra) => b.item(Object.assign({ id, kind: 'place', label, pos: new THREE.Vector3(...pos), r: 0.7, reach: 2.6 }, extra));
-  L('house', 'Rosa\'nın evine gir', [rosa.doorX, 1.1, -5.9], { sign: { x: rosa.doorX, y: 2.02, z: -4.42, ry: 0, hang: 2.32, w: 1.2, h: 0.42 } });   // saçaktan, iki direğin arasından sarkar
-  L('well', 'Bahçe kapısını aç', [-15, 0.8, -6.1], { sign: { x: -13.55, y: 1.7, z: -5.9, ry: 0, post: 1, w: 1.1, h: 0.46 } });   // kapının yanında, kendi direğinde
+  L('house', 'Rosa\'nın evine gir', [rosa.doorX, 1.1, -5.9]);
+  L('well', 'Arka bahçeye geç', [-15, 0.9, -6.2], { sign: { x: -13.55, y: 1.7, z: -5.9, ry: 0, post: 1, w: 1.1, h: 0.46, title: 'Arka bahçe' } });   // kapının yanında, kendi direğinde
+  L('inesev', 'Doña Inés\'le konuş', [ih.doorX, 1.1, -6.4], { talk: 'ines' });
+  b.item({ id: 'ines', kind: 'talk', label: 'Konuş: ' + o.P.ines.name, mesh: npcs.ines, npc: npcs.ines, reach: 2.4, at: 'inesev' });
   L('station', 'Karakola gir', [st.doorX, 1.1, -7.4], { sign: { x: st.doorX, y: 2.33, z: -7.45, ry: 0, mount: 1, w: 1.15, h: 0.3, click: 1 } });   // POLICÍA'nın hemen altında, küçük
   L('lab', 'Parmak izi odasına gir', [3.2, 1.1, -7.4], { sign: { x: 3.2, y: 2.33, z: -7.45, ry: 0, mount: 1, w: 1.2, h: 0.32, click: 1 } });   // LABORATORIO'nun altında
   L('square', 'Meydana git', [18.5, 1.6, 0], { r: 1.6, reach: 3, walk: { x0: 18.1, x1: 30, z0: -3.6, z1: 3.6 }, sign: { x: 18.5, y: 2.55, z: 0, ry: -Math.PI / 2, hang: 3.3 } });   // kemerin altından yürüyünce geçilir   // tabela kemerden sarkar
@@ -312,11 +321,10 @@ export function buildTown(scene, o) {
   scene.add(b.g);
   const at = (d, back = 1.8) => d.side ? { x: d.doorX - back, z: d.doorZ, yaw: -Math.PI / 2 + Math.PI } : { x: d.doorX, z: d.doorZ + back, yaw: Math.PI };
   return Object.assign(b, {
-    api: {},
+    api: {}, npcs,
     spawn: { x: -30, z: 0, yaw: -Math.PI / 2 },
-    yards: { well: garden },   // sokağın parçası olan yer: sahne değişmez, yürüyerek girilip çıkılır
-    update: st => garden.setOpen(st.S.cs.place === 'well'),
-    spawnAt: { house: at(rosa), well: at(doors.well), station: at(st), lab: at(doors.lab), square: { x: 16, z: 0, yaw: Math.PI / 2 } },
+    yards: { well: garden, inesev: inesYard },   // sokağın parçası olan yer: sahne değişmez, yürüyerek girilip çıkılır
+    spawnAt: { house: at(rosa), well: at(doors.well), inesev: inesYard.spawn, station: at(st), lab: at(doors.lab), square: { x: 16, z: 0, yaw: Math.PI / 2 } },
     exit: () => false
   });
 }
@@ -413,8 +421,7 @@ export function buildSquare(scene, o) {
   b.sphere(2.2, 0, 4.2, 0, leaf, { sy: 0.75 }); b.sphere(1.5, 1.2, 4.8, 0.6, leaf);
   const woodL = M('#ffffff', { map: T.wood('#6a4a30') });
   [[0, 2.8, 0], [0, -2.8, Math.PI], [2.8, 0, Math.PI / 2]].forEach(([x, z, r]) => { b.box(1.8, 0.08, 0.5, x, 0.45, z, woodL, { ry: r, solid: true }); });
-  // Inés'in evi
-  const ines = adobeHouse(b, -3, -9, 8, 5, 2.8, { color: '#d6c2a2', lit: night });
+  adobeHouse(b, -3, -9, 8, 5, 2.8, { color: '#d6c2a2', lit: night, noDoor: true });   // gidilmeyen ev: kapısız
   // estancia bürosu
   const wall = M('#ffffff', { map: T.plaster('#e0d4bc') });
   b.box(5, 3, 6, 9.5, 1.5, -1, wall, { solid: true });
@@ -424,17 +431,11 @@ export function buildSquare(scene, o) {
   // diğer evler
   adobeHouse(b, -9, 4, 5, 6, 2.6, { color: '#cdb894', lit: night, noDoor: true, windows: [-1.2, 0, 1.2] });   // gidilmeyen ev: kapısız
   lampPost(b, -4, 4, night, true); lampPost(b, 5, -6, night, !o.mobile);
-  // iki patika, yalnızca meydanın içinde: girişteki kemerden biri estancia kapısına, biri Doña Inés'in kapısına
+  // patika: girişteki kemerden estancia kapısına
   const pathM = M('#ffffff', { map: T.dirt('#5a4a36', [1, 4]), roughness: 1 });
   const seg = (x1, z1, x2, z2, w = 1.2) => { const L = Math.hypot(x2 - x1, z2 - z1); return b.box(w, 0.025, L + w * 0.5, (x1 + x2) / 2, 0.012, (z1 + z2) / 2, pathM, { ry: Math.atan2(x2 - x1, z2 - z1), cast: false }); };
   seg(0.7, 11.2, 4.6, 5.2); seg(4.6, 5.2, 6.3, -1);          // estancia bürosunun kapısı
-  seg(-0.7, 11.2, -2.5, 4.6); seg(-2.5, 4.6, -3, -4.7);       // Doña Inés'in kapısı
-  [[6.2, -1], [-3, -4.7]].forEach(([x, z]) => b.cyl(0.65, 0.65, 0.026, x, 0.013, z, pathM, { cast: false, seg: 14 }));   // kapı önündeki aşınmış alan
-  // Inés: kapısının önünde sandalyede
-  const npcs = {};
-  b.box(0.5, 0.06, 0.5, -3, 0.45, -5.6, woodL, { solid: true });
-  npcs.ines = npc(b, -3, -5.75, 0, o.P.ines, { sit: true });
-  b.item({ id: 'ines', kind: 'talk', label: 'Konuş: ' + o.P.ines.name, mesh: npcs.ines, npc: npcs.ines, reach: 2.4 });
+  [[6.2, -1]].forEach(([x, z]) => b.cyl(0.65, 0.65, 0.026, x, 0.013, z, pathM, { cast: false, seg: 14 }));   // kapı önündeki aşınmış alan
   b.item({ id: 'q1', kind: 'hs', label: 'Estancia bürosu', pos: new THREE.Vector3(6.9, 1.2, -1), r: 0.6, reach: 2.2 });
   // sokağa dönüş kemeri: girişteki kemerin eşi, ortasında zincirle sarkan tabela
   const archM = M('#ffffff', { map: T.plaster('#c8b89a') });
@@ -457,5 +458,5 @@ export function buildSquare(scene, o) {
   b.plane(4.6, 20, 0, 0.003, 22, M('#ffffff', { map: T.dirt('#6a5a40', [2, 8]), roughness: 1 }), { rx: -Math.PI / 2, recv: true });
 
   scene.add(b.g);
-  return Object.assign(b, { api: {}, dark: night, npcs, spawn: { x: 0, z: 10, yaw: 0 }, exit: p => p.z > 11.6 && Math.abs(p.x) < 1.6 });
+  return Object.assign(b, { api: {}, dark: night, spawn: { x: 0, z: 10, yaw: 0 }, exit: p => p.z > 11.6 && Math.abs(p.x) < 1.6 });
 }
