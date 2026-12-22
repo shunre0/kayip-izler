@@ -6,7 +6,7 @@ chief:'Komiser Ruiz',
 chiefNo:'"Bu kadar mı? Hikayeniz tutmuyor, müfettişler."',
 solvedTxt:'Rosa Medina itiraf etti. Tomás Varela serbest.',
 ready:'iz',minClues:5,endClue:'amblem',
-hubPos:{house:[22,58],station:[62,40],square:[80,70],well:[14,82],lab:[44,28]},
+hubPos:{house:[22,58],station:[62,40],square:[80,70],inesev:[34,66],well:[14,82],lab:[44,28]},
 lab:{t:'Parmak izi masası',art:'lab',d:'Olay yerindeki kanlı izi, aldığınız parmak izleriyle karşılaştırın. İz almak için şüpheliye sorguda sorun.',tests:[
  {id:'tomas',l:'Tomás Varela ile karşılaştır',need:['pr_tomas'],ok:'İz alındı',no:'Önce sorguda parmak izini iste',who:'Karşılaştırma: Tomás Varela',res:'Çizgiler tutmuyor. Sarmalın yönü bile farklı. Bu iz Tomás Varela\'ya ait değil.'},
  {id:'ramon',l:'Ramón Ortiz ile karşılaştır',need:['pr_ramon'],ok:'İz alındı',no:'Önce sorguda parmak izini iste',who:'Karşılaştırma: Ramón Ortiz',res:'Çizgiler tutmuyor. Sarmalın yönü bile farklı. Bu iz Ramón Ortiz\'e ait değil.'},
@@ -50,9 +50,10 @@ PLACES:{
    {id:'s1',x:40,y:55,l:'Doktor raporu',c:'yara',txt:'Kasaba doktorunun Rosa için yazdığı rapor masada duruyor.'},
    {id:'s2',x:56,y:55,l:'Komiserin çekmecesindeki tutanak',c:'alibi',need:'k2',txt:'Komiserin okumaya bile gerek görmediği bir tutanak, çekmecenin dibinde. Üç imza var.'}
  ],talk:['tomas','rosa','ramon','ruiz']},
- square:{t:'Meydan',d:'Doña Inés\'in evi ve estancia bürosu.',art:'square',hs:[
+ square:{t:'Meydan',d:'Estancia bürosu.',art:'square',hs:[
    {id:'q1',x:87,y:60,l:'Estancia bürosu',c:'ramonalibi',open:[8,18],txt:'Estancia kâhyası nöbet defterini açıyor.'}
- ],talk:['ines']},
+ ]},
+ inesev:{t:'Doña Inés\'in evi',d:'Rosa\'nın yan komşusu. Kapısının önünde oturuyor.',art:'square',talk:['ines']},
  well:{secret:1,t:'Arka bahçedeki kuyu',d:'Evin arkasında, sokaktan görünmüyor.',art:'well',need:'zincir',hs:[
    {id:'w1',x:50,y:60,l:'Kuyunun dibi',c:'bicak',cine:'well',txt:'Kovayı kancayla değiştirip defalarca indiriyorsun. Sonunda kanca bir şeye takılıyor. Kanlı, büyük bir mutfak bıçağı.'}
  ]},
