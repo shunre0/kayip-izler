@@ -1,6 +1,7 @@
 // Vaka 6 (İngiltere, 1924): Crumbles, ıssız çakıllı bir kumsal; yalnız bungalovlar, dalgakıranlar, çakıl ocağı
 // ve yanında kısa bir sokak: karakol, Mallory'lerin evi, Waterloo emanet bürosu, Emily'nin bürosu,
 // Ethel'in pansiyonu, hırdavatçı. Bungalovun içi ve bahçedeki patolog çadırı.
+import { npc } from './detective.js';
 import * as THREE from 'three';
 import { Builder, M, T, person, rain } from './kit.js';
 import { environment } from './scenes.js';
@@ -247,7 +248,7 @@ export function buildTent(scene, o) {
   b.cyl(0.01, 0.01, 0.6, 3, 2.7, 2, M('#222')); b.sphere(0.1, 3, 2.4, 2, M('#fff0d0', { emissive: '#ffd090', emissiveIntensity: 1 }), { cast: false });
   b.lamp(3, 2.3, 2, '#ffe0a0', 4, 7);
   const npcs = {};
-  npcs.spencer = person(b, 3.0, 0.75, 0, o.P.spencer); b.solid(2.75, 3.25, 0.5, 1.0);
+  npcs.spencer = npc(b, 3.0, 0.75, 0, o.P.spencer); b.solid(2.75, 3.25, 0.5, 1.0);
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: true, npcs, spawn: { x: 3, z: 5, yaw: 0 }, exit: p => p.z > 6.25 });
 }
@@ -276,7 +277,7 @@ export function buildWaterloo(scene, o) {
   b.box(2.2, 0.08, 0.5, 2, 0.48, 6.8, dw); b.solid(0.9, 3.1, 6.5, 7.1);
   [[3, 4], [9, 4]].forEach(([x, z]) => { b.cyl(0.02, 0.02, 2, x, 5, z, M('#222')); b.sphere(0.25, x, 4, z, M('#fff0d0', { emissive: '#ffd090', emissiveIntensity: 1 }), { cast: false }); b.lamp(x, 3.8, z, '#ffe0a0', 3, 12); });
   const npcs = {};
-  npcs.baird = person(b, 2, 6.75, Math.PI, o.P.baird, { sit: true });
+  npcs.baird = npc(b, 2, 6.75, Math.PI, o.P.baird, { sit: true });
   person(b, 6.5, 1.6, 0, { skin: '#d8b090', hair: '#2a2018', cloth: '#2a2a3a', hat: '#2a2a3a' });
   b.item({ id: 's0', kind: 'hs', label: 'Gladstone çantası', mesh: bag, reach: 2.2 });
   b.item({ id: 's1', kind: 'hs', label: 'Kanvas torba', mesh: sack, reach: 2.2, hidden: true });
@@ -301,7 +302,7 @@ export function buildMalloryHome(scene, o) {
   b.box(0.6, 0.4, 0.02, 1.0, 1.7, 0.11, M('#d8c8a0')); b.box(0.4, 0.5, 0.02, 2.0, 1.6, 0.11, M('#c8b8a0'));
   b.lamp(3.5, 2.1, 2.6, '#ffd890', dark ? 2 : 0.5, 5);
   const npcs = {};
-  npcs.janet = person(b, 2.4, 2.4, Math.PI * 0.85, o.P.janet); b.solid(2.15, 2.65, 2.15, 2.65);
+  npcs.janet = npc(b, 2.4, 2.4, Math.PI * 0.85, o.P.janet); b.solid(2.15, 2.65, 2.15, 2.65);
   b.item({ id: 'h0', kind: 'hs', label: 'Gardıroptaki takım', mesh: ward, reach: 2.2 });
   talkItem(b, 'janet', npcs.janet, o.P);
   scene.add(b.g);
@@ -327,8 +328,8 @@ export function buildKennington(scene, o) {
   const coat = b.box(0.6, 1.1, 0.15, 8.8, 1.4, 3.2, M('#ffffff', { map: T.fabric('#3a3a40') }), { ry: Math.PI / 2 });
   lampHang(b, 3, H - 0.6, 2.8, true, false, 4); lampHang(b, 7, H - 0.6, 1.4, dark, false, 3);
   const npcs = {};
-  npcs.mallory = person(b, 3, 2.05, 0, o.P.mallory, { sit: true }); b.solid(2.7, 3.3, 1.75, 2.35);
-  npcs.sawyer = person(b, 7, 0.45, 0, o.P.sawyer, { sit: true }); b.solid(6.7, 7.3, 0.2, 0.7);
+  npcs.mallory = npc(b, 3, 2.05, 0, o.P.mallory, { sit: true }); b.solid(2.7, 3.3, 1.75, 2.35);
+  npcs.sawyer = npc(b, 7, 0.45, 0, o.P.sawyer, { sit: true }); b.solid(6.7, 7.3, 0.2, 0.7);
   b.item({ id: 'p0', kind: 'hs', label: 'Mallory\'nin cüzdanı', mesh: wallet, reach: 2.0 });
   b.item({ id: 'p1', kind: 'hs', label: 'Paltosunun iç cebi', mesh: coat, reach: 2.0, hidden: true });
   talkItem(b, 'mallory', npcs.mallory, o.P); talkItem(b, 'sawyer', npcs.sawyer, o.P);
@@ -354,7 +355,7 @@ export function buildIronmonger(scene, o) {
   b.box(5, 0.05, 0.4, 3, 0.3, 0.25, dw); b.solid(0, 6, 0, 0.5);
   b.lamp(3, 2.4, 2.5, '#ffd890', dark ? 2 : 0.8, 5);
   const npcs = {};
-  npcs.pratt = person(b, 3, 1.4, 0, o.P.pratt); b.solid(2.75, 3.25, 1.15, 1.65);
+  npcs.pratt = npc(b, 3, 1.4, 0, o.P.pratt); b.solid(2.75, 3.25, 1.15, 1.65);
   b.item({ id: 'd0', kind: 'hs', label: 'Satış defteri', mesh: book, reach: 2.0 });
   talkItem(b, 'pratt', npcs.pratt, o.P);
   scene.add(b.g);
@@ -374,7 +375,7 @@ export function buildEthelRoom(scene, o) {
   b.box(0.3, 0.02, 0.4, 1.1, 0.76, 3.8, M('#d8d0b8'));
   b.lamp(2.5, 2.0, 2.2, '#ffd890', dark ? 1.8 : 0.4, 4);
   const npcs = {};
-  npcs.ethel = person(b, 1.0, 2.0, Math.PI / 2, o.P.ethel); b.solid(0.75, 1.25, 1.75, 2.25);
+  npcs.ethel = npc(b, 1.0, 2.0, Math.PI / 2, o.P.ethel); b.solid(0.75, 1.25, 1.75, 2.25);
   talkItem(b, 'ethel', npcs.ethel, o.P);
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark, npcs, spawn: { x: 4, z: 4, yaw: 0.6 }, exit: p => p.z > 4.75 });
@@ -400,7 +401,7 @@ export function buildTypistOffice(scene, o) {
   }
   lampHang(b, 3, H - 0.6, 3, dark, false, 4); lampHang(b, 7, H - 0.6, 3, dark, false, 4);
   const npcs = {};
-  npcs.warren = person(b, 3.8, 1.3, 0, o.P.warren, { sit: true });
+  npcs.warren = npc(b, 3.8, 1.3, 0, o.P.warren, { sit: true });
   b.item({ id: 'o0', kind: 'hs', label: 'Emily\'nin boş masası', mesh: empty, reach: 2.0 });
   talkItem(b, 'warren', npcs.warren, o.P);
   scene.add(b.g);

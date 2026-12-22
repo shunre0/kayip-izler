@@ -1,8 +1,9 @@
 // Vaka 5 (Lancaster ve İskoçya, 1935): sonbaharda taş Gürcü evleriyle çevrili bir meydan, belediye ve saat kulesi;
 // İskoçya'da sisli bir dere vadisi ve taş köprü; Rook'un evi (merdiven, üst kat banyo, arka bahçe), gündelikçinin evi,
 // belediye, karakol, kanal kenarındaki ev, Grange pansiyonu, Edinburgh'da anatomi bodrumu.
+import { npc } from './detective.js';
 import * as THREE from 'three';
-import { Builder, M, T, person, rain } from './kit.js';
+import { Builder, M, T, rain } from './kit.js';
 import { environment } from './scenes.js';
 import { sign, paper, room, lampHang } from './scenes3.js';
 
@@ -260,7 +261,7 @@ export function buildRavine(scene, o) {
   const blouse = b.box(0.4, 0.05, 0.3, -0.75, -0.05, 4.2, M('#ffffff', { map: T.fabric('#b8c0c8') })); blouse.rotation.y = 0.5;
   const hand = b.box(0.18, 0.06, 0.1, -0.6, 0.05, -5.0, M('#a89888', { roughness: 0.8 }));
   const npcs = {};
-  npcs.glaston = person(b, 3.0, 0.2, -Math.PI / 2 + 0.3, o.P.glaston); b.solid(2.75, 3.25, -0.05, 0.45);
+  npcs.glaston = npc(b, 3.0, 0.2, -Math.PI / 2 + 0.3, o.P.glaston); b.solid(2.75, 3.25, -0.05, 0.45);
   b.item({ id: 'm0', kind: 'hs', label: 'Gazeteye sarılı paket', mesh: pk1, reach: 2.0 });
   b.item({ id: 'm1', kind: 'hs', label: 'Yün tulum', mesh: romper, reach: 2.0 });
   b.item({ id: 'm2', kind: 'hs', label: 'Kayalara sıkışmış kumaş', mesh: blouse, reach: 2.4, hidden: true });
@@ -319,7 +320,7 @@ export function buildRookHouse(scene, o) {
   b.box(1.0, 2.1, 0.06, 1.8, 1.05, 0.05, M('#ffffff', { map: T.wood('#2a2018') }));
   lampHang(b, 5, H - 0.6, 3, dark, false, 5);
   const npcs = {};
-  npcs.rook = person(b, 6.2, 3.6, Math.PI * 0.8, o.P.rook); b.solid(5.95, 6.45, 3.35, 3.85);
+  npcs.rook = npc(b, 6.2, 3.6, Math.PI * 0.8, o.P.rook); b.solid(5.95, 6.45, 3.35, 3.85);
   b.item({ id: 'r0', kind: 'hs', label: 'Merdiven', mesh: stair, reach: 2.2 });
   b.item({ id: 'r3', kind: 'hs', label: 'Randevu defteri', mesh: book, reach: 2.0 });
   const upIt = b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(8.9, 1.2, 3.4), r: 0.5, reach: 2.6, to: { x: 20.3, z: 4.6, yaw: -Math.PI / 2 } });
@@ -428,7 +429,7 @@ export function buildHaleHouse(scene, o) {
   b.box(0.8, 0.5, 0.05, 1.2, 0.7, -2.38, M('#3a1410', { roughness: 1 }), { cast: false });
   b.cyl(0.35, 0.3, 0.5, 4.2, 0.25, -3.4, M('#7a7a78', { metalness: 0.5 }));
   const npcs = {};
-  npcs.hale = person(b, 2.4, 3.4, Math.PI * 0.9, o.P.hale); b.solid(2.15, 2.65, 3.15, 3.65);
+  npcs.hale = npc(b, 2.4, 3.4, Math.PI * 0.9, o.P.hale); b.solid(2.15, 2.65, 3.15, 3.65);
   b.item({ id: 'h0', kind: 'hs', label: 'İpe asılı halılar', mesh: rug, reach: 2.4 });
   b.item({ id: 'h1', kind: 'hs', label: 'Kapıda asılı takım elbise', mesh: suit, reach: 2.0, hidden: true });
   talkItem(b, 'hale', npcs.hale, o.P);
@@ -454,7 +455,7 @@ export function buildTownHall(scene, o) {
   b.box(1.2, 0.5, 0.04, 4, 3.2, 0.12, sign('BOROUGH OF LANCASTER', 1.2, 0.5, '#2a1a10', '#c8a040'));
   lampHang(b, 3.5, H - 0.8, 2.4, dark, false, 5);
   const npcs = {};
-  npcs.edwards = person(b, 3.5, 1.3, 0, o.P.edwards, { sit: true }); b.solid(3.2, 3.8, 1.0, 1.6);
+  npcs.edwards = npc(b, 3.5, 1.3, 0, o.P.edwards, { sit: true }); b.solid(3.2, 3.8, 1.0, 1.6);
   b.item({ id: 'e0', kind: 'hs', label: 'Duvardaki afiş', mesh: poster, reach: 2.2 });
   talkItem(b, 'edwards', npcs.edwards, o.P);
   scene.add(b.g);
@@ -480,7 +481,7 @@ export function buildCountyPolice(scene, o) {
   b.box(2.2, 0.08, 0.5, 6.5, 0.48, 5.5, dw); b.solid(5.4, 7.6, 5.2, 5.8);
   lampHang(b, 4.5, H - 0.6, 2.4, dark, false, 5);
   const npcs = {};
-  npcs.vance = person(b, 4.5, 0.65, 0, o.P.vance, { sit: true }); b.solid(4.2, 4.8, 0.35, 0.95);
+  npcs.vance = npc(b, 4.5, 0.65, 0, o.P.vance, { sit: true }); b.solid(4.2, 4.8, 0.35, 0.95);
   b.item({ id: 'p0', kind: 'hs', label: 'Kayıp ihbarı', mesh: report, reach: 2.0 });
   b.item({ id: 'p1', kind: 'hs', label: 'Gazete dağıtım kaydı', mesh: ledger, reach: 2.0 });
   talkItem(b, 'vance', npcs.vance, o.P);
@@ -512,7 +513,7 @@ export function buildRogersHouse(scene, o) {
   b.box(1.0, 0.06, 0.6, 4.4, 0.6, 3.2, M('#ffffff', { map: T.wood('#4a3424') }), { solid: true });
   b.lamp(1.4, 2.2, 1.4, '#ffd890', dark ? 1.6 : 0.4, 4);
   const npcs = {};
-  npcs.rogers = person(b, 3.2, 2.6, Math.PI * 1.1, o.P.rogers); b.solid(2.95, 3.45, 2.35, 2.85);
+  npcs.rogers = npc(b, 3.2, 2.6, Math.PI * 1.1, o.P.rogers); b.solid(2.95, 3.45, 2.35, 2.85);
   b.item({ id: 'f0', kind: 'hs', label: 'Şöminenin üstündeki kartpostallar', mesh: cards[2], reach: 2.2 });
   talkItem(b, 'rogers', npcs.rogers, o.P);
   scene.add(b.g);
@@ -537,7 +538,7 @@ export function buildGrange(scene, o) {
   b.box(1.2, 1.8, 0.4, 6.5, 0.9, 2.4, dw, { ry: Math.PI / 2, solid: true });
   lampHang(b, 3.2, H - 0.6, 2.6, dark, false, 4);
   const npcs = {};
-  npcs.holt = person(b, 1.6, 3.5, Math.PI, o.P.holt, { sit: true });
+  npcs.holt = npc(b, 1.6, 3.5, Math.PI, o.P.holt, { sit: true });
   b.item({ id: 'g0', kind: 'hs', label: 'Fotoğraf albümü', mesh: album, reach: 2.0 });
   talkItem(b, 'holt', npcs.holt, o.P);
   scene.add(b.g);

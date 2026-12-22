@@ -1,8 +1,9 @@
 // Final (Chicago, 1895): Englewood, 63. Cadde. Üstte yükseltilmiş tren hattı, karşıda boş arsa ve uzakta
 // fuarın dönme dolabı; kar. Webb'in üç katlı "kalesi": eczane, labirent üst kat, kasa odası, bodrum.
 // Trenle bağlı şehirler: Philadelphia (Callowhill, sigorta, cezaevi, morg), St. Louis (Carrie), Toronto (bodrum).
+import { npc } from './detective.js';
 import * as THREE from 'three';
-import { Builder, M, T, person } from './kit.js';
+import { Builder, M, T } from './kit.js';
 import { environment } from './scenes.js';
 import { sign, room, lampHang } from './scenes3.js';
 import { sootRow, gasLamp } from './scenes8.js';
@@ -195,7 +196,7 @@ export function buildCallowhill(scene, o) {
   b.box(1.6, 0.45, 0.06, 1.4, 2.2, 0.12, sign('B. F. BARRY · PATENTS', 1.6, 0.45, '#2a1a10', '#d8c8a0'));
   lampHang(b, 3, 2.2, 2.5, dark, false, 4);
   const npcs = {};
-  npcs.ezra = person(b, 5.2, 3.4, -Math.PI * 0.65, o.P.ezra); b.solid(4.95, 5.45, 3.15, 3.65);
+  npcs.ezra = npc(b, 5.2, 3.4, -Math.PI * 0.65, o.P.ezra); b.solid(4.95, 5.45, 3.15, 3.65);
   b.item({ id: 'c0', kind: 'hs', label: 'Tebeşirle çizilmiş silüet', mesh: body, reach: 2.2 });
   b.item({ id: 'c1', kind: 'hs', label: 'Kırık şişe', mesh: shards, reach: 2.0 });
   b.item({ id: 'c2', kind: 'hs', label: 'Masanın altı', mesh: under, reach: 1.8, hidden: true });
@@ -215,11 +216,11 @@ export function buildFidelity(scene, o) {
   b.sphere(0.03, 5.0, 0.55, 2.16, M('#c8a040', { metalness: 0.8 }));
   for (let i = 0; i < 4; i++) b.box(0.7, 1.5, 0.6, 0.5, 0.75, 2.2 + i * 0.8, M('#2a2a26', { metalness: 0.3 }), { solid: true });
   b.box(1.2, 0.5, 0.06, 4, 2.9, 0.12, sign('FIDELITY MUTUAL', 1.2, 0.5, '#1a2a1a', '#d8c8a0'));
-  b.box(0.06, 0.06, 0.4, 4, 1.4, 1.4, M('#c8a040', { metalness: 0.8 })); b.sphere(0.12, 4.4, 1.0, 1.3, M('#2a6a3a', { emissive: '#2a6a3a', emissiveIntensity: 0.6, transparent: true, opacity: 0.8 }));
+  b.box(0.04, 0.3, 0.04, 4.75, 0.95, 1.3, M('#c8a040', { metalness: 0.8 })); b.sphere(0.12, 4.75, 1.15, 1.3, M('#2a6a3a', { emissive: '#2a6a3a', emissiveIntensity: 0.6, transparent: true, opacity: 0.8 }));
   b.lamp(4, 1.2, 1.5, '#ffe0a0', dark ? 2.5 : 1, 6);
   [[2, 3.5], [6, 3.5]].forEach(([x, z]) => lampHang(b, x, 2.9, z, dark, false, 4));
   const npcs = {};
-  npcs.garrett = person(b, 4, 0.75, 0, o.P.garrett, { sit: true }); b.solid(3.7, 4.3, 0.45, 1.05);
+  npcs.garrett = npc(b, 4, 0.75, 0, o.P.garrett, { sit: true }); b.solid(3.7, 4.3, 0.45, 1.05);
   b.item({ id: 'i0', kind: 'hs', label: 'Fessel\'in poliçesi', mesh: pol, reach: 2.0 });
   b.item({ id: 'i1', kind: 'hs', label: 'Garrett\'ın çekmecesi', mesh: drawer, reach: 2.0, hidden: true });
   talkItem(b, 'garrett', npcs.garrett, o.P);
@@ -239,7 +240,7 @@ export function buildCarrieRoom(scene, o) {
   const frame = b.box(0.35, 0.28, 0.04, 0.8, 1.06, 0.35, M('#ffffff', { map: T.picture('kids3', 96, 72, (g, w, h) => { g.fillStyle = '#c8b898'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a2a20'; [[24, 30, 12], [50, 34, 10], [72, 40, 8]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillRect(x - r, y + r, r * 2, h); }); g.strokeStyle = '#5a3a20'; g.lineWidth = 6; g.strokeRect(0, 0, w, h); }) }));
   b.lamp(2.4, 1.2, 2.4, '#ffd890', dark ? 1.6 : 0.4, 4);
   const npcs = {};
-  npcs.carrie = person(b, 3.3, 0.9, Math.PI * 0.1, o.P.carrie); b.solid(3.05, 3.55, 0.65, 1.15);
+  npcs.carrie = npc(b, 3.3, 0.9, Math.PI * 0.1, o.P.carrie); b.solid(3.05, 3.55, 0.65, 1.15);
   b.item({ id: 'f0', kind: 'hs', label: 'Çerçevedeki fotoğraf', mesh: frame, reach: 2.0 });
   talkItem(b, 'carrie', npcs.carrie, o.P);
   scene.add(b.g);
@@ -267,8 +268,8 @@ export function buildMoyamensing(scene, o) {
   const l = b.lamp(5, 2.6, 3.5, '#ffd890', dark ? 3 : 1.5, 9); flicker(b, l, dark ? 3 : 1.5);
   b.sphere(0.12, 5, 2.8, 3.5, M('#fff0d0', { emissive: '#ffd090', emissiveIntensity: 1 }), { cast: false });
   const npcs = {};
-  npcs.gayle = person(b, 6.5, 1.15, 0, o.P.gayle, { sit: true }); b.solid(6.2, 6.8, 0.85, 1.45);
-  npcs.webb = person(b, 1.4, 3.5, -Math.PI / 2, o.P.webb); b.solid(1.15, 1.65, 3.25, 3.75);
+  npcs.gayle = npc(b, 6.5, 1.15, 0, o.P.gayle, { sit: true }); b.solid(6.2, 6.8, 0.85, 1.45);
+  npcs.webb = npc(b, 1.4, 3.5, Math.PI / 2, o.P.webb); b.solid(1.15, 1.65, 3.25, 3.75);
   b.item({ id: 'p0', kind: 'hs', label: 'Webb\'in teneke kutusu', mesh: tin, reach: 2.0 });
   b.item({ id: 'p1', kind: 'hs', label: 'Webb\'in cebinden çıkanlar', mesh: pocket, reach: 2.0 });
   talkItem(b, 'gayle', npcs.gayle, o.P);
@@ -324,7 +325,7 @@ export function buildCastleShop(scene, o) {
   const ls = [[3, 3.5], [6.5, 3.5]].map(([x, z]) => { lampHang(b, x, 2.6, z, true, false, 3); return b.lights.lamps[b.lights.lamps.length - 1]; });
   ls.forEach(l => flicker(b, l, 3));
   const npcs = {};
-  npcs.quill = person(b, 6.0, 1.4, 0, o.P.quill); b.solid(5.75, 6.25, 1.15, 1.65);
+  npcs.quill = npc(b, 6.0, 1.4, 0, o.P.quill); b.solid(5.75, 6.25, 1.15, 1.65);
   const broom = b.cyl(0.02, 0.02, 1.4, 6.5, 0.7, 1.5, wood('#6a5030'), { rz: 0.2 });
   b.item({ id: 'k0', kind: 'hs', label: 'Otel defteri', mesh: reg, reach: 2.0 });
   b.item({ id: 'k1', kind: 'hs', label: 'Eczanenin rafları', mesh: shelves, reach: 3.0, hidden: true });
@@ -411,7 +412,7 @@ export function buildMorgue(scene, o) {
   const glass = M('#d8eaf0', { transparent: true, opacity: 0.45, roughness: 0.05 });
   for (let i = 0; i < 5; i++) b.cyl(0.05, 0.05, 0.25, 6.2 + i * 0.3, 1.05, 4.4, glass);
   [[2.5, 2.0], [5.5, 2.0]].forEach(([x, z]) => { b.cyl(0.02, 0.02, 0.6, x, 2.7, z, M('#222')); b.sphere(0.15, x, 2.35, z, M('#fff0d0', { emissive: '#ffe8c0', emissiveIntensity: 1 }), { cast: false }); b.lamp(x, 2.2, z, '#f0f0e0', 4, 7); });
-  person(b, 4, 2.9, 0, o.P.matthews);
+  npc(b, 4, 2.9, 0, o.P.matthews);
   b.solid(3.75, 4.25, 2.65, 3.15);
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: true, spawn: { x: 4, z: 5.3, yaw: 0 }, exit: p => p.z > 6.25 });

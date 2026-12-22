@@ -19,7 +19,7 @@ import { buildEnglewood, buildCallowhill, buildFidelity, buildCarrieRoom, buildM
 import { initMenu, menuOpen, openMenu, guardEsc } from './menu.js';
 import { lifeSync, lifeTick } from './life.js';
 import { person, glassMat } from './kit.js';
-import { detective, preloadDetective } from './detective.js';
+import { detective, preloadDetective, useModels } from './detective.js';
 import { breath, creak, settings, nowSpeaking } from './audio.js';
 
 (function () {
@@ -258,6 +258,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     }
     else {
       const def = CASE3D[st.S.cs.id] || CASE3D.rojas;
+      useModels(Object.keys(KI.P));
       world = m === 'town' ? def.town(scene, opts) : def.scenes[m](scene, opts);
     }
     lantern.intensity = (m !== 'home' && world.dark) ? 3.2 : 0;
