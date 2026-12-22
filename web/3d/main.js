@@ -82,6 +82,8 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   body.w3dtalk .talk .list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
   body.w3dpanel #app>.wrap{position:fixed;top:var(--w3top,72px);left:50%;transform:translateX(-50%);width:min(980px,100%);bottom:0;z-index:6;overflow:auto;background:rgba(14,6,8,.94);border:1px solid #4a2730;border-radius:14px 14px 0 0;margin:0}
   body.w3dtalk #w3dJoy, body.w3dtalk #w3dAct, body.w3dpanel #w3dJoy, body.w3dpanel #w3dAct, body.w3dtalk #w3dCross, body.w3dpanel #w3dCross, body.w3dtalk #w3dClick, body.w3dpanel #w3dClick, body.w3dtalk #w3dHelp{display:none!important}
+  body.w3dpanel #app>.wrap>.phead{position:sticky;top:0;z-index:2;margin:0 -16px 8px;padding:12px 16px;background:#14080a}
+  body.w3dpanel #app>.wrap{padding-top:0}
   #w3dEnd{position:absolute;right:12px;top:12px;display:none;z-index:7}
   body.w3dtalk #w3dEnd{display:block}
   /* telefonda oyun bütün ekranı kaplar: üst çubuk saydam, düğmeler küçük simge, hepsi kenarlarda */

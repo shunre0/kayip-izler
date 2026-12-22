@@ -162,6 +162,9 @@ body.bldon .topbar{padding-right:220px}
 #chatBox form{display:flex;gap:6px;border-top:1px solid var(--line);padding:8px}
 #chatBox input{flex:1;min-width:0;background:#0e0507;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px;font:15px Inter,system-ui,sans-serif}
 #chatBox button{border-radius:8px;padding:8px 12px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.phead h2{margin:0}
+.phead button{flex:none}
 </style>
 </head>
 <body>
@@ -544,10 +547,12 @@ function placeView(k){
   ${(p.hs||[]).some(h=>h.hidden)?`<button id="search" ${hiddenLeft?'':'disabled'}><span class="n">?</span><span><b>Etrafı dikkatlice ara</b><br><span class="mut small">${hiddenLeft?'30 dakika sürer. Gözden kaçan bir şey olabilir.':'Burada aranacak başka yer kalmadı.'}</span></span></button>`:''}
   ${talks.map((t,i)=>`<button data-talk="${t}"><span class="n">${hs.length+i+1}</span><span><b>Sorgula: ${esc(P[t].name)}</b><br><span class="mut small">${esc(P[t].role)}</span></span></button>`).join('')}</div>`;
 }
+// masa/rapor panelinin sağ üstündeki çıkış; panel kaydırılsa da görünür kalır
+const panelHead=t=>`<div class="phead"><h2>${esc(t)}</h2><button id="panelX">Çık ✕</button></div>`;
 function labView(){
   const c=S.cs,L=CD.lab;const can=t=>(t.need||[]).every(n=>has(n)||flag(n));
   const res=L.tests.find(t=>t.id===c.seen._lab);
-  return `<h2>${esc(L.t)}</h2><div class="stage">${(ART[L.art]||ART.lab)()}</div><p class="mut">${esc(L.d)}</p>
+  return `${panelHead(L.t)}<div class="stage">${(ART[L.art]||ART.lab)()}</div><p class="mut">${esc(L.d)}</p>
   ${res?`<div class="say"><div class="who">${esc(res.who||res.l)}</div>${esc(res.res)}</div>`:''}
   <div class="list qs">${L.tests.map((t,i)=>`<button data-cmp="${t.id}" ${can(t)?'':'disabled'}><span class="n">${i+1}</span><span><b>${esc(t.l)}</b><br><span class="mut small">${can(t)?esc(t.ok||''):esc(t.no||'Henüz yapılamaz')}</span></span></button>`).join('')}</div>`;
 }
@@ -563,7 +568,7 @@ function talkView(w){
 }
 function accuseView(){
   const c=S.cs;const a=c.acc||{};
-  return `<h2>Komisere rapor</h2><p class="mut">Her soruyu birlikte cevaplayın. Yanlış bir cevap komiserin sabrını tüketir. Üç hatada vaka kapanır.</p>
+  return `${panelHead('Komisere rapor')}<p class="mut">Her soruyu birlikte cevaplayın. Yanlış bir cevap komiserin sabrını tüketir. Üç hatada vaka kapanır.</p>
   ${ACCUSE.map((q,i)=>{const opts=q.o.filter(([k])=>!q.ev||has(k));return `<div class="card col" style="margin-bottom:10px"><h3>${i+1}. ${esc(q.q)}</h3>${q.ev&&!opts.length?'<p class="mut small">Bu soru için henüz uygun kanıt bulmadınız.</p>':''}<div class="row">${opts.map(([k,l])=>`<button data-acc="${i}" data-v="${k}" class="${a[i]===k?'pri':''}">${esc(l)}</button>`).join('')}</div></div>`}).join('')}
   <div id="accMsg"></div><button class="pri" id="accGo" ${ACCUSE.every((_,i)=>a[i])?'':'disabled'}>Suçlamayı yap</button>`;
 }
@@ -571,6 +576,7 @@ function bindGame(){
   const c=S.cs;if(!c)return;
   if(loc==='home'){bindHome();return}
   const back=$('#gBack');back&&(back.onclick=()=>{if(c.talk){c.talk=null}else if(c.place||c.scene==='accuse'){c.place=null;if(c.scene==='accuse')c.scene='hub'}else{go('cases');return}commit()});
+  const px=$('#panelX');px&&back&&(px.onclick=()=>back.click());
   const nb=$('#gNb');nb&&(nb.onclick=toggleNb);
   document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{if(!spend(30))return;c.place=b.dataset.place;c.talk=null;c.seen._last=null;c.seen._lab=null;c.seen._msg=null;commit()});
   const gh=$('#goHome');gh&&(gh.onclick=goHome);
