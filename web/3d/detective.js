@@ -1,5 +1,6 @@
-// Aslı ve Kemal'in 3D bedeni. Modeller (web/models/*.glb) üç parçadır: govde, kafa, yaka; içlerinde iskelet yoktur.
-// Yüklenince gövdeye burada basit bir iskelet takılır (kollar, bacaklar), kafa ve yaka kemiğe doğrudan bağlanır.
+// Hazır modelli karakterler: Aslı, Kemal, Komiser Ruiz. Modeller (web/models/*.glb) parçalıdır: govde, kafa, yaka ve
+// ekler (kafa-ek*: şapka, bıyık; ek*: düğme); içlerinde iskelet yoktur. Yüklenince gövdeye burada basit bir iskelet
+// takılır (kollar, bacaklar), öteki parçalar kafaya ya da gövde kemiğine doğrudan bağlanır.
 // Model birimi: boy yaklaşık 1, ayak tabanı y = 0, yüz +z'ye bakar. Koltuk altı çizgisi `arm`: [y, x], dışı koldur.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -11,6 +12,7 @@ const RIG = {
   kemal: { h: 1.79 / 1.01, sh: [0.11, 0.785], el: [0.15, 0.6], hip: 0.5, hipX: 0.06, knee: 0.215, kneeB: 0.025, split: 0.06, swing: 0.3,
     arm: [[0.8, 0.095], [0.74, 0.108], [0.66, 0.122], [0.58, 0.126], [0.5, 0.131], [0.3, 0.132]] }
 };
+RIG.ruiz = RIG.kemal;   // aynı bedenden türetildi
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerpT = (t, y) => { if (y >= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (y >= t[i][0]) { const k = (y - t[i][0]) / (t[i - 1][0] - t[i][0]); return t[i][1] + (t[i - 1][1] - t[i][1]) * k; } return t[t.length - 1][1]; };
 
@@ -23,8 +25,8 @@ function load(id) {
       const bin = atob(window.KAYIP_MODEL[id]), u8 = new Uint8Array(bin.length); delete window.KAYIP_MODEL[id];
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(u8.buffer, '', g => {
-        const parts = {}; g.scene.traverse(o => { if (o.isMesh) parts[o.name] = { geometry: o.geometry, material: o.material }; });
-        skin(parts.govde.geometry, RIG[id]); ok(parts);
+        const parts = []; g.scene.traverse(o => { if (o.isMesh) parts.push({ name: o.name, geometry: o.geometry, material: o.material }); });
+        skin(parts.find(q => q.name === 'govde').geometry, RIG[id]); ok(parts);
       }, no);
     };
     s.onerror = no; document.head.appendChild(s);
@@ -52,12 +54,15 @@ function skin(geo, R) {
 /* ortak odaya girince önceden indir: yan yana gelindiğinde beden bekletmeden görünsün */
 export const preloadDetective = id => { if (RIG[id] && !loads[id]) load(id).catch(() => {}); };
 
-/* Dönen grup hemen kullanılabilir, model gelince içi dolar. userData.walk(hız m/sn, dt) her karede çağrılır. */
-export function detective(id, x, z, ry, fail) {
+const SEAT = 0.58;   // oturanın kalça yüksekliği (m)
+/* Dönen grup hemen kullanılabilir, model gelince içi dolar. userData.walk(hız m/sn, dt) her karede çağrılır.
+   sit: sandalyede oturur, bir eli masanın üstünde, öteki dizindedir. */
+export function detective(id, x, z, ry, fail, sit) {
   const R = RIG[id], g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry || 0;
+  const lift = sit ? SEAT - R.hip * R.h : 0, head = new THREE.Group(); head.position.y = 0.86 * R.h + lift; g.add(head); g.userData.head = head;
   let B = null, phase = 0, amp = 0, t = Math.random() * 9;
   g.userData.walk = (v, dt) => {
-    if (!B) return;
+    if (!B || sit) return;
     t += dt; amp += (Math.min(1, v / 1.6) - amp) * Math.min(1, dt * 8); phase += dt * Math.min(v, 5) * 3.6 / (0.8 + 0.2 * Math.max(1, v / 2));
     const s = Math.sin(phase), c = Math.cos(phase), a = amp * R.swing, br = Math.sin(t * 1.7) * 0.012;
     B[5].rotation.x = -s * a; B[6].rotation.x = s * a;
@@ -73,13 +78,30 @@ export function detective(id, x, z, ry, fail) {
     const th = [1, -1].map(s => mk(s * R.hipX, R.hip, root)), sn = [1, -1].map((s, i) => mk(s * R.hipX, R.knee, th[i]));
     B = [root, ...ua, ...fa, ...th, ...sn];
     const inner = new THREE.Group(); inner.scale.setScalar(R.h); g.add(inner);
-    const body = new THREE.SkinnedMesh(P.govde.geometry, P.govde.material); body.add(root); inner.add(body); inner.updateMatrixWorld(true);
+    inner.position.y = lift;
+    const gv = P.find(q => q.name === 'govde'), body = new THREE.SkinnedMesh(gv.geometry, gv.material); body.add(root); inner.add(body); inner.updateMatrixWorld(true);
     body.bind(new THREE.Skeleton(B)); body.frustumCulled = false;
-    const head = new THREE.Bone(); head.position.set(0, 0.86, 0); root.add(head);
-    const hm = new THREE.Mesh(P.kafa.geometry, P.kafa.material); hm.position.y = -0.86; head.add(hm);
-    root.add(new THREE.Mesh(P.yaka.geometry, P.yaka.material));
-    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = o === body; } });   // saçın yüze düşen sert gölgesi leke gibi duruyor
-    g.userData.head = head; g.userData.ready = true; g.userData.walk(0, 0);
+    head.position.set(0, 0.86, 0); root.add(head);
+    P.forEach(q => {
+      if (q === gv) return;
+      const m = new THREE.Mesh(q.geometry, q.material);
+      if (q.name.startsWith('kafa')) { m.position.y = -0.86; head.add(m); } else root.add(m);
+    });
+    if (sit) {
+      B[5].rotation.set(-1.45, 0.12, 0); B[6].rotation.set(-1.45, -0.12, 0); B[7].rotation.x = B[8].rotation.x = 1.45;
+      B[1].rotation.set(-0.55, 0, -0.05); B[2].rotation.set(-0.55, 0, 0.05); B[3].rotation.set(-0.95, 0, -0.25); B[4].rotation.set(-0.95, 0, 0.25);
+    }
+    inner.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = o === body; o.raycast = () => {}; } });   // saçın yüze düşen sert gölgesi leke gibi duruyor
+    g.userData.ready = true; g.userData.walk(0, 0);
   }).catch(e => { console.warn('model yüklenemedi', id, e); if (fail) fail(g); });
+  return g;
+}
+
+/* Vakadaki kişi olarak: nişan ayrıntılı modele değil, görünmeyen sade bir gövdeye bakar (her karede binlerce üçgen taranmasın).
+   Model inmezse eski sade beden (old) görünür. */
+export function npcModel(b, id, x, z, ry, o, old) {
+  const g = detective(id, x, z, ry, g0 => { const q = old(); q.position.set(0, 0, 0); q.rotation.y = 0; g0.add(q); q.traverse(m => { m.raycast = () => {}; }); g0.userData.head = q.userData.head; g0.userData.mouth = q.userData.mouth; }, o.sit);
+  const top = (o.sit ? SEAT - RIG[id].hip * RIG[id].h : 0) + RIG[id].h, aim = new THREE.Mesh(new THREE.BoxGeometry(0.5, top - 0.45, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
+  aim.position.y = (top + 0.45) / 2; g.add(aim); b.add(g);
   return g;
 }

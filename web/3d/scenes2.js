@@ -1,4 +1,5 @@
 // Vaka 1'in diğer yerleri: kasaba (harita yerine), karakol, meydan, kuyu.
+import { npcModel } from './detective.js';
 import * as THREE from 'three';
 import { Builder, M, T, person, rain } from './kit.js';
 import { environment } from './scenes.js';
@@ -306,7 +307,7 @@ export function buildStation(scene, o) {
   // karakterler
   const npcs = {};
   const P = o.P;
-  npcs.ruiz = person(b, 4.6, 1.3, 0, P.ruiz, { sit: true }); b.solid(4.3, 4.9, 1.0, 1.6);
+  npcs.ruiz = npcModel(b, 'ruiz', 4.6, 1.46, 0, { sit: true }, () => person({ add() {} }, 0, 0, 0, P.ruiz, { sit: true })); b.solid(4.3, 4.9, 1.0, 1.6);
   npcs.tomas = person(b, 9.55, 1.6, -Math.PI / 2, P.tomas, { sit: true });
   npcs.rosa = person(b, 0.5, 4.6, Math.PI / 2, P.rosa, { sit: true });
   npcs.ramon = person(b, 8.6, 5.6, -Math.PI * 0.7, P.ramon); b.solid(8.35, 8.85, 5.35, 5.85);
