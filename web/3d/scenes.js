@@ -1,7 +1,7 @@
 // Sahneler: dedektifin evi ve Rosa'nın evi (Vaka 1 olay yeri).
 import { mirror } from './mirror.js';
 import * as THREE from 'three';
-import { Builder, M, T, skyDome, skyColors, rain, fixUV } from './kit.js';
+import { glassMat, Builder, M, T, skyDome, skyColors, rain, fixUV } from './kit.js';
 
 const H = 2.7; // tavan yüksekliği
 
@@ -32,7 +32,7 @@ export function environment(b, scene, hour, opts) {
     b.add(moon); b.add(moon.target);
   }
   // gündüz iç mekana pencerelerden yansıyan ışık
-  if (!s.night && opts.fill) opts.fill.forEach(([x, y, z]) => { const l = new THREE.PointLight(hour >= 17 ? '#ffc8a0' : '#e8eeff', s.sun * 4, 9, 1.2); l.position.set(x, Math.max(y, 2.2), z); b.add(l); });   // tavana yakın: yüzlerin dibinde parlamasın
+  if (!s.night && opts.fill) opts.fill.forEach(([x, y, z]) => { const l = new THREE.PointLight(hour >= 17 ? '#ffc8a0' : '#e8eeff', s.sun * (opts.fillI || 4), 9, 1.2); l.position.set(x, opts.fillY || Math.max(y, 2.2), z); b.add(l); });   // tavana yakın: yüzlerin dibinde parlamasın
   return s;
 }
 
@@ -92,7 +92,7 @@ function cityOutside(b, night, mobile) {
 export function buildHome(scene, o) {
   const b = new Builder();
   const ch = o.ch, isAsli = o.chId === 'asli';
-  const sky = environment(b, scene, o.hour, { sunX: 5, sunZ: -16, cx: 5, cz: 2, shadows: o.shadows, fill: [[2, 1.8, 1.4], [7, 1.8, 1.4]] });
+  const sky = environment(b, scene, o.hour, { sunX: 5, sunZ: -16, cx: 5, cz: 2, shadows: o.shadows, fill: [[2.4, 0, 1.3], [7.9, 0, 1.5]], fillY: 1.4, fillI: 3.4 });   // evde yüzü yanacak kimse yok: ışık alçakta, tavanda beyaz leke yapmaz
   const night = sky.night || o.hour >= 18 || o.hour < 8;
   cityOutside(b, sky.night, o.mobile);
 
@@ -122,9 +122,9 @@ export function buildHome(scene, o) {
   const frameM = M('#3a2418', { roughness: 0.6 });
   b.box(0.22, 2.1, 0.08, 4, 1.05, 2.76, frameM); b.box(0.22, 2.1, 0.08, 4, 1.05, 3.74, frameM); b.box(0.22, 0.1, 1.06, 4, 2.13, 3.25, frameM);
   // pencereler
-  const winF = M('#efe9e0', { roughness: 0.5 });
-  b.window('x', 0, 1.3, 2.7, 0.9, 2.2, winF);
-  b.window('x', 0, 5.6, 7.2, 0.9, 2.2, winF);
+  const winF = M('#c4bdb0', { roughness: 0.7 });   // güneş vurunca göz almasın
+  const paneM = glassMat.clone(); paneM.roughness = 0.6;   // oda ışığı camda parlak top gibi yansımasın
+  [[1.3, 2.7], [5.6, 7.2]].forEach(([x0, x1]) => { b.window('x', 0, x0, x1, 0.9, 2.2, winF).material = paneM; });
   // perdeler
   const cur = M('#ffffff', { map: T.fabric(ch.accent), side: THREE.DoubleSide });
   [[1.05, 0.12], [2.95, 0.12], [5.35, 0.12], [7.45, 0.12]].forEach(([x, z]) => {
@@ -284,7 +284,7 @@ export function buildHome(scene, o) {
   [-0.395, 0.395].forEach(x => b.box(0.07, 1.94, 0.06, 8.35 + x, 1.08, 4.38, woodL));
   [0.145, 2.015].forEach(y => b.box(0.86, 0.07, 0.06, 8.35, y, 4.38, woodL));
   b.solid(7.92, 8.78, 4.2, 4.5);
-  b.lamp(8.35, 2.2, 3.6, '#ffe2bc', 2.4, 4);   // aynaya bakanın yüzü karanlıkta kalmasın
+  b.lamp(8.35, 1.75, 3.5, '#ffe2bc', 1.6, 4);   // aynaya bakanın yüzü karanlıkta kalmasın
 
   // ön kapı (menteşe x=10, z=1.8)
   const doorPivot = new THREE.Group(); doorPivot.position.set(9.97, 0, 1.8);
