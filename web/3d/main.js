@@ -83,6 +83,39 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   body.w3dtalk #w3dJoy, body.w3dtalk #w3dAct, body.w3dpanel #w3dJoy, body.w3dpanel #w3dAct, body.w3dtalk #w3dCross, body.w3dpanel #w3dCross, body.w3dtalk #w3dClick, body.w3dpanel #w3dClick, body.w3dtalk #w3dHelp{display:none!important}
   #w3dEnd{position:absolute;right:12px;top:12px;display:none;z-index:7}
   body.w3dtalk #w3dEnd{display:block}
+  /* telefonda oyun bütün ekranı kaplar: üst çubuk saydam, düğmeler küçük simge, hepsi kenarlarda */
+  body.w3d.mobil{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+  body.w3d.mobil .topbar{position:fixed;left:0;right:0;top:0;height:auto;flex-wrap:nowrap;gap:8px;padding:calc(6px + var(--st)) calc(150px + var(--sr)) 6px calc(10px + var(--sl));background:none;border:0;pointer-events:none}
+  body.w3d.mobil .topbar>*{pointer-events:auto;text-shadow:0 1px 4px #000,0 0 2px #000}
+  body.w3d.mobil .topbar .t, body.w3d.mobil .topbar .code, body.w3d.mobil .topbar .peer.me{display:none}
+  body.w3d.mobil .topbar .peers{flex-wrap:nowrap;overflow:hidden;min-width:0}
+  body.w3d.mobil .topbar .peer{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding:2px 8px;opacity:.85}
+  body.w3d.mobil .topbar>button:first-child, body.w3d.mobil .fab button, body.w3d.mobil #chatBtn{width:40px;height:40px;min-height:0;padding:0;flex:none;border-radius:50%;font-size:0;border:1px solid rgba(255,255,255,.22);background:rgba(14,6,8,.55) center/20px no-repeat;box-shadow:none}
+  body.w3d.mobil .topbar>button:first-child{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2e8dc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E")}
+  body.w3d.mobil #fabNb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2e8dc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v18M11 8h4M11 12h4'/%3E%3C/svg%3E")}
+  body.w3d.mobil #fabMenu{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2e8dc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E")}
+  body.w3d.mobil #chatBtn{position:fixed;z-index:20;top:calc(6px + var(--st));right:calc(102px + var(--sr));background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2e8dc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H10l-5 4v-4H4z'/%3E%3C/svg%3E")}
+  body.w3d.mobil #chatBtn b{position:absolute;right:-3px;top:-3px;margin:0;font-size:10px}
+  body.w3d.mobil .fab{top:calc(6px + var(--st));right:calc(10px + var(--sr));bottom:auto;gap:6px}
+  body.w3d.mobil #w3dClues{left:calc(10px + var(--sl));top:calc(52px + var(--st));padding:3px 10px;font-size:12px;border-color:rgba(232,194,122,.35);background:rgba(10,4,6,.5)}
+  body.w3d.mobil #w3dClues b{font-size:13px}
+  body.w3d.mobil #w3dMsg{top:calc(54px + var(--st));max-height:44%;padding:10px 13px;font-size:15px}
+  body.w3d.mobil #w3dJoy{left:calc(16px + var(--sl));bottom:calc(16px + var(--sb));width:108px;height:108px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16)}
+  body.w3d.mobil #w3dJoy i{width:46px;height:46px;margin:-23px 0 0 -23px;background:rgba(232,194,122,.3);border-color:rgba(232,194,122,.6)}
+  body.w3d.mobil #w3dSprint{left:calc(130px + var(--sl));bottom:calc(16px + var(--sb));width:46px;height:46px;min-height:0;font-size:11px}
+  body.w3d.mobil #w3dAct{right:calc(20px + var(--sr));bottom:calc(26px + var(--sb));width:78px;height:78px}
+  body.w3d.mobil #w3dAct[disabled]{opacity:.22}
+  body.w3d.mobil #w3dEnd{top:calc(54px + var(--st));right:calc(10px + var(--sr));padding:6px 12px;min-height:0;font-size:13px}
+  body.mobil.w3dpanel #app>.wrap{top:calc(52px + var(--st));padding-bottom:calc(16px + var(--sb))}
+  body.mobil.w3dtalk #app>.wrap{padding:26px 12px calc(12px + var(--sb));max-height:58%;font-size:15px}
+  body.mobil.w3dtalk .talk .list button{padding:9px 12px;min-height:0;font-size:15px}
+  /* yan tutulan telefonda sorgu sağ yarıda durur, karakter solda görünür kalır */
+  @media (orientation:landscape) and (max-height:520px){
+    body.mobil.w3dtalk #app>.wrap{left:46%;top:0;bottom:0;max-height:none;padding:54px calc(12px + var(--sr)) 12px 40px;background:linear-gradient(90deg,rgba(5,2,3,0),rgba(5,2,3,.9) 40px);font-size:14px}
+    body.mobil.w3dtalk .talk .list{grid-template-columns:1fr;gap:6px}
+    body.mobil.w3dtalk .talk .list button{padding:7px 11px;font-size:14px}
+    body.w3d.mobil #w3dEnd{right:auto;left:calc(10px + var(--sl))}
+  }
   `;
   document.head.appendChild(css);
 
@@ -142,13 +175,17 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
 
   function resize() {
     const tb = document.querySelector('#app .topbar');
-    const top = tb ? Math.round(tb.getBoundingClientRect().bottom) : 0;
+    const top = tb && !isMobile() ? Math.round(tb.getBoundingClientRect().bottom) : 0;   // telefonda sahne üst çubuğun altından da geçer
     root.style.top = top + 'px'; document.documentElement.style.setProperty('--w3top', top + 'px');
     const w = window.innerWidth, h = window.innerHeight - top;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile() ? 1.25 : 1.75));
     renderer.setSize(w, h, false);
     if (fxOn()) { if (!composer) setupFx(); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
-    camera.aspect = w / h; camera.fov = w < h ? 84 : 72; camera.updateProjectionMatrix();
+    camera.aspect = w / h; camera.fov = w < h ? 84 : 72;
+    // telefonda sorgu paneli ekranın bir kısmını kaplar: konuşulan kişi kalan yerin ortasında dursun
+    if (isMobile() && uiNow === 'talk') { if (w > h) camera.setViewOffset(w, h, Math.round(w * 0.25), 0, w, h); else camera.setViewOffset(w, h, 0, Math.round(h * 0.2), w, h); }
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', resize);
 

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kayıp İzler</title>
 <meta name="claude:search" content="Kayıp İzler, gerçek çözülmüş cinayet vakalarından uyarlanmış, birlikte oynanan bir dedektiflik oyunu. Oyuncular olay yerlerini arar, şüphelileri birinci şahıs bakışla sorgular, yalanları kanıtla çürütür ve katili suçlar. Tek başına ya da oda koduyla bir arkadaşla aynı anda oynanır; karanlık, sinematik bir noir görünümü vardır.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -386,7 +386,7 @@ let pres3d={};
 let chatMine=[],chatLog=[],chatCode=null,chatUnread=0;
 function sendPresence(){try{curRoom&&curRoom.presence(Object.assign({},pres3d,{nick:(CH[myChar()]?CH[myChar()].short:'Dedektif seçiyor'),where:where(),ch:myChar()||'',chat:chatMine.slice(-15)}))}catch(e){}}
 function where(){syncCase();if(!S||!S.cs)return 'dosyalar';if(view==='game'&&loc==='home')return 'evde';const c=S.cs;if(c.talk)return P[c.talk]?.name||'sorgu';if(c.place)return PLACES[c.place]?.t||'';return c.scene==='accuse'?'suçlama':'harita'}
-function renderPeers(){const el=$('#peers');if(!el)return;el.innerHTML=(peers||[]).filter(p=>p.kind==='viewer').map(p=>{const pr=p.presence||{};return `<span class="peer">${esc(pr.nick||'Dedektif')}${p.sameTab?' (sen)':''}${pr.where?' · '+esc(pr.where):''}</span>`}).join('')}
+function renderPeers(){const el=$('#peers');if(!el)return;el.innerHTML=(peers||[]).filter(p=>p.kind==='viewer').map(p=>{const pr=p.presence||{};return `<span class="peer${p.sameTab?' me':''}">${esc(pr.nick||'Dedektif')}${p.sameTab?' (sen)':''}${pr.where?' · '+esc(pr.where):''}</span>`}).join('')}
 
 /* son oynananlar */
 function addRecent(code,name,kind,from){
@@ -713,8 +713,9 @@ function chatDraw(){const lg=$('#chatLog');if(!lg)return;
   lg.innerHTML=chatLog.length?chatLog.map(m=>`<p class="m${m.me?' me':''}"><b>${esc(m.n)}</b><i>${hm(m.t)}</i><br>${esc(m.x)}</p>`).join(''):'<p class="e">Henüz mesaj yok. Ortağın odadayken yazdıkların ona görünür.</p>';
   lg.scrollTop=lg.scrollHeight;const b=$('#chatBtn');b.classList.toggle('new',chatUnread>0);b.querySelector('b').textContent=chatUnread>9?'9+':chatUnread}
 function chatPos(){const b=$('#chatBtn'),box=$('#chatBox');const bar=document.querySelector('.topbar'),code=bar&&bar.querySelector('.code');
-  const show=!!(S&&view==='game'&&code&&code.offsetParent&&!cineQ);b.style.display=show?'block':'none';document.body.classList.toggle('chaton',show);if(!show){box.classList.remove('on');return}
+  const full=document.body.classList.contains('mobil')&&document.body.classList.contains('w3d');const show=!!(S&&view==='game'&&code&&(full||code.offsetParent)&&!cineQ);b.style.display=show?'block':'none';document.body.classList.toggle('chaton',show);if(!show){box.classList.remove('on');return}
   // sağ üst kenar: üst çubuğun en sağında, oda kodunun hizasında (çubuk ona yer bırakır)
+  if(full){b.style.top=b.style.right='';box.style.top='calc(54px + env(safe-area-inset-top))';box.style.right='10px';return}
   const r=code.getBoundingClientRect(),br=bar.getBoundingClientRect();b.style.top=Math.round(r.top+r.height/2-b.offsetHeight/2)+'px';b.style.right='10px';
   box.style.top=(br.bottom+6)+'px';box.style.right='10px'}
 function chatToggle(on){const box=$('#chatBox');on=on==null?!box.classList.contains('on'):on;box.classList.toggle('on',on);
@@ -751,7 +752,7 @@ $('#bldGoBtn').onclick=()=>{const k=$('#bldGo').value;if(!k||!S||!S.cs)return;if
 $('#bldClues').onclick=()=>{if(!S||!S.cs)return toast('Önce bir vakaya gir');const c=S.cs;Object.keys(CL).forEach(k=>{if(!c.clues.includes(k))c.clues.push(k)});
   const walk=o=>{if(!o||typeof o!=='object')return;for(const k in o){const v=o[k];if((k==='need'||k==='flag')&&typeof v==='string'&&!CL[v])c.flags[v]=1;else if(typeof v==='object')walk(v)}};walk(PLACES);walk(TALK);commit();toast('Bütün ipuçları ve kilitler açıldı')};
 function bldPos(){const b=$('#bldBtn'),cb=$('#chatBtn');const on=isBuilder()&&view==='game'&&cb.style.display==='block';b.style.display=on?'block':'none';document.body.classList.toggle('bldon',on);
-  if(!on){$('#bldBox').classList.remove('on');return}b.style.top=cb.style.top;b.style.right=(10+cb.offsetWidth+8)+'px'}
+  if(!on){$('#bldBox').classList.remove('on');return}if(cb.style.top===''){b.style.top='54px';b.style.right='10px';return}b.style.top=cb.style.top;b.style.right=(10+cb.offsetWidth+8)+'px'}
 window.addEventListener('keydown',e=>{if(!isBuilder())return;const open=$('#bldBox').classList.contains('on');
   if(e.key==='Escape'&&open){e.stopImmediatePropagation();e.preventDefault();bldOpen(false);return}
   if(e.target.id==='bldIn'){e.stopImmediatePropagation();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('#bldAdd').click();return}
