@@ -66,7 +66,7 @@ function terrace(b, x, zf, w, h, dir, o = {}) {
     b.box(1.05, 0.1, 0.2, x + wx, wy - 0.68, zf + dir * 0.08, M('#c8c0b0'), { cast: false });
   };
   for (let wx = -w / 2 + 1.1; wx <= w / 2 - 1.0; wx += 1.7) { win(wx, 1.5); if (h > 4) win(wx, 3.9); if (h > 6.5) win(wx, 6.1); }
-  if (o.sign) b.box(Math.min(w - 0.4, o.signW || 3.2), 0.5, 0.06, doorX, h > 4 ? 2.9 : 2.7, zf + dir * 0.06, sign(o.sign, Math.min(w - 0.4, o.signW || 3.2), 0.5, o.signBg, o.signFg));
+  if (o.sign) b.box(Math.min(w - 0.4, o.signW || 3.2), 0.5, 0.06, doorX, h > 4 ? 2.82 : 2.7, zf + dir * 0.06, sign(o.sign, Math.min(w - 0.4, o.signW || 3.2), 0.5, o.signBg, o.signFg));
   if (dir < 0) b.g.children.slice(-1); // (sadece okunurluk)
   // demir parmaklık
   if (o.rail !== false) {
@@ -108,6 +108,47 @@ export function room(b, r) {
   }
   return { cx, cz };
 }
+/* Üst kat zemini (x UX..UX+W, z 0..6) ve batı ucunda güney duvarı boyunca gerçekten aşağı inen merdiven:
+   x UX+2.7'den batıya iner. Basamağa yürüyünce ya da herhangi bir yerine bakıp E'ye basınca `to` noktasına inilir. */
+export function floorWithStairs(b, UX, W, floorTex, wallMat, to) {
+  const X1 = UX + 2.7, Z0 = 4.75, Z1 = 5.95, cz = (Z0 + Z1) / 2;
+  const piece = (x0, x1, z0, z1) => {
+    const t = floorTex.clone(); t.repeat.set(3 * (x1 - x0) / W, 2 * (z1 - z0) / 6); t.needsUpdate = true;
+    b.box(x1 - x0, 0.1, z1 - z0, (x0 + x1) / 2, -0.05, (z0 + z1) / 2, M('#ffffff', { map: t }), { cast: false });
+  };
+  piece(UX, UX + W, 0, Z0); piece(X1, UX + W, Z0, 6);
+  // boşluğun duvarları ve aşağıdaki holün zemini
+  b.box(2.8, 2.6, 0.08, UX + 1.35, -1.4, Z0 - 0.04, wallMat, { cast: false }); b.box(2.8, 2.6, 0.08, UX + 1.35, -1.3, Z1 + 0.04, wallMat, { cast: false });
+  b.box(0.08, 2.6, 1.3, UX - 0.02, -1.3, cz, wallMat, { cast: false }); b.box(0.08, 2.5, 1.3, X1 + 0.04, -1.35, cz, wallMat, { cast: false });
+  b.box(2.8, 0.06, 1.3, UX + 1.35, -2.62, cz, M('#ffffff', { map: T.fabric('#5a2a30') }), { cast: false });
+  b.lamp(UX + 0.7, -0.9, cz, '#ffc890', 1.5, 4);
+  const g = new THREE.Group(); b.add(g);
+  const step = M('#ffffff', { map: T.wood('#7a5a40') }), dark = M('#ffffff', { map: T.wood('#4a2e1c') }), nose = M('#2a1a10');
+  for (let i = 0; i < 8; i++) {
+    const x = X1 - 0.16 - i * 0.31, y = -0.28 * (i + 1);
+    b.box(0.33, 0.3, 1.16, x, y - 0.15, cz, step, { parent: g }); b.box(0.03, 0.035, 1.17, x + 0.155 - 0.31, y + 0.004, cz, nose, { parent: g, cast: false });
+  }
+  b.box(0.12, 0.05, 1.2, X1 + 0.02, 0.012, cz, nose, { parent: g, cast: false });   // üst eşik
+  // korkuluk: boşluğun koridor yanı, başında topuzlu direk; duvarda aşağı inen küpeşte
+  b.box(2.7, 0.07, 0.08, UX + 1.35, 0.95, Z0 - 0.05, dark, { parent: g });
+  for (let i = 0; i < 14; i++) b.box(0.035, 0.92, 0.035, UX + 0.1 + i * 0.19, 0.46, Z0 - 0.05, dark, { parent: g });
+  b.box(0.12, 1.12, 0.12, X1, 0.56, Z0 - 0.05, dark, { parent: g }); b.sphere(0.08, X1, 1.17, Z0 - 0.05, dark, { parent: g });
+  b.box(2.9, 0.06, 0.06, UX + 1.45, -0.28, Z1 - 0.08, dark, { parent: g }).rotation.z = Math.atan2(0.28, 0.31);
+  // boşluğun üstü: yere bakmak gerekmesin, karşıya bakarken ve korkuluğun arasından da seçilsin
+  const zone = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.1, 1.15), new THREE.MeshBasicMaterial({ visible: false })); zone.position.set(UX + 1.35, 0.9, cz); g.add(zone);
+  b.solid(UX, UX + 2.1, Z0 - 0.1, 6); b.solid(UX, X1 + 0.05, Z0 - 0.12, Z0 + 0.02);
+  return b.item({ id: 'down', kind: 'tp', label: 'Merdivenden aşağı in', mesh: g, reach: 3.1, to, walk: { x0: UX, x1: X1 - 0.08, z0: Z0, z1: 6 } });
+}
+export const STAIR_TOP = UX => ({ x: UX + 3.4, z: 5.3, yaw: -Math.PI / 2 });   // merdivenden çıkınca varılan yer
+/* Merdiven etkileşimi: bütün basamaklar ve aralarındaki boşluk seçilir. from/to: ilk ve son basamağın ortası [x, y, z]. */
+export function stairItem(b, steps, item, from, to, width = 1.1) {
+  const A = new THREE.Vector3(...from), B = new THREE.Vector3(...to);
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(width, 0.42, A.distanceTo(B) + 0.35), new THREE.MeshBasicMaterial({ visible: false }));
+  slab.position.copy(A).add(B).multiplyScalar(0.5); slab.lookAt(B); b.add(slab);
+  const it = b.item(Object.assign({ kind: 'tp', mesh: slab, reach: 3.1 }, item));
+  steps.forEach(m => { m.userData.item = it; });
+  return it;
+}
 export function fogInside(scene, dark) { scene.fog = new THREE.Fog(dark ? '#0a0b10' : '#6a6e74', 10, 36); }
 export function lampHang(b, x, y, z, dark, shadow, power = 7) {
   b.cyl(0.005, 0.005, 0.5, x, y + 0.25, z, M('#222'));
@@ -144,14 +185,14 @@ export function buildLondon(scene, o) {
   const north = [], south = [];
   const N = (x, w, h, o2) => { north.push([x, w]); return terrace(b, x, -6, w, h, 1, o2); };
   const S = (x, w, h, o2) => { south.push([x, w]); return terrace(b, x, 6, w, h, -1, o2); };
-  doors.house = N(-20, 8, 6.2, { lit: false, number: '39', brick: '#4e2e24', door: '#2a1a14' });
-  doors.office = N(1, 10, 8.4, { lit: night, sign: 'ALBION HOUSE', signW: 3.4, brick: '#6a4434', door: '#1a2420' });
-  doors.pharmacy = N(13, 8, 6.2, { lit: night, sign: 'PIKE · CHEMIST', signBg: '#1a2a1e', signFg: '#e8d890', door: '#1a2a1e' });
+  doors.house = N(-20, 8, 6.2, { lit: false, number: '39', skipWin: [-21.2], brick: '#4e2e24', door: '#2a1a14' });
+  doors.office = N(1, 10, 8.4, { lit: night, skipWin: [2.2], sign: 'ALBION HOUSE', signW: 3.4, brick: '#6a4434', door: '#1a2420' });
+  doors.pharmacy = N(13, 8, 6.2, { lit: night, skipWin: [11.8], sign: 'PIKE · CHEMIST', signBg: '#1a2a1e', signFg: '#e8d890', door: '#1a2a1e' });
   // eczane vitrini: renkli şişeler
-  [['#3a7a5a', -2.2], ['#8a2a3a', -1.6], ['#2a4a8a', 2.0]].forEach(([c, dx]) => b.box(0.35, 0.6, 0.3, 13 + dx, 1.3, -5.9, M(c, { emissive: c, emissiveIntensity: night ? 0.8 : 0.2, transparent: true, opacity: 0.85 }), { cast: false }));
+  [['#3a7a5a', -3.13], ['#8a2a3a', -2.67], ['#2a4a8a', 2.2]].forEach(([c, dx]) => b.box(0.35, 0.6, 0.3, 13 + dx, 1.3, -5.9, M(c, { emissive: c, emissiveIntensity: night ? 0.8 : 0.2, transparent: true, opacity: 0.85 }), { cast: false }));
   // güney sıra (ön yüz -z'ye bakar, z=6)
-  doors.guild = S(-8, 10, 6.2, { lit: true, sign: "MUSIC HALL LADIES' GUILD", signW: 4.2, signBg: '#3a1a2a', signFg: '#f0d8b0', brick: '#5a3a30' });
-  doors.yard = S(19, 14, 8.4, { lit: true, sign: 'METROPOLITAN POLICE', signW: 4.2, signBg: '#1a2238', signFg: '#e8e8f0', brick: '#4a4440', doorOff: -3, skipWin: [14.6, 19.9, 21.6, 23.3, 25.0] });   // adli tıp kapısının iki yanında pencere yok
+  doors.guild = S(-8, 10, 6.2, { lit: true, skipWin: [-6.8], sign: "MUSIC HALL LADIES' GUILD", signW: 4.2, signBg: '#3a1a2a', signFg: '#f0d8b0', brick: '#5a3a30' });
+  doors.yard = S(19, 14, 8.4, { lit: true, sign: 'METROPOLITAN POLICE', signW: 4.2, signBg: '#1a2238', signFg: '#e8e8f0', brick: '#4a4440', doorOff: -3, skipWin: [14.6, 18.2, 19.9, 21.6, 23.3, 25.0] });   // adli tıp kapısının iki yanında pencere yok
   // boşlukları sıradan evlerle doldur
   const bricks = ['#5a3428', '#62382a', '#4a3026', '#6a3e30', '#553a32'];
   const fill = (row, put) => {
@@ -175,16 +216,15 @@ export function buildLondon(scene, o) {
   [[-6.5, -5.96, 0], [9.5, 5.96, Math.PI], [-28.5, 5.96, Math.PI]].forEach(([x, z, r]) => b.plane(0.45, 0.62, x, 1.7, z, M('#ffffff', { map: wanted }), { ry: r }));
   // mavi polis lambası
   // mavi polis lambaları: yazıyı kesmesin diye levhanın iki yanında, duvardan çıkan demir kolda
-  [13.4, 18.6].forEach(lx => {
-    b.box(0.05, 0.05, 0.45, lx, 3.2, 5.75, M('#1a1a1a'), { cast: false });
-    b.box(0.26, 0.36, 0.26, lx, 2.98, 5.5, M('#4a7aff', { emissive: '#3060ff', emissiveIntensity: night ? 2 : 0.6, transparent: true, opacity: 0.9 }), { cast: false });
+  [13.55, 18.45].forEach(lx => {   // üst pencere pervazının altında, alt pencerenin üstünde
+    b.box(0.05, 0.05, 0.45, lx, 2.86, 5.75, M('#1a1a1a'), { cast: false });
+    b.box(0.26, 0.36, 0.26, lx, 2.64, 5.5, M('#4a7aff', { emissive: '#3060ff', emissiveIntensity: night ? 2 : 0.6, transparent: true, opacity: 0.9 }), { cast: false });
   });
   if (night) b.lamp(16, 2.7, 5.2, '#6090ff', 3, 5);
-  // adli tıp kapısı ve rapor zili
+  // adli tıp kapısı
   b.box(1.0, 2.2, 0.08, 22.5, 1.1, 5.96, M('#ffffff', { map: T.wood('#2a2a2a') }));
   b.box(1.4, 0.35, 0.05, 22.5, 2.45, 5.93, sign('ADLİ TIP', 1.4, 0.35, '#2a2a2a', '#d8e8e0'));
   doors.lab = { doorX: 22.5, doorZ: 5.6, dir: -1 };
-  b.sphere(0.07, 14.6, 1.55, 5.88, M('#c9a060', { metalness: 0.8, roughness: 0.3 }));
   // fayton (eve dönüş)
   const cab = new THREE.Group(); cab.position.set(-35, 0, 1.5);
   const black = M('#141414', { roughness: 0.4 }), wood = M('#ffffff', { map: T.wood('#2a1a12') });
@@ -287,7 +327,7 @@ export function buildCollinsHouse(scene, o) {
   const brickF = M('#ffffff', { map: T.brick('#4a3a30', [3, 3]), roughness: 0.95 });
   room(b, { x0: cel.x0, x1: cel.x1, z0: cel.z0, z1: cel.z1, h: 2.2, floor: brickF, ceil: M('#ffffff', { map: T.wood('#2a2018', [3, 2]) }), wall: M('#ffffff', { map: T.brick('#3a3028', [2, 1]) }) });
   // merdiven (geri dönüş)
-  for (let i = 0; i < 6; i++) b.box(1.0, 0.18, 0.3, 20.7, 0.09 + i * 0.36, 4.1 - i * 0.28, dw, { cast: false });
+  const steps = []; for (let i = 0; i < 6; i++) steps.push(b.box(1.0, 0.18, 0.3, 20.7, 0.09 + i * 0.36, 2.65 + i * 0.28, dw, { cast: false }));   // duvara doğru yükselir
   b.solid(20.1, 21.3, 2.4, 4.4);
   // kömür yığını
   const coalM = M('#0c0c0e', { roughness: 0.7, metalness: 0.2 });
@@ -332,7 +372,7 @@ export function buildCollinsHouse(scene, o) {
   b.item({ id: 'c5', kind: 'hs', label: 'Kömürlüğün tuğla zemini', mesh: loose, reach: 2.0, hidden: true });
   b.item({ id: 'c6', kind: 'hs', label: 'Kirecin içindeki kalıntılar', mesh: remains, reach: 2.2 });
   b.item({ id: 'down', kind: 'tp', label: 'Bodruma in', mesh: cdoor, reach: 2.0, to: { x: 20.7, z: 2.0, yaw: -Math.PI / 2 - 0.4 } });
-  b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(20.7, 1.0, 2.6), r: 0.5, reach: 2.0, to: { x: 1.05, z: 1.0, yaw: Math.PI } });
+  stairItem(b, steps, { id: 'up', label: 'Merdivenden yukarı çık', to: { x: 1.05, z: 1.0, yaw: Math.PI } }, [20.7, 0.09, 2.65], [20.7, 1.89, 4.05]);
 
   scene.add(b.g);
   return Object.assign(b, {

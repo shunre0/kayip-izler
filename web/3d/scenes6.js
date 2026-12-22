@@ -5,7 +5,7 @@ import { npc } from './detective.js';
 import * as THREE from 'three';
 import { Builder, M, T, rain } from './kit.js';
 import { environment } from './scenes.js';
-import { sign, paper, room, lampHang } from './scenes3.js';
+import { sign, paper, room, lampHang, floorWithStairs, STAIR_TOP, stairItem } from './scenes3.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const talkItem = (b, k, g, P, reach = 2.4) => b.item({ id: k, kind: 'talk', label: 'Konuş: ' + P[k].name, mesh: g, npc: g, reach });
@@ -115,7 +115,7 @@ export function buildLancaster(scene, o) {
   georgian(b, 3, -9, 9, 10.5, 1, { lit: night, stone: '#86785e', number: '4' });
   georgian(b, 11, -9, 7, 10, 1, { lit: night, stone: '#7a6e5a' });
   doors.police = georgian(b, -9, 9, 9, 9.5, -1, { lit: night, sign: 'COUNTY POLICE', stone: '#6a6050', door: '#14141c' });
-  b.box(0.3, 0.4, 0.3, doors.police.doorX, 3.1, 8.6, M('#4a7aff', { emissive: '#3060ff', emissiveIntensity: night ? 2 : 0.5, transparent: true, opacity: 0.9 }), { cast: false });
+  b.box(0.3, 0.4, 0.3, doors.police.doorX - 1.55, 3.1, 8.75, M('#4a7aff', { emissive: '#3060ff', emissiveIntensity: night ? 2 : 0.5, transparent: true, opacity: 0.9 }), { cast: false });
   if (night) b.lamp(doors.police.doorX, 3, 8, '#6090ff', 3, 5);
   georgian(b, 0, 9, 8, 10, -1, { lit: night, stone: '#8a7c66', number: '11' });
   // arka sokağa giden dar geçit (gündelikçi)
@@ -323,17 +323,16 @@ export function buildRookHouse(scene, o) {
   npcs.rook = npc(b, 6.2, 3.6, Math.PI * 0.8, o.P.rook); b.solid(5.95, 6.45, 3.35, 3.85);
   b.item({ id: 'r0', kind: 'hs', label: 'Merdiven', mesh: stair, reach: 2.2 });
   b.item({ id: 'r3', kind: 'hs', label: 'Randevu defteri', mesh: book, reach: 2.0 });
-  const upIt = b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(8.9, 1.2, 3.4), r: 0.5, reach: 2.6, to: { x: 20.3, z: 4.6, yaw: -Math.PI / 2 } });
-  steps.forEach(m => { m.userData.item = upIt; });   // ilk basamak dışında bütün merdiven (basamaklar, korkuluk) tıklanır
+  stairItem(b, steps, { id: 'up', label: 'Merdivenden yukarı çık', to: STAIR_TOP(18) }, [8.9, 0.45, 5.15], [8.9, 2.8, 2.8]);   // ilk basamak ayrı ipucu
   b.item({ id: 'yard', kind: 'tp', label: 'Arka bahçeye çık', pos: new THREE.Vector3(1.8, 1.1, 0.2), r: 0.5, reach: 2.0, to: { x: -6, z: 1.2, yaw: Math.PI } });
 
   // ÜST KAT (x 18..28): koridor, banyo (batı), kilitli oda (doğu)
   const UX = 18;
-  b.box(10, 0.1, 6, UX + 5, -0.05, 3, M('#ffffff', { map: T.wood('#3a2a1c', [3, 2]) }), { cast: false });
   b.box(10.4, 0.1, 6.4, UX + 5, 2.75, 3, M('#ffffff', { map: T.plaster('#6e685e', [2, 2]) }));
   const wp2 = M('#ffffff', { map: T.wallpaper('#3a3a44', '#44444e', [3, 1]) });
   b.wall('x', 6, UX - 0.1, UX + 10.1, 2.8, 0.2, wp2); b.wall('x', 0, UX - 0.1, UX + 10.1, 2.8, 0.2, wp2);
   b.wall('z', UX, 0, 6, 2.8, 0.2, wp2); b.wall('z', UX + 10, 0, 6, 2.8, 0.2, wp2);
+  floorWithStairs(b, UX, 10, T.wood('#3a2a1c', [3, 2]), wp2, { x: 8.0, z: 4.6, yaw: Math.PI / 2 });
   const tile = M('#ffffff', { map: T.tiles('#e0dccc', '#d4cebe', [6, 3]), roughness: 0.75 });
   b.wall('x', 3, UX, UX + 4.5, 2.8, 0.12, tile, [{ a: UX + 2.2, b: UX + 3.2, y0: 0, y1: 2.1 }]);
   b.wall('z', UX + 4.5, 0, 3, 2.8, 0.12, tile);
@@ -351,20 +350,6 @@ export function buildRookHouse(scene, o) {
   lampHang(b, UX + 5, 2.2, 4.5, dark, false, 3);
   b.item({ id: 'r1', kind: 'hs', label: 'Banyo küveti', mesh: tub, reach: 2.0, hidden: true });
   b.item({ id: 'r4', kind: 'hs', label: 'Kilitli kapı', mesh: ldoor, reach: 2.0 });
-  // merdiven boşluğu: koridorun batı ucunda aşağı inen basamaklar, üç yanı korkuluklu
-  const well = new THREE.Group(); b.add(well);
-  const wd2 = M('#ffffff', { map: T.wood('#5a3a24') });
-  const addW = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; well.add(m); return m; };
-  addW(new THREE.BoxGeometry(1.2, 0.02, 2.6), M('#0a0806', { roughness: 1 }), UX + 0.7, 0.006, 4.6);   // boşluğun karanlığı
-  for (let i = 0; i < 5; i++) addW(new THREE.BoxGeometry(1.1, 0.04, 0.3), M('#ffffff', { map: T.wood('#6a5038') }), UX + 0.7, 0.03 - i * 0.002, 3.5 + i * 0.32).scale.y = 1;
-  for (let i = 0; i < 5; i++) addW(new THREE.BoxGeometry(1.1, 0.012, 0.04), M('#1a1410'), UX + 0.7, 0.05, 3.66 + i * 0.32);   // basamak kenarlarının gölgesi
-  addW(new THREE.BoxGeometry(0.07, 0.07, 2.7), wd2, UX + 1.36, 0.95, 4.6);   // korkuluk
-  addW(new THREE.BoxGeometry(1.3, 0.07, 0.07), wd2, UX + 0.7, 0.95, 3.26);
-  for (let i = 0; i < 9; i++) addW(new THREE.BoxGeometry(0.035, 0.92, 0.035), wd2, UX + 1.36, 0.46, 3.35 + i * 0.32);
-  for (let i = 0; i < 4; i++) addW(new THREE.BoxGeometry(0.035, 0.92, 0.035), wd2, UX + 0.15 + i * 0.32, 0.46, 3.26);
-  addW(new THREE.BoxGeometry(0.12, 1.1, 0.12), wd2, UX + 1.36, 0.55, 3.26); addW(new THREE.SphereGeometry(0.08, 10, 8), wd2, UX + 1.36, 1.15, 3.26);
-  b.solid(UX, UX + 1.4, 3.2, 5.9);
-  const downIt = b.item({ id: 'down', kind: 'tp', label: 'Merdivenden aşağı in', mesh: well, reach: 2.6, to: { x: 8.0, z: 4.6, yaw: Math.PI / 2 } });
 
   // ARKA BAHÇE (x -10..-2, z -6..2): duvarla çevrili, ateş çukuru
   const yw = sand('#6a6050', [3, 1]);

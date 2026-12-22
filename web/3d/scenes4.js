@@ -3,7 +3,7 @@ import { npc } from './detective.js';
 import * as THREE from 'three';
 import { Builder, M, T } from './kit.js';
 import { environment } from './scenes.js';
-import { sign, paper, room, lampHang } from './scenes3.js';
+import { sign, paper, room, lampHang, stairItem } from './scenes3.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -74,6 +74,46 @@ const talkItem = (b, k, g, P, reach = 2.4) => b.item({ id: k, kind: 'talk', labe
 function stoneFloor(rep) { return M('#ffffff', { map: T.tiles('#5a5650', '#4e4a44', rep), roughness: 0.9 }); }
 function stoneWall(rep) { return M('#ffffff', { map: T.brick('#6a645a', rep), roughness: 1 }); }
 
+/* Mezarlık yolu: adliyeyle yanındaki evin arasından kuzeye giden patika, sonunda demir kapılı mezarlık duvarı. */
+function cemeteryPath(b, night) {
+  const x = -3.8, gz = -21;
+  const wallS = stoneWall([4, 1]), snow = M('#e8ecf0', { roughness: 0.9 });
+  // hafif kıvrılan çiğnenmiş toprak
+  const geo = new THREE.PlaneGeometry(1.9, 17, 2, 24); geo.rotateX(-Math.PI / 2);
+  const ps = geo.attributes.position;
+  for (let i = 0; i < ps.count; i++) { const z = ps.getZ(i); ps.setX(i, ps.getX(i) * (0.9 + 0.16 * Math.sin(z * 1.7)) + Math.sin(z * 0.55 + 0.6) * 0.32); }
+  const trail = new THREE.Mesh(geo, M('#ffffff', { map: T.dirt('#75695a', [1, 7]), roughness: 1 })); trail.position.set(x, 0.004, gz + 8.4); trail.receiveShadow = true; b.add(trail);
+  // iki yanda alçak taş duvar, üstünde kar
+  const wall = (cx, cz, w, h, d) => { b.box(w, h, d, cx, h / 2, cz, wallS, { solid: true }); b.box(w + 0.08, 0.07, d + 0.08, cx, h + 0.03, cz, snow, { cast: false }); };
+  wall(-6.4, -17.6, 0.4, 0.85, 7); wall(-1.1, -18, 0.4, 0.85, 6.2);
+  // mezarlık duvarı ve kapısı
+  wall(-10.2, gz, 10.2, 1.5, 0.45); wall(2.7, gz, 10.2, 1.5, 0.45);
+  [-1, 1].forEach(s => { b.box(0.6, 2.5, 0.6, x + s * 1.35, 1.25, gz, wallS, { solid: true }); b.box(0.74, 0.12, 0.74, x + s * 1.35, 2.56, gz, snow, { cast: false }); });
+  const iron = M('#141414', { metalness: 0.6, roughness: 0.5 });
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.045, 6, 20, Math.PI), iron); arch.position.set(x, 2.5, gz); arch.scale.y = 0.75; b.add(arch);
+  b.box(2.2, 0.3, 0.04, x, 2.62, gz, sign('CIMETIÈRE', 2.2, 0.3, '#1a1a1a', '#d8d0bc'), { cast: false });
+  b.box(0.07, 0.6, 0.05, x, 3.6, gz, iron); b.box(0.36, 0.07, 0.05, x, 3.7, gz, iron);
+  const leaves = [-1, 1].map(s => {
+    const g = new THREE.Group(); g.position.set(x + s * 1.03, 0, gz); b.add(g);
+    for (let i = 0; i <= 6; i++) b.box(0.03, 1.75, 0.03, -s * (0.04 + i * 0.155), 0.95, 0, iron, { parent: g, cast: false });
+    [0.25, 1.65].forEach(y => b.box(1.0, 0.05, 0.04, -s * 0.5, y, 0, iron, { parent: g, cast: false }));
+    return [g, s];
+  });
+  const col = { x0: x - 1.1, x1: x + 1.1, z0: gz - 0.15, z1: gz + 0.15 }; b.cols.push(col);
+  // arkada, sisin içinde mezarlar; oyuncu kapıdan geçince mezarlık sahnesine gider
+  b.solid(-16, 9, gz - 2.2, gz - 1.6);
+  const cross = M('#4a4640', { roughness: 1 });
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+    const cx = -11 + c * 2.7 + rnd(-0.3, 0.3), cz = gz - 2.2 - r * 2 + rnd(-0.3, 0.3); if (Math.abs(cx - x) < 0.9) continue;
+    if (Math.random() < 0.6) { b.box(0.12, 1.15, 0.09, cx, 0.57, cz, cross); b.box(0.58, 0.11, 0.09, cx, 0.85, cz, cross); } else b.box(0.65, 0.85, 0.14, cx, 0.42, cz, cross).rotation.z = rnd(-0.1, 0.1);
+  }
+  bareTree(b, -9, gz - 3.4, 1.3); bareTree(b, 2.6, gz - 5, 1.2);
+  // kapı feneri
+  b.box(0.2, 0.3, 0.2, x + 1.35, 2.78, gz, M('#e8b070', { emissive: night ? '#ffa040' : '#000', emissiveIntensity: night ? 0.8 : 0 }), { cast: false });
+  if (night) b.lamp(x + 0.9, 2.5, gz + 1.2, '#ffb060', 2.4, 8);
+  return { x, gz, setOpen(o) { leaves.forEach(([g, s]) => { g.rotation.y = o ? -s * 1.35 : 0; }); const i = b.cols.indexOf(col); if (o && i >= 0) b.cols.splice(i, 1); else if (!o && i < 0) b.cols.push(col); } };
+}
+
 /* ======================================================================
    KÖY (harita yerine): karlı tek sokak, meydan, nehir ve köprü
    ====================================================================== */
@@ -87,8 +127,8 @@ export function buildVillage(scene, o) {
   // çamurlu karlı yol
   b.plane(90, 5, 0, -0.01, 0, M('#ffffff', { map: T.dirt('#6a6458', [40, 3]), roughness: 0.8 }), { rx: -Math.PI / 2 });
   b.plane(14, 12, 2, -0.008, -2, M('#ffffff', { map: T.tiles('#7a766e', '#6e6a62', [7, 6]), roughness: 0.9 }), { rx: -Math.PI / 2 });
-  b.solid(-42, 42, 9, 10); b.solid(-42, 42, -16, -15); b.solid(-43, -42, -16, 10); b.solid(42, 43, -16, 10);
-  snowfall(b, { x0: -36, x1: 36, z0: -14, z1: 10 }, o.mobile ? 500 : 1600);
+  b.solid(-42, 42, 9, 10); b.solid(-42, -6.6, -16, -15); b.solid(-0.9, 42, -16, -15); b.solid(-43, -42, -16, 10); b.solid(42, 43, -16, 10);
+  snowfall(b, { x0: -36, x1: 36, z0: -24, z1: 10 }, o.mobile ? 600 : 1900);
   const doors = {};
   // meydan: adliye (kuzey), eczane (güney), çeşme
   doors.court = stoneHouse(b, 4, -8, 10, 4.6, 1, { lit: true, sign: 'MAIRIE · JUSTICE', signW: 3.2, stone: '#8a8274', d: 7, skipWin: [1.8, 7.6] });
@@ -110,7 +150,7 @@ export function buildVillage(scene, o) {
   // diğer evler
   stoneHouse(b, -10, -8, 7, 4.2, 1, { lit: night }); stoneHouse(b, 16, -8, 7, 4.4, 1, { lit: night, stone: '#5e584e' });
   stoneHouse(b, -15, 6, 8, 4.0, -1, { lit: night, stone: '#726a5e' }); stoneHouse(b, 7, 6, 8, 4.4, -1, { lit: night });
-  // kilise ve mezarlık (kuzey batı)
+  // kilise (kuzey batı)
   const chS = stoneWall([4, 3]);
   b.box(7, 6.5, 12, -20, 3.25, -15, chS, { solid: true });
   [-1, 1].forEach(sd => { const r = b.box(7.6, 0.2, 7.2, -20 + sd * 1.9, 7.6, -15, M('#2a2c32'), { ry: Math.PI / 2 }); r.rotation.z = sd * 0.9; });
@@ -118,16 +158,7 @@ export function buildVillage(scene, o) {
   b.cyl(0.01, 2.2, 3.2, -20, 13.6, -8.6, M('#2a2c32'), { seg: 4 });
   b.box(0.1, 1.0, 0.1, -20, 15.6, -8.6, M('#111')); b.box(0.6, 0.1, 0.1, -20, 15.8, -8.6, M('#111'));
   b.box(1.1, 2.4, 0.08, -20, 1.2, -7.08, M('#ffffff', { map: T.wood('#2a1a10') }));
-  // mezarlık duvarı ve kapısı
-  const wallS = stoneWall([6, 1]);
-  b.box(10, 1.4, 0.4, -10, 0.7, -10, wallS, { solid: true }); b.box(0.4, 1.4, 6, -15, 0.7, -13, wallS);
-  [-1, 1].forEach(sd => b.box(0.5, 2.0, 0.5, -6 + sd * 0.8, 1.0, -9.6, wallS, { solid: true }));
-  const gate = M('#141414', { metalness: 0.6, roughness: 0.5 });
-  for (let gx = -6.6; gx <= -5.4; gx += 0.15) b.box(0.03, 1.7, 0.03, gx, 0.85, -9.6, gate, { cast: false });
-  b.solid(-6.6, -5.4, -9.75, -9.45);
-  doors.cemetery = { doorX: -6, doorZ: -9.2, dir: 1 };
-  const cross = M('#4a4640', { roughness: 1 });
-  for (let i = 0; i < 9; i++) { const cx = -13.5 + (i % 3) * 2.4 + rnd(-0.3, 0.3), cz = -11.5 - Math.floor(i / 3) * 1.6; b.box(0.12, 1.1, 0.08, cx, 0.55, cz, cross); b.box(0.55, 0.1, 0.08, cx, 0.82, cz, cross); }
+  const yol = cemeteryPath(b, night);
   // şato kapısı (batı ucu): yıkık manastır duvarları
   const mon = stoneWall([8, 3]);
   b.box(0.8, 5, 18, -38, 2.5, -2, mon, { solid: true });
@@ -154,7 +185,7 @@ export function buildVillage(scene, o) {
   for (let i = 0; i < 12; i++) { const pd = b.box(0.45, 0.08, 0.55, 0, 0, 0, ww, { parent: new THREE.Group() }); pd.position.x = 1.5; pd.parent.rotation.z = i / 12 * Math.PI * 2; wheel.add(pd.parent); }
   b.add(wheel); b.anim.push(dt => { wheel.rotation.x += dt * 0.4; });
   // ağaçlar
-  [[-28, -12], [-25, 8], [-8, -14], [12, 9], [20, -13], [38, 6], [32, 9], [-30, 9], [14, -14], [40, -12]].forEach(([x, z]) => bareTree(b, x, z, rnd(0.9, 1.4)));
+  [[-28, -12], [-25, 8], [-8.6, -17], [12, 9], [20, -13], [38, 6], [32, 9], [-30, 9], [1.5, -18.5], [40, -12]].forEach(([x, z]) => bareTree(b, x, z, rnd(0.9, 1.4)));
   // fenerler
   const lamp = (x, z) => { b.cyl(0.05, 0.06, 2.8, x, 1.4, z, M('#141414'), { solid: true }); b.box(0.26, 0.36, 0.26, x, 2.95, z, M('#ffe0a0', { emissive: night ? '#ffa040' : '#000', emissiveIntensity: night ? 1.6 : 0, transparent: true, opacity: 0.85 }), { cast: false }); if (night && (!o.mobile || x < 0)) b.lamp(x, 2.8, z, '#ffb060', 7, 10); };
   lamp(-12, 3.2); lamp(-2, -3.2); lamp(9, 3.2); lamp(-28, -3.2); lamp(20, -3.2);
@@ -171,17 +202,23 @@ export function buildVillage(scene, o) {
 
   const L = (id, label, d, extra) => b.item(Object.assign({ id, kind: 'place', label, pos: d.side ? new THREE.Vector3(d.doorX, 1.2, d.doorZ) : new THREE.Vector3(d.doorX, 1.2, d.doorZ - d.dir * 0.3), r: d.side ? 1.6 : 0.7, reach: 2.8 }, extra));
   L('chateau', 'Glandier Şatosu\'na gir', doors.chateau).sign = { x: -34.08, y: 5.05, z: 0, ry: Math.PI / 2, mount: 1, w: 1.5, h: 0.52, click: 1 };   // LE GLANDIER'in hemen üstünde, kemer taşında
+  b.items[b.items.length - 1].walk = { x0: -37.6, x1: -34.6, z0: -1.4, z1: 1.4 };   // kemerin altından yürüyünce de girilir
   L('mill', 'Dökümhaneye gir', doors.mill);
   L('pharmacy', 'Eczaneye gir', doors.pharmacy);
   L('court', 'Adliyeye gir', doors.court).sign = { x: 4, y: 3.4, z: -7.93, ry: 0, mount: 1, w: 1.7, h: 0.55, click: 1 };   // MAIRIE · JUSTICE levhasının üstünde
   L('lab', 'Marsh aygıtının odasına gir', doors.lab);
-  L('cemetery', 'Mezarlığa gir', doors.cemetery);
+  Object.assign(L('cemetery', 'Mezarlığa gir', { doorX: yol.x, doorZ: yol.gz + 0.3, dir: 1 }), {
+    walk: { x0: yol.x - 1.3, x1: yol.x + 1.3, z0: yol.gz - 1.5, z1: yol.gz + 0.7 },   // patikanın sonunda kapıdan yürüyünce geçilir
+    sign: { x: yol.x - 1.75, y: 1.75, z: -7.1, ry: 0, post: 1, w: 1.3, h: 0.52 }        // patikanın başında, kendi direğinde
+  });
   b.item({ id: 'acc', kind: 'acc', label: 'Yargıç Moreau\'ya raporu sun', pos: new THREE.Vector3(1.8, 1.4, -7.85), r: 0.3, reach: 2.6, sign: { x: 1.8, y: 2.0, z: -7.93, ry: 0, mount: 1, w: 1.5, h: 0.6, click: 1 } });   // pencere yerine duvarda levha
   b.item({ id: 'home', kind: 'goHome', label: 'Posta arabasına bin, eve dön', pos: new THREE.Vector3(23.2, 1.4, -1.2), r: 1.2, reach: 3 });
 
   scene.add(b.g);
   const at = d => d.side ? { x: d.doorX + 1.8, z: d.doorZ, yaw: -Math.PI / 2 } : { x: d.doorX, z: d.doorZ + d.dir * 1.6, yaw: d.dir > 0 ? Math.PI : 0 };
-  return Object.assign(b, { api: {}, dark: night, spawn: { x: 10, z: 1, yaw: Math.PI / 2 }, spawnAt: Object.fromEntries(Object.entries(doors).map(([k, d]) => [k, at(d)])), exit: () => false });
+  const spawnAt = Object.fromEntries(Object.entries(doors).map(([k, d]) => [k, at(d)]));
+  spawnAt.cemetery = { x: yol.x, z: yol.gz + 2.4, yaw: Math.PI };
+  return Object.assign(b, { api: {}, dark: night, update: st => yol.setOpen(st.S.cs.clues.includes('izin') || !!st.S.cs.flags.izin), spawn: { x: 10, z: 1, yaw: Math.PI / 2 }, spawnAt, exit: () => false });
 }
 
 /* ======================================================================
@@ -237,7 +274,7 @@ export function buildChateau(scene, o) {
   // mahzen
   const cel = { x0: 30, x1: 34, z0: 0, z1: 4 };
   room(b, { x0: cel.x0, x1: cel.x1, z0: cel.z0, z1: cel.z1, h: 2.2, floor: stoneFloor([2, 2]), wall: stoneWall([2, 1]), ceil: M('#ffffff', { map: T.brick('#3a342c', [2, 2]) }) });
-  for (let i = 0; i < 6; i++) b.box(1.0, 0.18, 0.3, 30.7, 0.09 + i * 0.36, 3.7 - i * 0.28, dw, { cast: false });
+  const steps = []; for (let i = 0; i < 6; i++) steps.push(b.box(1.0, 0.18, 0.3, 30.7, 0.09 + i * 0.36, 2.25 + i * 0.28, dw, { cast: false }));   // duvara doğru yükselir
   b.solid(30.1, 31.3, 2.0, 4);
   const dish = M('#8a7a64');
   const bait = new THREE.Group();
@@ -266,7 +303,7 @@ export function buildChateau(scene, o) {
   b.item({ id: 'l6', kind: 'hs', label: 'Mahzendeki fare yemi', mesh: bait, reach: 2.2 });
   b.item({ id: 'l7', kind: 'hs', label: 'Muhasebe dolabı', mesh: cab, reach: 2.2 });
   b.item({ id: 'down', kind: 'tp', label: 'Mahzene in', mesh: hatch, reach: 2.0, to: { x: 30.7, z: 1.6, yaw: -Math.PI / 2 - 0.5 } });
-  b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(30.7, 1.0, 2.4), r: 0.5, reach: 2.0, to: { x: 1.2, z: 2.2, yaw: Math.PI } });
+  stairItem(b, steps, { id: 'up', label: 'Merdivenden yukarı çık', to: { x: 1.2, z: 2.2, yaw: Math.PI } }, [30.7, 0.09, 2.25], [30.7, 1.89, 3.65]);
   talkItem(b, 'marianne', npcs.marianne, o.P); talkItem(b, 'madame', npcs.madame, o.P); talkItem(b, 'anne', npcs.anne, o.P);
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: true, npcs, spawn: { x: 4, z: 7.2, yaw: 0 }, exit: p => p.z > 8.25 && p.x < 20 });
