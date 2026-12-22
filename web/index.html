@@ -660,7 +660,7 @@ function accuse(){
   c.strikes++;myStrikes++;
   if(c.strikes>=3){c.scene='failed';commit();playCine('fail',()=>{});return}
   commit();
-  const m=$('#accMsg');if(m)m.innerHTML=`<div class="say" style="border-color:var(--red);margin-bottom:12px"><div class="who">${esc(CD.chief)}</div>${esc(CD.chiefNo)} <span class="mut">(${3-c.strikes} hakkınız kaldı)</span><ul>${wrong.slice(0,1).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`;
+  const m=$('#accMsg');if(m){m.innerHTML=`<div class="say" style="border-color:var(--red);margin-bottom:12px"><div class="who">${esc(CD.chief)}</div>${esc(CD.chiefNo)} <span class="mut">(${3-c.strikes} hakkınız kaldı)</span><ul>${wrong.slice(0,1).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`;m.scrollIntoView({block:'center'})}
 }
 
 /* ================= defter ================= */
