@@ -71,7 +71,7 @@ PLACES:{
  police:{t:'Moyamensing cezaevi, Philadelphia',d:'Taş koridorlar, demir kapılar. Webb sigorta dolandırıcılığından burada tutuluyor. Dedektif Gayle eşyalarını bir masaya yaymış.',art:'station',hs:[
    {id:'p0',x:42,y:55,l:'Webb\'in teneke kutusu',c:'mektuplar',need:'cocuklar',txt:'Kutunun içinde bir deste mektup. Çocuk el yazısı. Pulları yapıştırılmış ama hiçbiri postalanmamış. Webb onları saklamış. Neden?'},
    {id:'p1',x:62,y:50,l:'Webb\'in cebinden çıkanlar',txt:'Bir saat, birkaç kartvizit: "Dr. H. Webb", "H. M. Howard", "A. E. Holt". Dört farklı şehir, dört farklı ad.'}
- ],talk:['gayle','webb']},
+ ],talk:['gayle','webb','hedley']},
  toronto:{crime:1,t:'St. Vincent Sokağı 16, Toronto',d:'Karlı, sessiz bir sokakta boş bir kiralık ev. Pencerelerinde perde yok. Komşu kadın kapısının önünden izliyor.',art:'house',need:'rota',hs:[
    {id:'t0',x:35,y:55,l:'Komşunun küreği',c:'kurek',txt:'Komşu kadın küreği gösteriyor: "Kiracı bunu istedi. Patates için bodruma çukur kazacağım dedi. Kibar adamdı. İki gün sonra geri getirdi, tertemiz yıkamıştı."'},
    {id:'t1',x:55,y:65,l:'Bodrumun zemini',c:'kizlar',hidden:1,need:'kurek',txt:'Bir köşede toprak ötekilerden daha koyu, daha gevşek. Kazıyorsunuz. Bir metre değil, yarım metre bile değil. Önce bir saç örgüsü.',cine:'bodrum'},
@@ -134,7 +134,7 @@ TALK:{
    hedleymektup:{a:'Mektubu yeniden okuyor, bu sefer dikkatle. Yüzü kızarıyor. "Tanrım. Bunu üç hafta önce okumalıydım. Pinkerton\'lara Webb\'i bulmalarını söyleyeceğim."',ex:'s'},
    teshis:{a:'"Gerçekten Fessel mi? O zaman bir dolandırıcılık değil." Sesini alçaltıyor. "Biz bir cinayetin parasını ödedik."',ex:'s'}
  }},
- hedley:{intro:'St. Louis cezaevinin ziyaret odasında, zincirli elleri masada. "Webb mi? O pislik. Söz verdi bana. Avukat bulacaktı. Ne geldi? Hiçbir şey. Bu yüzden konuşuyorum, dedektif. Hiç kimseyi sevdiğimden değil."',ex:'a',q:[
+ hedley:{intro:'İfade vermesi için St. Louis cezaevinden getirilmiş. Webb\'in yanındaki hücrede, zincirli elleri önünde. "Webb mi? O pislik. Söz verdi bana. Avukat bulacaktı. Ne geldi? Hiçbir şey. Bu yüzden konuşuyorum, dedektif. Hiç kimseyi sevdiğimden değil."',ex:'a',q:[
    {id:'h1',q:'Webb size ne anlattı?',a:'"Bir ceset bulacak, Fessel diye gösterecekti. Kadavra. Tıp okullarıyla işi varmış, kolay. Fessel saklanacak, para bölünecekti. Benden avukat ismi istedi, ben verdim. Karşılığında beş yüz dolar sözü."',ex:'n',c:'plan'},
    {id:'h2',q:'Fessel\'i öldürmekten söz etti mi?',a:'"Hayır. Ama şunu söyledi, hiç unutmam: \'Ben\'e güvenmiyorum, içki içince çok konuşuyor.\' Bir de güldü."',ex:'w'},
    {id:'h3',q:'Bu fikir sizin miydi?',a:'"Benim mi? Ben tren soyarım, dedektif. Silahla, yüzüne bakarak. Ceset taşımam." Gülüyor. Sonra gülmeyi kesiyor. "Tamam, avukatı ben önerdim. O kadar."',ex:'a',lie:1}

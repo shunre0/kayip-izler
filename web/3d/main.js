@@ -338,7 +338,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     const html = say ? say.innerHTML : '';
     if (html && html !== lastMsg) showMsg(say);
     if (!html) hideMsg();
-    lastMsg = html;
+    if (!ui) lastMsg = html;   // sorgudan çıkınca önceki ipucunun yazısı yeniden açılıp sıradaki tıklamayı yemesin
     releaseLock();
     lifeSync(m);
   }
@@ -640,6 +640,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     if (!it || busy) return;
     const st = KI.st(); if (st.cine) return;
     busy = true; setTimeout(() => { busy = false; }, 250);
+    if (it.kind === 'home' || it.kind === 'hs') lastMsg = '';   // aynı şeye ikinci kez bakınca yazısı yine açılsın
     if (it.kind === 'home') {
       const inBed = ['bed', 'win', 'item', 'pet'].includes(it.id);
       if (st.homeRoom !== (inBed ? 'bed' : 'salon') && it.id !== 'front') click(`[data-home="${inBed ? 'toBed' : 'toSalon'}"]`);
