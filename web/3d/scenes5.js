@@ -4,7 +4,7 @@ import { npc } from './detective.js';
 import * as THREE from 'three';
 import { Builder, M, T, rain } from './kit.js';
 import { environment } from './scenes.js';
-import { sign, paper, room, lampHang } from './scenes3.js';
+import { sign, paper, room, lampHang, floorWithStairs, STAIR_TOP, stairItem } from './scenes3.js';
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const talkItem = (b, k, g, P, reach = 2.4) => b.item({ id: k, kind: 'talk', label: 'Konuş: ' + P[k].name, mesh: g, npc: g, reach });
@@ -168,11 +168,11 @@ export function buildSeaside(scene, o) {
   // KUZEY: pansiyonlar, muayenehane, sigorta, kütüphane, karakol
   const doors = {};
   const ZF = -6.2;
-  doors.house = bayHouse(b, -21.5, ZF, 8, 9.2, '#a8b4a0', { lit: true, sign: 'CROFT · BOARD RESIDENCE', number: '16', card: 'VACANCIES' });
+  doors.house = bayHouse(b, -21.5, ZF, 8, 9.2, '#a8b4a0', { lit: true, sign: 'CROFT · BOARD RESIDENCE', signOff: -1.8, number: '16', card: 'VACANCIES' });
   doors.surgery = bayHouse(b, -13.5, ZF, 8, 9.2, '#d0c8b4', { lit: night, door: '#2a1a12', number: '20' });
   b.box(0.6, 0.4, 0.04, doors.surgery.doorX + 0.9, 1.6, ZF + 0.07, sign('DR. BELL', 0.6, 0.4, '#b89040', '#1a1a1a'));
   bayHouse(b, -5.75, ZF, 6.5, 10, '#9cb0b4', { lit: night, card: 'APARTMENTS', number: '22' });
-  doors.insurance = bayHouse(b, 1.5, ZF, 8, 9.2, '#b8b0a0', { lit: night, sign: 'NORTHERN LIFE ASSURANCE', signW: 3.4, door: '#3a2a1a', doorOff: 2.9 });
+  doors.insurance = bayHouse(b, 1.5, ZF, 8, 9.2, '#b8b0a0', { lit: night, sign: 'NORTHERN LIFE ASSURANCE', signW: 3.4, signOff: 1.75, door: '#3a2a1a', doorOff: 2.9 });
   // kütüphane: taş, sütunlu
   const lib = M('#ffffff', { map: T.brick('#8a8478', [5, 3]), roughness: 1 });
   b.box(10, 8, 9, 11, 4, ZF - 4.5, lib, { solid: true });
@@ -187,10 +187,11 @@ export function buildSeaside(scene, o) {
   const pol = M('#ffffff', { map: T.brick('#6a3428', [5, 3]) });
   b.box(12, 7.5, 8, 24, 3.75, ZF - 4, pol, { solid: true });
   b.box(12.4, 0.3, 8.4, 24, 7.6, ZF - 4, M('#2a2622'));
-  for (let wx = 19; wx <= 29; wx += 2) if (Math.abs(wx - 21) > 0.8 && Math.abs(wx - 27) > 0.8) [1.8, 4.8].forEach(y => b.box(0.8, 1.3, 0.05, wx, y, ZF + 0.03, M(night && Math.random() < 0.5 ? '#ffc070' : '#12141a', night ? { emissive: '#ff9a30', emissiveIntensity: 0.7 } : {}), { cast: false }));
+  for (let wx = 19; wx <= 29; wx += 2) if (Math.abs(wx - 21) > 0.8 && Math.abs(wx - 27) > 0.8) (wx === 23 || wx === 25 ? [4.8] : [1.8, 4.8]).forEach(y => b.box(0.8, 1.3, 0.05, wx, y, ZF + 0.03, M(night && Math.random() < 0.5 ? '#ffc070' : '#12141a', night ? { emissive: '#ff9a30', emissiveIntensity: 0.7 } : {}), { cast: false }));
   b.box(4, 0.5, 0.06, 22.5, 3.2, ZF + 0.06, sign('POLICE STATION', 4, 0.5, '#1a1a22', '#e8e0c8'));
   b.box(1.1, 2.3, 0.08, 21, 1.15, ZF + 0.03, M('#ffffff', { map: T.wood('#1a1a22') }));
-  b.box(0.3, 0.4, 0.3, 21, 2.75, ZF + 0.35, M('#4a7aff', { emissive: '#3060ff', emissiveIntensity: night ? 2 : 0.5, transparent: true, opacity: 0.9 }), { cast: false });
+  b.box(0.05, 0.05, 0.4, 20.05, 3.02, ZF + 0.2, M('#1a1a1a'), { cast: false });
+  b.box(0.3, 0.4, 0.3, 20.05, 2.8, ZF + 0.35, M('#4a7aff', { emissive: '#3060ff', emissiveIntensity: night ? 2 : 0.5, transparent: true, opacity: 0.9 }), { cast: false });
   if (night) b.lamp(21, 2.6, ZF + 0.8, '#6090ff', 3, 5);
   doors.police = { doorX: 21, doorZ: ZF + 0.6, dir: 1 };
   b.box(1.0, 2.2, 0.08, 27, 1.1, ZF + 0.03, M('#ffffff', { map: T.wood('#2a2a2a') }));
@@ -255,10 +256,11 @@ export function buildSeaside(scene, o) {
   for (let i = 0; i < 8; i++) mists.push(b.plane(rnd(12, 20), rnd(4, 7), rnd(-40, 40), 0.4 + i * 0.12, rnd(-2, 14), mistM, { rx: -Math.PI / 2, recv: false }));
   b.anim.push(dt => mists.forEach((m, i) => { m.position.x -= dt * (0.6 + i * 0.05); if (m.position.x < -44) m.position.x = 44; }));
 
-  const L = (id, label, d) => b.item({ id, kind: 'place', label, pos: new THREE.Vector3(d.doorX, 1.2, d.doorZ - d.dir * 0.3), r: 0.7, reach: 2.6 });
+  const L = (id, label, d, extra) => b.item(Object.assign({ id, kind: 'place', label, pos: new THREE.Vector3(d.doorX, 1.2, d.doorZ - d.dir * 0.3), r: 0.7, reach: 2.6 }, extra));
+  const post = x => ({ sign: { x, y: 1.75, z: ZF + 1.55, ry: 0, post: 1, w: 1.1, h: 0.48 } });   // duvarda cumba ve pencere var: kapının yanında direkli
   L('lodging', 'Croft Pansiyonu\'na gir (16 numara)', doors.house);
-  L('surgery', 'Dr. Bell\'in muayenehanesine gir', doors.surgery);
-  L('insurance', 'Sigorta şirketine gir', doors.insurance);
+  L('surgery', 'Dr. Bell\'in muayenehanesine gir', doors.surgery, post(-15));
+  L('insurance', 'Sigorta şirketine gir', doors.insurance, post(3));
   L('archive', 'Kütüphaneye gir (okuma salonu)', doors.archive);
   L('police', 'Karakola gir', doors.police);
   L('lab', 'Karakolun arka odasına gir (küvetler)', doors.lab);
@@ -314,23 +316,22 @@ export function buildLodging(scene, o) {
   b.box(1.0, 0.06, 0.6, 2.8, 0.55, 4.2, dw, { solid: true }); b.cyl(0.05, 0.05, 0.5, 2.8, 0.27, 4.2, dw);
   b.cyl(0.1, 0.12, 0.25, 2.8, 0.7, 4.2, M('#efe6d6', { roughness: 0.3 }));
   // merdiven (doğu duvarı boyunca), yukarı çıkış
-  for (let i = 0; i < 9; i++) b.box(1.0, 0.18, 0.28, 0.7, 0.09 + i * 0.32, 5.6 - i * 0.28, dw, { cast: false });
+  const steps = []; for (let i = 0; i < 9; i++) steps.push(b.box(1.0, 0.18, 0.28, 0.7, 0.09 + i * 0.32, 5.6 - i * 0.28, dw, { cast: false }));
   b.solid(0.1, 1.2, 3.2, 5.9);
   lampHang(b, 4, H - 0.6, 3, dark, false, 5);
   const npcs = {};
   npcs.croft = npc(b, 4.4, 3.4, Math.PI * 0.85, o.P.croft);
   b.solid(4.15, 4.65, 3.15, 3.65);
   b.item({ id: 'b2', kind: 'hs', label: 'Salondaki org', mesh: organ, reach: 2.2 });
-  b.item({ id: 'up', kind: 'tp', label: 'Merdivenden yukarı çık', pos: new THREE.Vector3(0.9, 1.3, 4.0), r: 0.5, reach: 2.2, to: { x: 21.5, z: 4.6, yaw: 0 } });
+  stairItem(b, steps, { id: 'up', label: 'Merdivenden yukarı çık', to: STAIR_TOP(18) }, [0.7, 0.09, 5.6], [0.7, 2.65, 3.36]);
 
   // ÜST KAT (x 18..27): koridor, banyo (kuzey batı), Shaw'ların odası (doğu)
   const UX = 18;
-  const fl = M('#ffffff', { map: T.wood('#3a2a1c', [3, 2]) });
-  b.box(9, 0.1, 6, UX + 4.5, -0.05, 3, fl, { cast: false });
   b.box(9.4, 0.1, 6.4, UX + 4.5, 2.65, 3, M('#ffffff', { map: T.plaster('#6e685e', [2, 2]) }));
   const pw2 = M('#ffffff', { map: T.wallpaper('#3a4440', '#44504a', [3, 1]) });
   b.wall('x', 6, UX - 0.1, UX + 9.1, 2.7, 0.2, pw2); b.wall('x', 0, UX - 0.1, UX + 9.1, 2.7, 0.2, pw2);
   b.wall('z', UX, 0, 6, 2.7, 0.2, pw2); b.wall('z', UX + 9, 0, 6, 2.7, 0.2, pw2, [{ a: 1, b: 2.2, y0: 1.0, y1: 2.2 }]);
+  floorWithStairs(b, UX, 9, T.wood('#3a2a1c', [3, 2]), pw2, { x: 1.7, z: 4.4, yaw: -Math.PI / 2 });
   // banyo bölmesi: x 18..22, z 0..3; kapı z=3, x 20..21 (kilitsiz)
   const tileW = M('#ffffff', { map: T.tiles('#dcd8cc', '#cfcabe', [6, 3]), roughness: 0.4 });
   b.wall('x', 3, UX, UX + 4, 2.7, 0.12, tileW, [{ a: UX + 1.8, b: UX + 2.8, y0: 0, y1: 2.1 }]);
@@ -365,7 +366,6 @@ export function buildLodging(scene, o) {
   b.item({ id: 'b1', kind: 'hs', label: 'Banyo kapısı', mesh: bdoor, reach: 2.0 });
   b.item({ id: 'b4', kind: 'hs', label: 'Su kovaları', mesh: buckets, reach: 1.8 });
   b.item({ id: 'b3', kind: 'hs', label: 'Yatağın altındaki valiz', mesh: valise, reach: 1.8, hidden: true });
-  b.item({ id: 'down', kind: 'tp', label: 'Merdivenden aşağı in', pos: new THREE.Vector3(UX + 0.5, 1.0, 5.2), r: 0.5, reach: 2.0, to: { x: 1.7, z: 4.4, yaw: -Math.PI / 2 } });
   talkItem(b, 'croft', npcs.croft, o.P);
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark, npcs, spawn: { x: 7.6, z: 5.2, yaw: 0 }, exit: p => p.z > 6.25 && p.x < 10 });
