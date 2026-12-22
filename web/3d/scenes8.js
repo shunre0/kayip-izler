@@ -63,7 +63,7 @@ export function buildLambeth(scene, o) {
   sootSky(b, night);
   scene.fog = new THREE.Fog(night ? '#1a1820' : '#6e685e', night ? 6 : 4, night ? 34 : 44);
   // ıslak arnavut kaldırımı, rıhtım kaldırımı
-  b.plane(110, 30, 0, -0.01, -4, M('#ffffff', { map: T.tiles('#2e2c2a', '#282624', [90, 25]), roughness: 0.25, metalness: 0.2 }), { rx: -Math.PI / 2 });
+  b.plane(110, 30, 0, -0.01, -4, M('#ffffff', { map: T.tiles('#2e2c2a', '#282624', [90, 25]), roughness: 0.5, metalness: 0.1 }), { rx: -Math.PI / 2 });
   b.plane(110, 4, 0, 0.0, 6.5, M('#ffffff', { map: T.tiles('#5a5650', '#524e48', [55, 2]), roughness: 0.6 }), { rx: -Math.PI / 2 });
   // granit rıhtım duvarı ve nehir
   const granite = M('#ffffff', { map: T.brick('#5e5c58', [30, 1]), roughness: 0.9 });
@@ -344,7 +344,7 @@ export function buildHomeOfficeLab(scene, o) {
   const b = new Builder();
   inside(b, scene, o, []);
   scene.fog = new THREE.Fog('#0a0a0c', 8, 22);
-  room(b, { x0: 0, x1: 8, z0: 0, z1: 6, h: 3.2, door: 4, wall: M('#ffffff', { map: T.tiles('#d8d4c8', '#ccc8bc', [6, 3]), roughness: 0.4 }) });
+  room(b, { x0: 0, x1: 8, z0: 0, z1: 6, h: 3.2, door: 4, wall: M('#ffffff', { map: T.tiles('#d8d4c8', '#ccc8bc', [6, 3]), roughness: 0.75 }) });
   b.box(6, 0.08, 1.0, 4, 0.9, 1.0, M('#2a2a2a', { roughness: 0.4 }), { solid: true }); b.box(5.9, 0.86, 0.9, 4, 0.43, 1.0, wood('#3a2a1a'));
   const glass = M('#d8eaf0', { transparent: true, opacity: 0.45, roughness: 0.05 });
   for (let i = 0; i < 8; i++) b.cyl(0.05, 0.05, 0.3, 1.5 + i * 0.6, 1.1, 0.8, glass);
@@ -355,7 +355,7 @@ export function buildHomeOfficeLab(scene, o) {
   b.box(1.2, 0.15, 0.5, 6.6, 1.0, 4.2, M('#c8c0b0', { roughness: 1 }));
   b.cyl(0.12, 0.1, 0.4, 1.2, 1.1, 4, M('#1a1a1a', { metalness: 0.5 })); b.cyl(0.05, 0.05, 0.3, 1.25, 1.4, 4, M('#2a2a2a'));
   b.box(1.8, 0.07, 0.7, 1.4, 0.85, 4.0, wood('#3a2a1a'), { solid: true });
-  [[2.5, 2.5], [6, 2.5]].forEach(([x, z]) => { b.cyl(0.02, 0.02, 0.6, x, 2.9, z, M('#222')); b.sphere(0.15, x, 2.55, z, M('#fff0d0', { emissive: '#ffd090', emissiveIntensity: 1 }), { cast: false }); b.lamp(x, 2.4, z, '#ffe8c0', 4, 7); });
+  [[2.5, 2.5], [6, 2.5]].forEach(([x, z]) => { b.cyl(0.02, 0.02, 0.6, x, 2.9, z, M('#222')); b.sphere(0.15, x, 2.55, z, M('#fff0d0', { emissive: '#ffd090', emissiveIntensity: 1 }), { cast: false }); b.lamp(x, 2.4, z, '#ffe8c0', 2, 7); });
   person(b, 4, 0.4, 0, { skin: '#e0bc9c', hair: '#c8c0b8', cloth: '#e8e6e0', glasses: 1, mous: 1 });
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: true, spawn: { x: 4, z: 5.3, yaw: 0 }, exit: p => p.z > 6.25 });

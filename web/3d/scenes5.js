@@ -90,7 +90,7 @@ export function buildSeaside(scene, o) {
   seaSky(b, night);
   scene.fog = new THREE.Fog(night ? '#0a0d12' : '#8c969e', 8, night ? 42 : 85);
   // gezinti yolu, tramvay rayları, kaldırım
-  b.plane(100, 12, 0, -0.01, -1, M('#ffffff', { map: T.asphalt([40, 5]), roughness: 0.35, metalness: 0.15 }), { rx: -Math.PI / 2 });
+  b.plane(100, 12, 0, -0.01, -1, M('#ffffff', { map: T.asphalt([40, 5]), roughness: 0.55, metalness: 0.1 }), { rx: -Math.PI / 2 });
   b.plane(100, 2.2, 0, 0.0, -5.1, M('#ffffff', { map: T.tiles('#6e6a64', '#625e58', [50, 1]), roughness: 0.8 }), { rx: -Math.PI / 2 });
   b.plane(100, 3.4, 0, 0.0, 4.8, M('#ffffff', { map: T.tiles('#8a7a6a', '#7e6e5e', [50, 2]), roughness: 0.7 }), { rx: -Math.PI / 2 });
   const railM = M('#6a6e72', { metalness: 0.8, roughness: 0.3 });
@@ -333,10 +333,10 @@ export function buildLodging(scene, o) {
   b.wall('z', UX, 0, 6, 2.7, 0.2, pw2); b.wall('z', UX + 9, 0, 6, 2.7, 0.2, pw2, [{ a: 1, b: 2.2, y0: 1.0, y1: 2.2 }]);
   floorWithStairs(b, UX, 9, T.wood('#3a2a1c', [3, 2]), pw2, { x: 1.7, z: 4.4, yaw: -Math.PI / 2 });
   // banyo bölmesi: x 18..22, z 0..3; kapı z=3, x 20..21 (kilitsiz)
-  const tileW = M('#ffffff', { map: T.tiles('#dcd8cc', '#cfcabe', [6, 3]), roughness: 0.4 });
+  const tileW = M('#ffffff', { map: T.tiles('#dcd8cc', '#cfcabe', [6, 3]), roughness: 0.75 });
   b.wall('x', 3, UX, UX + 4, 2.7, 0.12, tileW, [{ a: UX + 1.8, b: UX + 2.8, y0: 0, y1: 2.1 }]);
   b.wall('z', UX + 4, 0, 3, 2.7, 0.12, tileW);
-  b.box(3.8, 0.02, 2.9, UX + 2, 0.01, 1.5, M('#ffffff', { map: T.tiles('#2a2a2a', '#e8e4dc', [8, 6]), roughness: 0.3 }), { cast: false });
+  b.box(3.8, 0.02, 2.9, UX + 2, 0.01, 1.5, M('#ffffff', { map: T.tiles('#2a2a2a', '#e8e4dc', [8, 6]), roughness: 0.75 }), { cast: false });
   const bdoor = b.box(1.0, 2.1, 0.05, UX + 3.3, 1.05, 3.45, M('#ffffff', { map: T.wood('#e0d8c8') })); bdoor.rotation.y = -1.2; bdoor.position.x = UX + 3.0;
   // küvet
   const enamel = M('#f2efe8', { roughness: 0.2 });
