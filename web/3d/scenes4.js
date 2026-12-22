@@ -169,7 +169,7 @@ export function buildVillage(scene, o) {
   [[-16.5, 5.6], [10.5, -7.6]].forEach(([x, z]) => { for (let i = 0; i < 6; i++) b.cyl(0.12, 0.12, 1.4, x + (i % 3) * 0.26, 0.12 + Math.floor(i / 3) * 0.22, z, logM, { rz: Math.PI / 2 }); b.solid(x - 0.3, x + 0.9, z - 0.4, z + 0.4); });
 
   const L = (id, label, d, extra) => b.item(Object.assign({ id, kind: 'place', label, pos: d.side ? new THREE.Vector3(d.doorX, 1.2, d.doorZ) : new THREE.Vector3(d.doorX, 1.2, d.doorZ - d.dir * 0.3), r: d.side ? 1.6 : 0.7, reach: 2.8 }, extra));
-  L('chateau', 'Glandier Şatosu\'na gir', doors.chateau);
+  L('chateau', 'Glandier Şatosu\'na gir', doors.chateau).sign = { x: -34.08, y: 5.05, z: 0, ry: Math.PI / 2, mount: 1, w: 1.5, h: 0.52, click: 1 };   // LE GLANDIER'in hemen üstünde, kemer taşında
   L('mill', 'Dökümhaneye gir', doors.mill);
   L('pharmacy', 'Eczaneye gir', doors.pharmacy);
   L('court', 'Adliyeye gir', doors.court).sign = { x: 4, y: 3.4, z: -7.93, ry: 0, mount: 1, w: 1.7, h: 0.55, click: 1 };   // MAIRIE · JUSTICE levhasının üstünde
