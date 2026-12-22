@@ -91,6 +91,7 @@ input{background:#120709;border:1px solid var(--line);border-radius:10px;padding
 /* notebook */
 #nb{position:fixed;inset:0 0 0 auto;width:min(440px,100%);background:#120709;border-left:1px solid var(--line);z-index:30;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
 #nb.on{transform:none}
+#nb.on~#chatBtn,#nb.on~#bldBtn{visibility:hidden}
 #nb .hd{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
 #nb .bd{overflow:auto;padding:12px 16px 24px}
 .clue{font-family:"Special Elite",monospace;background:#efe3cf;color:#2a1a12;border-radius:6px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 0 #8c7a62}
@@ -418,10 +419,13 @@ function render(){
   document.body.classList.toggle('ingame',view==='game');
   const a=$('#app');
   if(!device&&view!=='device'){view='device'}
+  const acc=()=>view==='game'&&$('#accGo')&&a.querySelector('.wrap'),oldW=acc(),oldTop=oldW?oldW.scrollTop:0;
   a.innerHTML=(SCREENS[view]||SCREENS.menu)();
+  const newW=oldTop&&acc();
   bind[view]&&bind[view]();
   renderPeers();chatLoad();chatPos();bldPos();
   try{window.KI_after&&window.KI_after()}catch(e){console.error(e)}
+  if(newW)newW.scrollTop=oldTop;   // raporda cevap seçince liste başa sıçramasın (panel ancak 3D katmanından sonra kaydırılabilir)
   if($('#nb').classList.contains('on'))renderNb();
 }
 const top=(title,back)=>`<div class="topbar"><button class="ghost" data-go="${back||'menu'}">← Geri</button><span class="t">${esc(title)}</span>${S&&view!=='menu'?`<span class="mut small">Oda kodu</span><span class="code">${esc(S.code)}</span>`:''}<span class="peers" id="peers"></span></div>`;
@@ -651,7 +655,7 @@ function renderNb(){
   $('#nbBody').innerHTML=`<h3>İpuçları (${c.clues.length})</h3>${c.clues.length?c.clues.slice().reverse().map(id=>`<div class="clue"><b>${esc(CL[id].t)}</b>${esc(CL[id].x)}</div>`).join(''):'<p class="mut">Henüz ipucu yok. Olay yerine git.</p>'}
   <h3 style="margin-top:16px">Kişiler</h3>${Object.values(P).map(p=>`<p><b>${esc(p.name)}</b> <span class="mut small">· ${esc(p.role)}</span></p>`).join('')}`;
 }
-function toggleNb(){const n=$('#nb');n.classList.toggle('on');if(n.classList.contains('on'))renderNb()}
+function toggleNb(){const n=$('#nb');n.classList.toggle('on');if(n.classList.contains('on')){if($('#chatBox').classList.contains('on'))chatToggle(false);renderNb()}}
 $('#nbClose').onclick=toggleNb;$('#fabNb').onclick=toggleNb;
 $('#fabMenu').onclick=()=>{if(!S||!S.cs){go('cases');return}if(loc==='home'){go('cases');return}const c=S.cs;if(c.talk||c.place||c.scene==='accuse'){c.talk=null;c.place=null;if(c.scene==='accuse')c.scene='hub';commit()}else go('cases')};
 
@@ -720,7 +724,7 @@ function chatPos(){const b=$('#chatBtn'),box=$('#chatBox');const bar=document.qu
   const r=code.getBoundingClientRect(),br=bar.getBoundingClientRect();b.style.top=Math.round(r.top+r.height/2-b.offsetHeight/2)+'px';b.style.right='10px';
   box.style.top=(br.bottom+6)+'px';box.style.right='10px'}
 function chatToggle(on){const box=$('#chatBox');on=on==null?!box.classList.contains('on'):on;box.classList.toggle('on',on);
-  if(on){chatLoad();chatUnread=0;chatDraw();try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}if(device!=='mobil')setTimeout(()=>$('#chatIn').focus(),30)}else $('#chatIn').blur()}
+  if(on){if($('#nb').classList.contains('on'))toggleNb();chatLoad();chatUnread=0;chatDraw();if(device!=='mobil')setTimeout(()=>$('#chatIn').focus(),30)}else $('#chatIn').blur()}
 $('#chatBtn').onclick=()=>chatToggle();
 $('#chatF').onsubmit=e=>{e.preventDefault();const i=$('#chatIn');chatSend(i.value);i.value='';if(device==='mobil')i.blur()};
 // Esc sohbeti kapatır (oyun menüsünü açmaz), T sohbeti açar
@@ -742,7 +746,7 @@ function bldCtxTxt(x){return 'Vaka: '+x.vaka+'\nYer: '+x.yer+(x.xz?'\nKonum: '+x
 function bldDraw(){const l=$('#bldList');if(!l)return;l.innerHTML=bldNotes.length?bldNotes.map((n,i)=>`<p><button data-bdel="${i}" title="Sil">×</button>${esc(n.x)}<i>${esc(n.c.vaka)} · ${esc(n.c.yer)}${n.c.xz?' · '+esc(n.c.xz):''}${n.c.hedef?' · '+esc(n.c.hedef):''}</i></p>`).join(''):'<p class="mut small" style="border:0;background:none">Henüz not yok. Bir yere gidip <b>B</b> tuşuna bas (mobilde 🛠 düğmesi), ne değişsin yaz.</p>';
   l.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=()=>{bldNotes.splice(+b.dataset.bdel,1);ls.set('dz_bld_notes',bldNotes);bldDraw()})}
 function bldOpen(on){const box=$('#bldBox');on=on==null?!box.classList.contains('on'):on;box.classList.toggle('on',on);if(!on){$('#bldIn').blur();return}
-  bldCtxNow=bldCtx();$('#bldCtx').textContent=bldCtxTxt(bldCtxNow);try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+  bldCtxNow=bldCtx();$('#bldCtx').textContent=bldCtxTxt(bldCtxNow);
   const g=$('#bldGo');g.innerHTML=(S&&S.cs&&PLACES?Object.keys(PLACES).map(k=>`<option value="${k}">${esc(PLACES[k].t)}</option>`).join(''):'<option value="">Önce bir vakaya gir</option>');
   bldDraw();if(device!=='mobil')setTimeout(()=>$('#bldIn').focus(),30)}
 $('#bldBtn').onclick=()=>bldOpen();$('#bldClose').onclick=()=>bldOpen(false);
