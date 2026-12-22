@@ -89,7 +89,7 @@ export function buildLancaster(scene, o) {
   autumnSky(b, night);
   scene.fog = new THREE.Fog(night ? '#0c0b0e' : '#9a9286', 6, night ? 36 : 55);
   // taş döşeli yollar
-  b.plane(80, 40, 0, -0.01, 0, M('#ffffff', { map: T.tiles('#4a4844', '#42403c', [80, 40]), roughness: 0.5, metalness: 0.1 }), { rx: -Math.PI / 2 });
+  b.plane(80, 40, 0, -0.01, 0, M('#ffffff', { map: T.tiles('#4a4844', '#42403c', [80, 40]), roughness: 0.75, metalness: 0.1 }), { rx: -Math.PI / 2 });
   // meydanın bahçesi: çimen, alçak demir parmaklık, heykel
   b.plane(18, 9, 0, 0.004, 0, M('#ffffff', { map: T.dirt('#3e4a2e', [10, 5]), roughness: 1 }), { rx: -Math.PI / 2 });
   b.plane(1.6, 9, 0, 0.008, 0, M('#ffffff', { map: T.dirt('#6a5e4a', [1, 5]) }), { rx: -Math.PI / 2 });
@@ -334,10 +334,10 @@ export function buildRookHouse(scene, o) {
   const wp2 = M('#ffffff', { map: T.wallpaper('#3a3a44', '#44444e', [3, 1]) });
   b.wall('x', 6, UX - 0.1, UX + 10.1, 2.8, 0.2, wp2); b.wall('x', 0, UX - 0.1, UX + 10.1, 2.8, 0.2, wp2);
   b.wall('z', UX, 0, 6, 2.8, 0.2, wp2); b.wall('z', UX + 10, 0, 6, 2.8, 0.2, wp2);
-  const tile = M('#ffffff', { map: T.tiles('#e0dccc', '#d4cebe', [6, 3]), roughness: 0.4 });
+  const tile = M('#ffffff', { map: T.tiles('#e0dccc', '#d4cebe', [6, 3]), roughness: 0.75 });
   b.wall('x', 3, UX, UX + 4.5, 2.8, 0.12, tile, [{ a: UX + 2.2, b: UX + 3.2, y0: 0, y1: 2.1 }]);
   b.wall('z', UX + 4.5, 0, 3, 2.8, 0.12, tile);
-  b.box(4.3, 0.02, 2.9, UX + 2.25, 0.01, 1.5, M('#ffffff', { map: T.tiles('#1a1a1a', '#e8e4dc', [8, 6]), roughness: 0.3 }), { cast: false });
+  b.box(4.3, 0.02, 2.9, UX + 2.25, 0.01, 1.5, M('#ffffff', { map: T.tiles('#1a1a1a', '#e8e4dc', [8, 6]), roughness: 0.75 }), { cast: false });
   const tub = b.box(1.7, 0.55, 0.75, UX + 1.2, 0.42, 0.6, M('#f4f2ec', { roughness: 0.15 }), { solid: true });
   b.box(1.4, 0.02, 0.55, UX + 1.2, 0.71, 0.6, M('#b8a080', { roughness: 0.6 }), { cast: false });
   b.box(0.55, 0.85, 0.05, UX + 3.0, 1.6, 0.08, M('#c8d0d4', { roughness: 0.05, metalness: 0.6 }));
@@ -553,7 +553,7 @@ export function buildAnatomy(scene, o) {
   inside(b, scene, o, [], '#2a2c2e');
   scene.fog = new THREE.Fog('#0a0b0c', 8, 24);
   const H = 3.4;
-  room(b, { x0: 0, x1: 10, z0: 0, z1: 7, h: H, door: 5, wall: M('#ffffff', { map: T.tiles('#c8c4b8', '#bcb8ac', [8, 3]), roughness: 0.5 }), floor: M('#ffffff', { map: T.tiles('#5a5a56', '#4e4e4a', [8, 6]), roughness: 0.6 }) });
+  room(b, { x0: 0, x1: 10, z0: 0, z1: 7, h: H, door: 5, wall: M('#ffffff', { map: T.tiles('#c8c4b8', '#bcb8ac', [8, 3]), roughness: 0.75 }), floor: M('#ffffff', { map: T.tiles('#5a5a56', '#4e4e4a', [8, 6]), roughness: 0.6 }) });
   const marble = M('#e8e6e0', { roughness: 0.25 }), sheet = M('#d8d8d0', { roughness: 1 });
   [[2.5, 2.5], [5, 2.5], [7.5, 2.5]].forEach(([x, z], i) => {
     b.box(2.2, 0.1, 0.9, x, 0.9, z, marble, { solid: true }); b.cyl(0.12, 0.16, 0.85, x, 0.43, z, M('#6a6a68', { metalness: 0.5 }));
@@ -568,7 +568,7 @@ export function buildAnatomy(scene, o) {
   for (let i = 0; i < 3; i++) { b.cyl(0.06, 0.08, 0.3, 1 + i * 0.3, 1.05, 6.5, M('#2a2a2a', { metalness: 0.6 })); }
   b.box(2.4, 0.07, 0.6, 1.4, 0.9, 6.5, M('#4a3a2a'), { solid: true });
   for (let i = 0; i < 6; i++) b.cyl(0.05, 0.05, 0.16, 2.2 + i * 0.14, 1.02, 6.6, M('#d8eaf0', { transparent: true, opacity: 0.6 }));
-  [[2.5, 2.5], [7.5, 2.5]].forEach(([x, z]) => { b.cyl(0.25, 0.4, 0.3, x, 2.9, z, M('#2a2a2a', { metalness: 0.5 })); b.lamp(x, 2.7, z, '#e8f0ff', 5, 7); });
+  [[2.5, 2.5], [7.5, 2.5]].forEach(([x, z]) => { b.cyl(0.25, 0.4, 0.3, x, 2.9, z, M('#2a2a2a', { metalness: 0.5 })); b.lamp(x, 2.7, z, '#e8f0ff', 2.5, 7); });
   scene.add(b.g);
   return Object.assign(b, { api: {}, dark: true, spawn: { x: 5, z: 6.2, yaw: 0 }, exit: p => p.z > 7.25 });
 }

@@ -165,7 +165,9 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     composer.addPass(renderPass); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(film);
   }
   const fxOn = () => !isMobile() && settings.fx !== false;
-  const lantern = new THREE.PointLight('#ffd9a0', 0, 7, 1.5);
+  // Işık uzaklıkla yavaş azalsın: hızlı azalınca lambanın dibindeki tavan, masa ve kağıtlar bembeyaz patlıyor, odanın gerisi karanlık kalıyordu
+  const SOFT_DECAY = 0.7;
+  const lantern = new THREE.PointLight('#ffd9a0', 0, 7, 0.35);
   lantern.position.set(0.25, -0.15, 0);
   camera.add(lantern);
 
@@ -263,7 +265,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       useModels(Object.keys(KI.P));
       world = m === 'town' ? def.town(scene, opts) : def.scenes[m](scene, opts);
     }
-    lantern.intensity = (m !== 'home' && world.dark) ? 3.2 : 0;
+    lantern.intensity = (m !== 'home' && world.dark) ? 1.1 : 0;   // oyuncunun el feneri: ipucuna eğilince kağıdı yakmayacak kadar
     lantern.distance = 9;
     renderer.toneMappingExposure = (m !== 'home' && world.dark) ? 2.0 : 1.25;
     // bir NPC'nin yüzünün dibindeki noktasal ışık yüzü bembeyaz yakar: yakınlığa göre kıs
@@ -274,13 +276,28 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
         if (!l.isPointLight || l === lantern) return;
         const lp = l.getWorldPosition(new THREE.Vector3());
         const d = Math.min(...heads.map(h => h.distanceTo(lp)));
-        if (d < 1.5) l.intensity *= Math.max(0.2, (d / 1.5) * (d / 1.5));
+        if (d < 1.5) l.intensity *= world.dark ? Math.max(0.5, d / 1.5) : Math.max(0.2, (d / 1.5) * (d / 1.5));
       });
     }   // gece göz alışır: daha seçilebilir
-    if (m !== 'home' && world.dark) {   // gece: sokak lambaları etrafı gerçekten aydınlatsın, sis simsiyah olmasın
-      (world.lights && world.lights.lamps || []).forEach(l => { l.intensity *= 2.2; l.distance = l.distance ? l.distance * 1.6 : 0; });
+    const dark = m !== 'home' && world.dark;
+    tameGlow(dark);
+    if (dark) {   // gece: lambalar odayı eşit aydınlatsın, sis simsiyah olmasın
+      (world.lights && world.lights.lamps || []).forEach(l => {
+        l.distance = l.distance ? l.distance * 1.6 : 0;
+        if (!l.userData.soft) { l.decay = SOFT_DECAY; l.intensity = 1.7 * Math.pow(l.intensity, 0.55); }   // güçlü lamba kısılır, zayıf lamba kaybolmaz
+      });
       if (scene.fog) { const c = scene.fog.color, hsl = {}; c.getHSL(hsl); if (hsl.l < 0.09) c.lerp(new THREE.Color('#26242e'), 0.55); }
     }
+  }
+
+  // Gece parlayan yüzeyler (ampul, vitrin, pencere) kendi renginde yansın, beyaza dönmesin. Malzemeler sahneler arasında ortak: asıl değer saklanır.
+  const GLOW_MAX = 0.65;
+  function tameGlow(dark) {
+    world.g.traverse(o => (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => {
+      if (!mt || !mt.emissive) return;
+      if (mt.userData.glow == null) mt.userData.glow = mt.emissiveIntensity;
+      mt.emissiveIntensity = dark ? Math.min(mt.userData.glow, GLOW_MAX) : mt.userData.glow;
+    }));
   }
 
   function place(sp) { P.x = sp.x; P.z = sp.z; P.yaw = sp.yaw || 0; P.pitch = sp.pitch || 0; }
@@ -1026,6 +1043,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       film.uniforms.time.value = (performance.now() % 10000) / 1000;
       // gece daha karanlık köşeler
       film.uniforms.vig.value = world.dark ? 0.85 : 0.75;
+      bloom.strength = world.dark && mode !== 'home' ? 0.2 : 0.45;   // gece ışık haleleri göz almasın
       composer.render(dt);
     } else renderer.render(scene, camera);
   }

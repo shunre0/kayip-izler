@@ -174,7 +174,7 @@ function inside(b, scene, o, fill, fog = '#34363a') {
   scene.fog = new THREE.Fog(dark ? '#08080a' : fog, 8, 24);
   return dark;
 }
-const flicker = (b, l, base) => { let t = 0; b.anim.push(dt => { t += dt; l.intensity = base * (0.8 + 0.2 * Math.sin(t * 13) * Math.sin(t * 3.1) + (Math.random() < 0.02 ? -0.5 : 0)); }); };
+const flicker = (b, l, base) => { l.decay = 0.7; l.userData.soft = true; base *= 0.65; let t = 0; b.anim.push(dt => { t += dt; l.intensity = base * (0.8 + 0.2 * Math.sin(t * 13) * Math.sin(t * 3.1) + (Math.random() < 0.02 ? -0.5 : 0)); }); };
 
 export function buildCallowhill(scene, o) {
   const b = new Builder();
@@ -208,7 +208,7 @@ export function buildCallowhill(scene, o) {
 export function buildFidelity(scene, o) {
   const b = new Builder();
   const dark = inside(b, scene, o, [[4, 2, 3]], '#4a4a4c');
-  room(b, { x0: 0, x1: 8, z0: 0, z1: 6, h: 3.6, door: 4, wall: M('#ffffff', { map: T.tiles('#c8c0b0', '#bcb4a4', [4, 2]), roughness: 0.3 }), floor: M('#ffffff', { map: T.tiles('#2a2826', '#e8e4dc', [8, 6]), roughness: 0.2 }) });
+  room(b, { x0: 0, x1: 8, z0: 0, z1: 6, h: 3.6, door: 4, wall: M('#ffffff', { map: T.tiles('#c8c0b0', '#bcb4a4', [4, 2]), roughness: 0.75 }), floor: M('#ffffff', { map: T.tiles('#2a2826', '#e8e4dc', [8, 6]), roughness: 0.75 }) });
   [1, 7].forEach(x => b.cyl(0.25, 0.3, 3.6, x, 1.8, 1, M('#d8d0c4', { roughness: 0.3 }), { solid: true }));
   b.box(2.6, 0.08, 1.1, 4, 0.8, 1.6, wood('#3a1a10'), { solid: true }); b.box(2.5, 0.76, 1.0, 4, 0.38, 1.6, wood('#3a1a10'));
   const pol = b.box(0.35, 0.02, 0.45, 3.6, 0.85, 1.8, M('#efe6d2'));
@@ -403,7 +403,7 @@ export function buildMorgue(scene, o) {
   const b = new Builder();
   inside(b, scene, o, []);
   scene.fog = new THREE.Fog('#0a0a0c', 8, 22);
-  room(b, { x0: 0, x1: 8, z0: 0, z1: 6, h: 3.0, door: 4, wall: M('#ffffff', { map: T.tiles('#c8d0cc', '#bcc4c0', [6, 3]), roughness: 0.3 }), floor: M('#ffffff', { map: T.tiles('#4a4c4a', '#424442', [8, 6]) }) });
+  room(b, { x0: 0, x1: 8, z0: 0, z1: 6, h: 3.0, door: 4, wall: M('#ffffff', { map: T.tiles('#c8d0cc', '#bcc4c0', [6, 3]), roughness: 0.75 }), floor: M('#ffffff', { map: T.tiles('#4a4c4a', '#424442', [8, 6]) }) });
   [[2.5, 2.0], [5.5, 2.0]].forEach(([x, z], i) => {
     b.box(2.0, 0.12, 0.8, x, 0.9, z, M('#c8ccd0', { metalness: 0.5, roughness: 0.3 }), { solid: true });
     b.box(0.15, 0.85, 0.15, x, 0.42, z, M('#8a8e90', { metalness: 0.5 }));
@@ -413,7 +413,7 @@ export function buildMorgue(scene, o) {
   b.box(1.6, 0.06, 0.6, 6.8, 0.9, 4.4, M('#e8e6e0'), { solid: true });
   const glass = M('#d8eaf0', { transparent: true, opacity: 0.45, roughness: 0.05 });
   for (let i = 0; i < 5; i++) b.cyl(0.05, 0.05, 0.25, 6.2 + i * 0.3, 1.05, 4.4, glass);
-  [[2.5, 2.0], [5.5, 2.0]].forEach(([x, z]) => { b.cyl(0.02, 0.02, 0.6, x, 2.7, z, M('#222')); b.sphere(0.15, x, 2.35, z, M('#fff0d0', { emissive: '#ffe8c0', emissiveIntensity: 1 }), { cast: false }); b.lamp(x, 2.2, z, '#f0f0e0', 4, 7); });
+  [[2.5, 2.0], [5.5, 2.0]].forEach(([x, z]) => { b.cyl(0.02, 0.02, 0.6, x, 2.7, z, M('#222')); b.sphere(0.15, x, 2.35, z, M('#fff0d0', { emissive: '#ffe8c0', emissiveIntensity: 1 }), { cast: false }); b.lamp(x, 2.2, z, '#f0f0e0', 2, 7); });
   npc(b, 4, 2.9, 0, o.P.matthews);
   b.solid(3.75, 4.25, 2.65, 3.15);
   scene.add(b.g);
