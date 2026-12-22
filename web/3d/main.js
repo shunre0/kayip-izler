@@ -664,7 +664,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   renderer.domElement.addEventListener('mousedown', e => {
     if (isMobile()) return;
     if (!locked) { renderer.domElement.requestPointerLock && renderer.domElement.requestPointerLock(); return; }
-    if (e.button === 0) { if (msgOpen() && !focus) { hideMsg(); return; } activate(focus); }   // açık yazı tıkla/E ile kapanır, Esc gerekmez
+    if (e.button === 0) { if (msgOpen()) { hideMsg(); return; } activate(focus); }   // açık yazı tıkla/E ile kapanır, Esc gerekmez
   });
   document.addEventListener('mousemove', e => {
     if (!locked || !mode || lying) return;
@@ -678,7 +678,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
     if (/^[0-9]$/.test(e.key) && !uiNow) { e.stopImmediatePropagation(); e.preventDefault(); return; }
     const k = e.key.toLowerCase();
     keys[k] = true; keys[e.code] = true;
-    if (k === 'e' || (k === 'enter' && !KI.st().cine && !document.querySelector('.modal'))) { if (msgOpen() && !focus) hideMsg(); else activate(focus); e.preventDefault(); }
+    if (k === 'e' || (k === 'enter' && !KI.st().cine && !document.querySelector('.modal'))) { if (msgOpen()) hideMsg(); else activate(focus); e.preventDefault(); }
   }, true);
   document.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; keys[e.code] = false; });
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
