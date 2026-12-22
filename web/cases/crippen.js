@@ -48,7 +48,7 @@ PLACES:{
    {id:'c2',x:60,y:66,l:'Komodin çekmecesi',c:'pijamaalt',hidden:1,txt:'Çekmecede katlanmış pijamalar. Hepsi aynı mağazadan: Jones Kardeşler. Üç alt var, iki üst. Bir takımın üstü yok.'},
    {id:'c3',x:70,y:40,l:'Salondaki yazı masası',txt:'Masada yarım kalmış bir mektup: "Sevgili dostlar, Kora\'nın Kaliforniya\'daki ölümünü size bildirmek..." Kâğıt Collins\'in ofisinin antetli kâğıdı. Mürekkep lekeli, birkaç kez baştan yazılmış.'},
    {id:'c4',x:30,y:78,l:'Kömür küreği',flag:'kurek',txt:'Kömürlüğün köşesinde ağır, demir uçlu bir kürek. Ucunda kömür tozu değil, kurumuş kireç var.'},
-   {id:'c5',x:50,y:84,l:'Kömürlüğün tuğla zemini',c:'kalinti',hidden:1,lock:'kurek',lockTxt:'Bir tuğla ayağının altında hafifçe oynuyor. Etrafındaki harç diğerlerinden yeni. Ama çıplak elle kaldıramazsın, bir alet lazım.',cine:'cellar',txt:'Küreği tuğlanın kenarına sokuyorsun. Tuğlalar birer birer kalkıyor. Altta toprak, kireç ve dayanılmaz bir koku.'},
+   {id:'c5',x:50,y:84,l:'Kömürlüğün tuğla zemini',c:'kalinti',hidden:1,cine:'cellar',txt:'Bir tuğla ayağının altında oynuyor. Köşedeki küreği kenarına sokuyorsun. Tuğlalar birer birer kalkıyor. Altta toprak, kireç ve dayanılmaz bir koku.'},
    {id:'c6',x:52,y:86,l:'Kirecin içindeki kalıntılar',c:'pijama',more:['sac'],need:'kalinti',txt:'Kireçten çizgili bir pijama üstü çekiyorsun, yakasındaki etiket hâlâ okunuyor. Altından metal bir kadın bigudisi çıkıyor. Etrafına bir tutam saç dolanmış.'}
  ]},
  office:{t:'Albion Binası, Collins\'in ofisi',d:'Collins\'in ilaç satış bürosu. Edith Lane de burada çalışıyor.',art:'station',hs:[
@@ -60,14 +60,14 @@ PLACES:{
    {id:'g2',x:70,y:40,l:'Duvardaki afiş',c:'foto',txt:'"BELLE AURORA, Londra\'nın Amerikan Bülbülü." Afişte Kora, tüylü şapkası ve göğsünde güneş biçimli bir broşla gülümsüyor.'}
  ],talk:['lillian']},
  pharmacy:{t:'Pike Eczanesi',d:'New Oxford Caddesi. Collins\'in malzeme aldığı eczane.',art:'station',hs:[
-   {id:'f1',x:50,y:55,l:'Zehir satış defteri',c:'hiyosin',open:[9,18],txt:'Mr. Pike, kanun gereği tutulan zehir defterini isteksizce açıyor. 17 Ocak 1910 satırında tanıdık bir imza.'}
+   {id:'f1',x:50,y:55,l:'Zehir satış defteri',c:'hiyosin',txt:'Mr. Pike, kanun gereği tutulan zehir defterini isteksizce açıyor. 17 Ocak 1910 satırında tanıdık bir imza.'}
  ],talk:['pike']},
  yard:{t:'Scotland Yard',d:'Müfettiş Dale\'in odası. Kayıp kişi dosyası burada.',art:'station',hs:[
    {id:'y1',x:40,y:55,l:'Kayıp kişi dosyası',txt:'İnce bir dosya. "Kora Collins, 1 Şubat\'tan beri görülmedi. Kocasının ifadesi: Amerika\'ya gitti. Arkadaşları şikayetçi." Altında Dale\'in notu: "Aile meselesi. Kapatılabilir."'},
-   {id:'y2',x:60,y:50,l:'Amerika\'dan gelen telgraf',c:'kayityok',need:'d3',wait:2,waitTxt:'Amerika\'dan henüz cevap gelmedi. Telgraf okyanusu bir günde geçer. Yarın tekrar bak.',txt:'Dale\'in masasında Kaliforniya\'dan gelen telgraf duruyor.'},
-   {id:'y3',x:70,y:60,l:'Chicago polisinin mektubu',c:'bruno',need:'terk',txt:'Dale, Collins\'in hikayesini duyunca Chicago\'ya yazmış. Cevap gelmiş.'}
+   {id:'y2',x:60,y:50,l:'Amerika\'dan gelen telgraf',c:'kayityok',txt:'Dale\'in masasında Kaliforniya\'dan gelen telgraf duruyor.'},
+   {id:'y3',x:70,y:60,l:'Chicago polisinin mektubu',c:'bruno',txt:'Dale, Kora\'nın eski hayranı Bruno Mills\'i Chicago polisine sormuş. Cevap gelmiş.'}
  ],talk:['dale']},
- lab:{t:'Adli tıp masası',d:'Kalıntıların incelendiği yer.',art:'lab',need:'kalinti',lab:1}
+ lab:{t:'Adli tıp masası',d:'Kalıntıların incelendiği yer.',art:'lab',lab:1}
 },
 TALK:{
  harvey:{intro:'Gözlükleri kalın, bıyığı özenle kesilmiş. Sakin, kibar, fazla kibar. "Dedektifler, lütfen oturun. Zavallı Kora için mi geldiniz?"',ex:'n',q:[
@@ -122,7 +122,7 @@ TALK:{
  dale:{intro:'Masasında dosyalar, çayı soğumuş. "Collins mi? Kibar adam. Karısı bir aktörle kaçmış, utancından yalan söylemiş. Rezalet, cinayet değil. Dosyayı kapatıyorum."',ex:'n',q:[
    {id:'d1',q:'Collins\'le konuştunuz mu?',a:'"Elbette. Bana her şeyi anlattı, yazılı ifade bile verdi. Utanmış bir koca. Bu kadar."',ex:'n'},
    {id:'d2',q:'Evi aradınız mı?',a:'"Baştan aşağı. Bodrum dahil. Kömürden başka bir şey yok. Zemini sökecek değiliz ya."',ex:'n'},
-   {id:'d3',flag:'d3',q:'Amerika\'ya sordunuz mu?',a:'"Arkadaşları ısrar edince Kaliforniya\'ya telgraf çektim. Cevap gelince masama bırakırlar. Ama size söylüyorum, boşuna."',ex:'n'},
+   {id:'d3',flag:'d3',q:'Amerika\'ya sordunuz mu?',a:'"Arkadaşları ısrar edince Kaliforniya\'ya telgraf çektim. Cevap masamda duruyor, buyurun bakın. Ama size söylüyorum, boşuna."',ex:'n'},
    {id:'d4',q:'Edith Lane hakkında ne düşünüyorsunuz?',a:'"Kızın kafası karışık. Ama bir kadının başka bir kadını kömürlüğe gömdüğünü mü düşünüyorsunuz? Hadi canım."',ex:'a'}
  ],cf:{
    kayityok:{a:'Telgrafı uzun uzun okuyor. "Hm. Kaliforniya\'da kayıt yok. Collins\'le bir daha konuşmak lazım."',ex:'w'},

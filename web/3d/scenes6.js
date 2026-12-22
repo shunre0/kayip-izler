@@ -349,7 +349,7 @@ export function buildRookHouse(scene, o) {
   b.box(0.6, 0.8, 0.4, UX + 6.5, 0.4, 0.4, dw); b.box(0.45, 0.55, 0.03, UX + 6.5, 1.3, 0.22, M('#c8d0d4', { roughness: 0.05, metalness: 0.6 }));
   lampHang(b, UX + 5, 2.2, 4.5, dark, false, 3);
   b.item({ id: 'r1', kind: 'hs', label: 'Banyo küveti', mesh: tub, reach: 2.0, hidden: true });
-  b.item({ id: 'r4', kind: 'hs', label: 'Kilitli kapı', mesh: ldoor, reach: 2.0 });
+  b.item({ id: 'r4', kind: 'hs', label: 'Hizmetçinin yatak odası', mesh: ldoor, reach: 2.0 });
 
   // ARKA BAHÇE (x -10..-2, z -6..2): duvarla çevrili, ateş çukuru
   const yw = sand('#6a6050', [3, 1]);

@@ -8,7 +8,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { buildHome, buildRosaHouse } from './scenes.js';
-import { buildTown, buildStation, buildSquare } from './scenes2.js';
+import { buildTown, buildStation } from './scenes2.js';
 import { buildLondon, buildCollinsHouse, buildOffice, buildGuild, buildPharmacy, buildYard } from './scenes3.js';
 import { buildVillage, buildChateau, buildMill, buildVillagePharmacy, buildCourt, buildCemetery } from './scenes4.js';
 import { buildSeaside, buildLodging, buildSurgery, buildInsurance, buildArchive, buildPolice } from './scenes5.js';
@@ -209,8 +209,8 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   // sahne: home | town | house | station | square... ui: null | 'talk' | 'panel'
   // her vakanın kendi haritası (sokak) ve mekanları
   const CASE3D = {
-    rojas: { town: buildTown, scenes: { house: buildRosaHouse, station: buildStation, square: buildSquare },
-      place: { house: 'house', station: 'station', square: 'square', well: 'town', inesev: 'town', lab: 'station' } },
+    rojas: { town: buildTown, scenes: { house: buildRosaHouse, station: buildStation },
+      place: { house: 'house', station: 'station', square: 'town', well: 'town', inesev: 'town', lab: 'station' } },
     crippen: { town: buildLondon, scenes: { house: buildCollinsHouse, office: buildOffice, guild: buildGuild, pharmacy: buildPharmacy, yard: buildYard },
       place: { house: 'house', office: 'office', guild: 'guild', pharmacy: 'pharmacy', yard: 'yard', lab: 'yard' } },
     lafarge: { town: buildVillage, scenes: { house: buildChateau, mill: buildMill, pharmacy: buildVillagePharmacy, court: buildCourt, cemetery: buildCemetery },
@@ -569,7 +569,6 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       let kind = 'open', sub = '', name = (it.sign && it.sign.title) || (P2 && P2.t) || it.label;
       if (it.kind === 'acc') { name = (KI.CD && KI.CD.chief) || 'Komiser'; sub = 'rapor ve suçlama'; }
       else if (it.enabled === false && st.S.cs.place !== it.id) { it.marker.g.visible = false; return; }
-      else if (it.locked && world.yards && world.yards[it.id]) sub = '';   // girilir ama aranacak şey henüz bilinmiyor
       else if (it.locked) { kind = 'lock'; sub = 'kapalı'; }
       else {
         const k = placeClues(st, it.id), talks = (P2.talk || []).length;
@@ -594,7 +593,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       } else if (it.kind === 'place') {
         const P2 = KI.PLACES[it.id];
         it.locked = !!(P2 && P2.need && !has(P2.need));
-        it.enabled = !(P2 && P2.secret && it.locked) && c.place !== it.id || !!(world.yards && world.yards[it.id] && !world.yards[it.id].near);   // gizli yer (kuyu gibi), bilinene kadar sıradan görünür
+        it.enabled = c.place !== it.id || !!(world.yards && world.yards[it.id] && !world.yards[it.id].near);
       } else if (it.kind === 'talk') {
         it.enabled = !!(pl && (pl.talk || []).includes(it.id)) || (!!it.at && !c.place);
       }
@@ -676,7 +675,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       return;
     }
     // sokağın içindeki yerin eşyası ya da kişisi: önce o yere girilmiş sayılır
-    if (it.at && st.S.cs.place !== it.at && !click(`[data-place="${it.at}"]`)) { if (it.early) toast3d(it.early); return; }
+    if (it.at && st.S.cs.place !== it.at && !click(`[data-place="${it.at}"]`)) return;
     if (it.kind === 'hs') {
       const c = st.S.cs;
       if (it.hidden && !c.seen['rv_' + it.id]) { KI.reveal(it.id); KI.render(); }
@@ -694,6 +693,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
       if (it.locked) { toast3d('Buraya gitmek için henüz bir sebebin yok.'); return; }
       if (!click(`[data-place="${it.id}"]`)) toast3d('Şu an buraya gidemezsin.');
       else if (it.talk) click(`[data-talk="${it.talk}"]`);
+      else if (it.hs) click(`[data-hs="${it.hs}"]`);
       return;
     }
     if (it.kind === 'talk') { click(`[data-talk="${it.id}"]`); return; }

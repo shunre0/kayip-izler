@@ -41,23 +41,23 @@ PLACES:{
  house:{crime:1,t:'Rosa\'nın evi',d:'Olay yeri. Kapı, mutfak ve yatak odası.',art:'house',hs:[
    {id:'h0',x:22,y:66,l:'Çocukların yatağı',txt:'Küçük, dağınık bir yatak. Kan lekeleri, devrilmiş bir oyuncak at. Boğuşma izi yok denecek kadar az. Çocuklar uyurken yakalanmış.'},
    {id:'h2',x:88,y:51,l:'Ön kapının sürgüsü',c:'kapi',txt:'Kapıda hiçbir zorlama izi yok. Rosa "kapıyı kırdı" demişti.'},
-   {id:'h4',x:43,y:62,l:'Çekmece',c:'mektup',lock:'anahtar',lockTxt:'Çekmece kilitli. Anahtarı evde bir yerde olmalı.',txt:'Küçük pirinç anahtar kilide tam oturuyor. Çekmecenin dibinde, mendile sarılı bir mektup.'},
+   {id:'h4',x:43,y:62,l:'Çekmece',c:'mektup',txt:'Eski kilit biraz zorlayınca açılıyor. Çekmecenin dibinde, mendile sarılı bir mektup.'},
    {id:'h3',x:52,y:31,l:'Bıçak askısı',c:'eksik',hidden:1,txt:'Askıdaki bıçaklar büyükten küçüğe dizili. En büyüğünün yeri boş.'},
-   {id:'h5',x:12,y:57,l:'Rosa\'nın yastığı',hidden:1,flag:'anahtar',txt:'Yastık kılıfının içine sıkıştırılmış küçük bir pirinç anahtar. Neden saklamış?'},
-   {id:'h1',x:74,y:38,l:'Kapı çerçevesi',c:'iz',hidden:1,day:1,dark:'Kapı çerçevesinde bir şey var gibi ama fenerin ışığı yetmiyor. Gün ışığında tekrar bakmalısın.',txt:'Gün ışığında yatak odası kapısının çerçevesine eğiliyorsun. Göğüs hizasında kurumuş kandan bir leke... hayır, bir iz. Başparmak izi.'}
+   {id:'h5',x:12,y:57,l:'Rosa\'nın yastığı',hidden:1,flag:'anahtar',txt:'Yastık kılıfının içine sıkıştırılmış küçük bir pirinç anahtar. Çekmecenin anahtarı. Rosa onu neden saklamış?'},
+   {id:'h1',x:74,y:38,l:'Kapı çerçevesi',c:'iz',hidden:1,txt:'Yatak odası kapısının çerçevesine eğiliyorsun. Göğüs hizasında kurumuş kandan bir leke... hayır, bir iz. Başparmak izi.'}
  ]},
  station:{t:'Karakol',d:'Tutanaklar, raporlar ve sorgu odası.',art:'station',hs:[
    {id:'s1',x:40,y:55,l:'Doktor raporu',c:'yara',txt:'Kasaba doktorunun Rosa için yazdığı rapor masada duruyor.'},
-   {id:'s2',x:56,y:55,l:'Komiserin çekmecesindeki tutanak',c:'alibi',need:'k2',txt:'Komiserin okumaya bile gerek görmediği bir tutanak, çekmecenin dibinde. Üç imza var.'}
+   {id:'s2',x:56,y:55,l:'Komiserin çekmecesindeki tutanak',c:'alibi',txt:'Komiserin okumaya bile gerek görmediği bir tutanak, çekmecenin dibinde. Üç imza var.'}
  ],talk:['tomas','rosa','ramon','ruiz']},
- square:{t:'Meydan',d:'Estancia bürosu.',art:'square',hs:[
-   {id:'q1',x:87,y:60,l:'Estancia bürosu',c:'ramonalibi',open:[8,18],txt:'Estancia kâhyası nöbet defterini açıyor.'}
+ square:{t:'Estancia bürosu',d:'Ramón\'un çalıştığı çiftliğin kasabadaki bürosu.',art:'square',hs:[
+   {id:'q1',x:87,y:60,l:'Nöbet defteri',c:'ramonalibi',txt:'Estancia\'nın nöbet defteri masada açık duruyor. O geceki nöbetin altında kâhyanın imzası var.'}
  ]},
  inesev:{t:'Doña Inés\'in evi',d:'Rosa\'nın yan komşusu. Kapısının önünde oturuyor.',art:'square',talk:['ines']},
- well:{secret:1,t:'Arka bahçedeki kuyu',d:'Evin arkasında, sokaktan görünmüyor.',art:'well',need:'zincir',hs:[
+ well:{t:'Arka bahçedeki kuyu',d:'Evin arkasında, sokaktan görünmüyor.',art:'well',hs:[
    {id:'w1',x:50,y:60,l:'Kuyunun dibi',c:'bicak',cine:'well',txt:'Kovayı kancayla değiştirip defalarca indiriyorsun. Sonunda kanca bir şeye takılıyor. Kanlı, büyük bir mutfak bıçağı.'}
  ]},
- lab:{t:'Parmak izi masası',d:'Yanınızda getirdiğiniz yeni yöntem: izleri karşılaştırmak.',art:'lab',need:'iz',lab:1}
+ lab:{t:'Parmak izi masası',d:'Yanınızda getirdiğiniz yeni yöntem: izleri karşılaştırmak.',art:'lab',lab:1}
 },
 TALK:{
  rosa:{intro:'Gözleri kızarmış, boynunda sargı var. "Müfettiş... Tomás\'ı tuttunuz, değil mi? Lütfen onu asın."',ex:'s',q:[
@@ -133,7 +133,7 @@ CINE:{
   {a:'lab',t:'Başkentten iki müfettiş gönderildi. Yanlarında kimsenin inanmadığı yeni bir yöntem vardı: parmak izleri.'},
   {a:'town',t:'Dosya artık Aslı ve Kemal\'de. Herkes bir şey saklıyor. Gerçeği bulun.'}
  ],
- well:[{a:'well',t:'Kova karanlığa iniyor. Zincir yağmurda şıngırdıyor, tıpkı Inés\'in anlattığı gibi.'},{a:'well',t:'Kanca bir şeye takılıyor. Yukarı çektiğinde, fenerin ışığında çelik parlıyor.'}],
+ well:[{a:'well',t:'Kova karanlığa iniyor. Zincir yağmurda şıngırdıyor.'},{a:'well',t:'Kanca bir şeye takılıyor. Yukarı çektiğinde, fenerin ışığında çelik parlıyor.'}],
  match:[{a:'print',t:'Büyüteç izin üzerinde yavaşça kayıyor. Sarmallar, çatallar, kesik bir çizgi...'},{a:'print',t:'Tomás\'ınki değil. Ramón\'unki değil. Kapıdaki kan, annenin parmağından.'}],
  solved:[
   {a:'reveal',t:'Rosa\'yı karakola getirdiğinizde ona kanlı izi ve kendi parmak izini yan yana gösteriyorsunuz.'},

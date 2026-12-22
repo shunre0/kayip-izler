@@ -47,7 +47,7 @@ PLACES:{
    {id:'l0',x:20,y:50,l:'Charles\'ın yatağı',txt:'Ölüm döşeği hâlâ toplanmamış. Yastıkta sarımsı lekeler. Başucunda ilaç şişeleri, bir kaşık, kurumuş mum.'},
    {id:'l1',x:30,y:60,l:'Komodinin arkası',c:'bardak',hidden:1,txt:'Komodini çekiyorsun. Duvara dayanmış, unutulmuş bir bardak. Dibinde kurumuş beyaz bir tortu var.'},
    {id:'l2',x:60,y:55,l:'Marianne\'ın çalışma masası',c:'pasta',txt:'Masada Paris\'teki otelden gelen bir mektup: "Mösyö Ferrand, hanımefendinin gönderdiği pastadan yedikten sonra bütün gece hastalandı."'},
-   {id:'l3',x:66,y:45,l:'Marianne\'ın çekmecesi',c:'kutu',hidden:1,lock:'anahtar3',lockTxt:'Çekmece kilitli. Marianne anahtarı üzerinde taşıyor olmalı. Ya da hizmetçiler nerede durduğunu biliyordur.',txt:'Çekmecede mendiller, mektuplar ve yeşil taştan küçük bir kutu. Kapağını açıyorsun: beyaz bir toz.'},
+   {id:'l3',x:66,y:45,l:'Marianne\'ın çekmecesi',c:'kutu',hidden:1,txt:'Çekmece kilitli ama anahtarı hemen yandaki dikiş kutusunda. İçinde mendiller, mektuplar ve yeşil taştan küçük bir kutu. Kapağını açıyorsun: beyaz bir toz.'},
    {id:'l4',x:72,y:62,l:'Mücevher kutusu',c:'elmas',hidden:1,txt:'Kadife kutunun alt katında, mendile sarılı bir elmas kolye. Marianne\'ın değil. Aylar önce bir arkadaşının evinden çalındığı bildirilmiş.'},
    {id:'l5',x:40,y:40,l:'Yazı kutusu',c:'ilkmektup',hidden:1,txt:'Charles\'ın eşyaları arasında katlanmış bir mektup. Marianne\'ın el yazısı. Tarih: düğün gecesi.'},
    {id:'l6',x:50,y:82,l:'Mahzendeki fare yemi',c:'fareornek',txt:'Mahzende, köşelere dizilmiş fare yemi kapları. Dolu. Fareler kapların etrafında dolaşmış ama hiçbirine dokunmamış.'},
@@ -55,19 +55,19 @@ PLACES:{
  ],talk:['marianne','madame','anne']},
  mill:{t:'Dökümhane ve değirmen',d:'Nehrin kıyısında, Ferrand\'ların batmakta olan dökümhanesi.',art:'well',hs:[
    {id:'m0',x:40,y:55,l:'Kâtibin masası',txt:'Barral\'ın masası düzenli. Fazla düzenli. Defterlerde birkaç sayfa yırtılmış. Kalan sayfalarda Charles\'ın imzasıyla bir sürü senet.'},
-   {id:'m1',x:70,y:60,l:'Ambardaki raf',c:'barralkavanoz',need:'madamebarral',txt:'Madame\'ın tarif ettiği yerde, unun arkasında mühürlü bir kavanoz. Etiketinde eczanenin adı ve tarih: 5 Ocak.'}
+   {id:'m1',x:70,y:60,l:'Ambardaki raf',c:'barralkavanoz',txt:'Rafta, unun arkasında mühürlü bir kavanoz. Etiketinde eczanenin adı ve tarih: 5 Ocak.'}
  ],talk:['barral']},
  pharmacy:{t:'Uzerche Eczanesi',d:'Köyün tek eczanesi. Zehir defteri burada tutuluyor.',art:'station',hs:[
-   {id:'p0',x:50,y:55,l:'Zehir defteri',c:'arsenik1',open:[8,19],txt:'Mösyö Fayolle defteri açıyor. Aralık ve Ocak sayfalarında tanıdık bir isim.'},
-   {id:'p1',x:62,y:55,l:'Defterin sonraki sayfası',c:'arsenik2',need:'arsenik1',open:[8,19],txt:'Sayfayı çeviriyorsun. 5 Ocak: başka bir imza.'}
+   {id:'p0',x:50,y:55,l:'Zehir defteri',c:'arsenik1',txt:'Mösyö Fayolle defteri açıyor. Aralık ve Ocak sayfalarında tanıdık bir isim.'},
+   {id:'p1',x:62,y:55,l:'Defterin sonraki sayfası',c:'arsenik2',txt:'Sayfayı çeviriyorsun. 5 Ocak: başka bir imza.'}
  ],talk:['fayolle']},
  court:{t:'Adliye',d:'Yargıç Moreau\'nun odası. Köy doktoru da burada ifade veriyor.',art:'station',hs:[
    {id:'j0',x:50,y:55,l:'Dosya: ilk otopsi raporu',c:'yerlitest',txt:'Dr. Mazel\'in raporu: "Mide içeriğinde, bilinen yöntemlerle arsenik tespit edilememiştir." Altında Mazel\'in titrek imzası.'}
  ],talk:['moreau','mazel']},
- cemetery:{t:'Köy mezarlığı',d:'Kilisenin arkasında. Charles Ferrand burada gömülü.',art:'locked',secret:1,need:'izin',hs:[
+ cemetery:{t:'Köy mezarlığı',d:'Kilisenin arkasında. Charles Ferrand burada gömülü.',art:'locked',hs:[
    {id:'g0',x:50,y:60,l:'Charles Ferrand\'ın mezarı',flag:'mide',cine:'mezar',txt:'Mezarcılar toprağı kaldırıyor. Tabut açılıyor. Profesör Orsini eldivenlerini giyip örnek alıyor. Kimse konuşmuyor.'}
  ]},
- lab:{t:'Marsh aygıtı',d:'Profesör Orsini\'nin adliyede kurduğu masa.',art:'lab',need:'orsini',lab:1}
+ lab:{t:'Marsh aygıtı',d:'Profesör Orsini\'nin adliyede kurduğu masa.',art:'lab',lab:1}
 },
 TALK:{
  marianne:{intro:'Siyahlar içinde, solgun, kusursuz. Pencerenin önünde oturuyor. "Beni de mi suçlamaya geldiniz? Kocamın annesi gibi?"',ex:'s',q:[
