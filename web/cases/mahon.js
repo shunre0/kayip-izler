@@ -47,7 +47,7 @@ CL:{
  yilan6:{t:'Altıncı mühür',x:'Bungalovun kira sözleşmesinin arkasında, Mallory\'nin el yazısıyla değil, başka birinin yazısıyla bir not ve bir mühür: kanatlı bir yılan. "Sahil sessizdir. Sen de sessiz ol."'}
 },
 PLACES:{
- station:{t:'Waterloo istasyonu, emanet bürosu',d:'Londra\'nın en kalabalık istasyonu. Emanet bürosunun tezgâhı. Mr. Baird hâlâ burada, Mallory\'yi yakalattığı köşede.',art:'station',hs:[
+ station:{t:'Waterloo emanet bürosu',d:'Londra\'nın en işlek emanet bürosu. Tezgâhın arkası bavul dolu. Mr. Baird hâlâ burada, Mallory\'yi yakalattığı köşede.',art:'station',hs:[
    {id:'s0',x:40,y:55,l:'Gladstone çantası',c:'canta',txt:'Çantayı açıyorsunuz. Kan kokusu ve dezenfektan. Kanlı bir kadın iç çamaşırı, yepyeni bir aşçı bıçağı, bir kanvas torba.'},
    {id:'s1',x:60,y:50,l:'Kanvas torbanın dikişi',c:'harfler',hidden:1,need:'canta',txt:'Torbanın iç dikişinde mürekkeple yazılmış üç harf: E.B.C.'}
  ],talk:['baird']},
