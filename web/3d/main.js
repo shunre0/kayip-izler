@@ -911,6 +911,7 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
         a = Math.max(-1.1, Math.min(1.1, a));
         h.rotation.y += (a - h.rotation.y) * Math.min(1, dt * 3);
         const m = g.userData.mouth;
+        if (g.userData.ready) h.rotation.x = who === id ? Math.sin(npcT * 7) * 0.025 + Math.sin(npcT * 2.3) * 0.03 : h.rotation.x * 0.9;   // hazır modelin ağzı oynamaz, başı kıpırdar
         if (m) m.scale.y = who === id ? 1 + Math.abs(Math.sin(npcT * 17)) * 3.5 : 1;
         g.scale.y = 1 + Math.sin(npcT * 1.6 + g.position.x) * 0.006;
       }
