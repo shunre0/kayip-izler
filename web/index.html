@@ -516,7 +516,7 @@ function placeView(k){
   const talks=(p.talk||[]);
   const last=c.seen._last&&hs.find(h=>h.id===c.seen._last);
   return `<h2>${esc(p.t)}</h2><div class="stage">${(ART[p.art]||ART.house)()}<div class="tint" style="background:${tintFor(hourOf())}"></div>${hs.map((h,i)=>`<button class="hot ${c.seen[h.id]?'done':''}" style="left:${h.x}%;top:${h.y}%" data-hs="${h.id}" aria-label="${esc(h.l)}">${i+1}</button>`).join('')}</div>
-  ${c.seen._msg?`<div class="say" style="margin-top:12px">${esc(c.seen._msg)}</div>`:last?`<div class="say" style="margin-top:12px"><div class="who">${esc(last.l)}</div>${esc(last.txt)}${last.c?`<div class="clue" style="margin-top:10px"><b>${esc(CL[last.c].t)}</b>${esc(CL[last.c].x)}</div>`:''}</div>`:''}
+  ${c.seen._msg?`<div class="say" style="margin-top:12px">${esc(c.seen._msg)}</div>`:last?`<div class="say" style="margin-top:12px"><div class="who">${esc(last.l)}</div>${esc(last.txt)}${(last.c?[last.c]:[]).concat(last.more||[]).map(k=>`<div class="clue" style="margin-top:10px"><b>${esc(CL[k].t)}</b>${esc(CL[k].x)}</div>`).join('')}</div>`:''}
   <div class="list qs">${hs.map((h,i)=>`<button data-hs="${h.id}" class="${c.seen[h.id]?'done':''}"><span class="n">${i+1}</span>${esc(h.l)}${c.seen[h.id]?' <span class="mut small">· incelendi</span>':''}</button>`).join('')}
   ${(p.hs||[]).some(h=>h.hidden)?`<button id="search" ${hiddenLeft?'':'disabled'}><span class="n">?</span><span><b>Etrafı dikkatlice ara</b><br><span class="mut small">${hiddenLeft?'30 dakika sürer. Gözden kaçan bir şey olabilir.':'Burada aranacak başka yer kalmadı.'}</span></span></button>`:''}
   ${talks.map((t,i)=>`<button data-talk="${t}"><span class="n">${hs.length+i+1}</span><span><b>Sorgula: ${esc(P[t].name)}</b><br><span class="mut small">${esc(P[t].role)}</span></span></button>`).join('')}</div>`;
@@ -558,7 +558,7 @@ function bindGame(){
     if(h.lock&&!flag(h.lock)){c.seen._msg=h.lockTxt;commit();return}
     if(h.day&&(hr<8||hr>=17)){c.seen._msg=h.dark;commit();return}
     if(h.wait&&c.day<h.wait){c.seen._msg=h.waitTxt;commit();return}
-    const first=!c.seen[h.id];c.seen[h.id]=1;c.seen._last=h.id;if(h.flag)c.flags[h.flag]=1;if(h.c)addClue(h.c);
+    const first=!c.seen[h.id];c.seen[h.id]=1;c.seen._last=h.id;if(h.flag)c.flags[h.flag]=1;if(h.c)addClue(h.c);(h.more||[]).forEach(addClue);
     if(h.cine&&first){commit();playCine(h.cine,()=>{});return}commit()});
   document.querySelectorAll('[data-talk]').forEach(b=>b.onclick=()=>{c.talk=b.dataset.talk;commit()});
   document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=TALK[c.talk].q.find(x=>x.id===b.dataset.q);if(!c.asked[q.id]&&!spend(10))return;c.asked[q.id]=1;c.seen['_t_'+c.talk]={you:q.q,a:q.a,ex:q.ex||'n'};if(q.flag)c.flags[q.flag]=1;if(q.c)addClue(q.c);if(q.flag==='ramon_iftira'||q.c==='gormedi'){}commit()});

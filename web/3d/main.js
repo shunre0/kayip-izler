@@ -344,7 +344,9 @@ import { breath, creak, settings, nowSpeaking } from './audio.js';
   function placeClues(st, id) {
     const c = st.S.cs, pl = KI.PLACES[id]; if (!pl) return { n: 0, f: 0 };
     let n = 0, f = 0;
-    (pl.hs || []).forEach(h => { if (!h.c && !h.flag) return; n++; if (c.seen[h.id] || (h.c && c.clues.includes(h.c)) || (h.flag && c.flags[h.flag])) f++; });
+    (pl.hs || []).forEach(h => { if (!h.c && !h.flag) return; n++; if (c.seen[h.id] || (h.c && c.clues.includes(h.c)) || (h.flag && c.flags[h.flag])) f++;
+      (h.more || []).forEach(x => { n++; if (c.clues.includes(x)) f++; });   // tek incelemede birden çok ipucu veren yer
+    });
     return { n, f };
   }
   function updateClueHud(st) {
